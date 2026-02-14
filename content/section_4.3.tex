@@ -1,0 +1,154 @@
+\section{共轭梯度法}
+
+\subsection{对于正定二次函数}
+
+设 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{A} \bs{x} - \bs{b}^{\top} \bs{x} \) 是一个正定二次函数，其中 \( \bs{A} \in \R^{n\times n} \) 是正定矩阵，\( \bs{b} \in \R^n \). 
+
+根据下降算法模型，我们需要对迭代点 \( \bs{x}^{(k)} \) 选取最速下降方向 \( \bs{d}^{(k)} \) 和步长 \( \lambda_k \) . 
+
+我们先讨论 \( k=1 \) 的情况. 
+由上面的定理，我们知道最速下降方向为负梯度方向，即
+\[
+    \bs{d}^{(1)} = -\nabla f(\bs{x}^{(1)}) = \bs{b} - \bs{A} \bs{x}^{(1)}
+\]
+我们引入\textbf{剩余向量}的概念，定义 \( \bs{r}^{(k)} = -\nabla f(\bs{x}^{(k)}) \) . 
+对于步长 \( \lambda_1 \) ，我们同样采用精确一维搜索的方法，即求解
+\[
+    \lambda_1 = \argmin_{\lambda \ge 0} f(\bs{x}^{(1)} + \lambda \bs{d}^{(1)})
+\]
+由于 \( f(\bs{x}) \) 是二次函数，上式可通过求导得到解析解. 
+具体地，我们有
+\begin{align*}
+    f(\bs{x}^{(1)} + \lambda \bs{d}^{(1)}) &= \frac{1}{2} (\bs{x}^{(1)} + \lambda \bs{d}^{(1)})^{\top} \bs{A} (\bs{x}^{(1)} + \lambda \bs{d}^{(1)}) - \bs{b}^{\top} (\bs{x}^{(1)} + \lambda \bs{d}^{(1)}) \\
+    &= \frac{1}{2} \bs{x}^{(1)\top} \bs{A} \bs{x}^{(1)} + \lambda \bs{d}^{(1)\top} \bs{A} \bs{x}^{(1)} + \frac{1}{2} \lambda^2 \bs{d}^{(1)\top} \bs{A} \bs{d}^{(1)} - \bs{b}^{\top} \bs{x}^{(1)} - \lambda \bs{b}^{\top} \bs{d}^{(1)} \\
+    &= f(\bs{x}^{(1)}) + \frac{1}{2} \lambda^2 \bs{d}^{(1)\top} \bs{A} \bs{d}^{(1)} - \lambda \bs{r}^{(1)\top} \bs{d}^{(1)}
+\end{align*}
+对上式关于 \( \lambda \) 求导并令导数为零，得到
+\begin{align*}
+    \frac{\d}{\d \lambda} f(\bs{x}^{(1)} + \lambda \bs{d}^{(1)}) &= \bs{d}^{(1)\top} \bs{A} \bs{x}^{(1)} + \lambda \bs{d}^{(1)\top} \bs{A} \bs{d}^{(1)} - \bs{b}^{\top} \bs{d}^{(1)} \\
+    &= \lambda \bs{d}^{(1)\top} \bs{A} \bs{d}^{(1)} - \bs{r}^{(1)\top} \bs{d}^{(1)} \\
+    &= 0
+\end{align*}
+解得步长为
+\[
+    \lambda_1 = \frac{\bs{r}^{(1)\top} \bs{d}^{(1)}}{\bs{d}^{(1)\top} \bs{A} \bs{d}^{(1)}}
+\]
+于是得到迭代公式 \( \bs{x}^{(2)} = \bs{x}^{(1)} + \lambda_1 \bs{d}^{(1)} \)
+
+对于 \( k \ge 2 \) 的更一般情况，我们从第 \( k \) 步迭代点 \( \bs{x}^{(k)} \) 出发，选取搜索方向 \( \bs{d}^{(k)} \) 和步长 \( \lambda_k \) 进行迭代. 
+与最速下降法不同的是，\textbf{共轭梯度法}并不总是选择负梯度方向作为搜索方向，而是选择与之前搜索方向共轭的方向. 
+具体地，我们令 \( \bs{d}^{(k-1)} \) 的共轭方向，即满足 \( \bs{d}^{(k)\top} \bs{A} \bs{d}^{(k-1)} = 0 \) 的方向 \( \bs{d}^{(k)} \) 作为下一个搜索方向. 
+令 \( \bs{d}^{(k)} = \bs{r}^{(k)} + \beta \bs{d}^{(k-1)} \) ，则
+\begin{align*}
+    \bs{d}^{(k)\top} \bs{A} \bs{d}^{(k-1)} 
+    &= (\bs{r}^{(k)} + \beta \bs{d}^{(k-1)})^{\top} \bs{A} \bs{d}^{(k-1)} \\
+    &= \bs{r}^{(k)\top} \bs{A} \bs{d}^{(k-1)} + \beta \bs{d}^{(k-1)\top} \bs{A} \bs{d}^{(k-1)} \\
+    &= 0
+\end{align*}
+解得
+\[
+    \beta = - \frac{\bs{r}^{(k)\top} \bs{A} \bs{d}^{(k-1)}}{\bs{d}^{(k-1)\top} \bs{A} \bs{d}^{(k-1)}}
+\]
+再求 \( \lambda_k \) ，使得
+\[
+    \lambda_k = \argmin_{\lambda \ge 0} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})
+\]
+同样地，由于 \( f(\bs{x}) \) 是二次函数，上式可通过求导得到解析解. 
+具体地，我们有
+\begin{align*}
+    f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) &= \frac{1}{2} (\bs{x}^{(k)} + \lambda \bs{d}^{(k)})^{\top} \bs{A} (\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) - \bs{b}^{\top} (\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \\
+    &= f(\bs{x}^{(k)}) + \frac{1}{2} \lambda^2 \bs{d}^{(k)\top} \bs{A} \bs{d}^{(k)} - \lambda \bs{r}^{(k)\top} \bs{d}^{(k)}
+\end{align*}
+对上式关于 \( \lambda \) 求导并令导数为零，得到
+\begin{align*}
+    \frac{\d}{\d \lambda} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) &= \lambda \bs{d}^{(k)\top} \bs{A} \bs{d}^{(k)} - \bs{r}^{(k)\top} \bs{d}^{(k)} \\
+    &= 0
+\end{align*}
+解得步长为
+\[
+    \lambda_k = \frac{\bs{r}^{(k)\top} \bs{d}^{(k)}}{\bs{d}^{(k)\top} \bs{A} \bs{d}^{(k)}}
+\]
+于是得到迭代公式 \( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) .
+
+\eg
+用共轭梯度法求解 \( f = 10x_1^2 + x_2^2 \) 的最小值. 
+
+\begin{solution}
+    
+\end{solution}
+
+\begin{theorem}{}{}
+    \begin{indenu}
+        \item 剩余向量组构成一个正交向量组，即对于 \( i \neq j \) ，有
+        \[
+            \bs{r}^{(i)\top} \bs{r}^{(j)} = 0
+        \]
+        \item 搜索方向组 \( \{ \bs{d}^{(k)} \} \) 构成一个共轭向量组，即对于 \( i \neq j \) ，有
+        \[
+            \bs{d}^{(i)\top} \bs{A} \bs{d}^{(j)} = 0
+        \]
+        \item \( \forall i \) ， \( \bs{r}^{(i)\top} \bs{r}^{(i)} = \bs{r}^{(i)\top} \bs{d}^{(i)} \)
+    \end{indenu}
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\subsection{对于一般函数的共轭梯度法}
+
+上述讨论中我们得出了二次函数的共轭方向，将其推广到一般函数的优化问题中，就有 \( \bs{d}^{(k+1)} = -\nabla f(\bs{x}^{(k+1)}) + \beta_k \bs{d}^{(k)} \). 
+其中 \( \beta_k \) 有下面的选择方式：
+\begin{enumerate}
+    \item \textbf{FR法}： \( \beta_k = \frac{\|\nabla f(\bs{x}^{(k+1)})\|^2}{\|\nabla f(\bs{x}^{(k)})\|^2} \)；
+    \item \textbf{PRP法}： \( \beta_k = \frac{\nabla f(\bs{x}^{(k+1)})^{\top} (\nabla f(\bs{x}^{(k+1)}) - \nabla f(\bs{x}^{(k)}))}{\|\nabla f(\bs{x}^{(k)})\|^2} \)；
+    \item \textbf{共轭下降法}： \( \beta_k = \frac{\|\nabla f(\bs{x}^{(k+1)})\|^2}{ - \nabla^{\top} f(\bs{x}^{(k)}) \bs{d}^{(k)} } \). 
+\end{enumerate}
+以上的表达式在二次函数的情况下是等价的. 
+而对非正定二次函数，上述表达式有不同的效果，经验上\textbf{PRP法}效果较好. 
+
+算法\ref{alg:conjugate_gradient_method}给出了共轭梯度法的完整过程. 
+
+\begin{algorithm}[h]
+    \caption{共轭梯度法（Conjugate Gradient Method）}
+    \label{alg:conjugate_gradient_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{初始点 \( \bs{x}^{(1)} \)；精度 \( \varepsilon > 0 \) ；}
+    \Output{极小值解 \( \bs{x}^{(k)} \) ；}
+    初始化：置搜索方向 \( \bs{d}^{(1)} = -\nabla f(\bs{x}^{(1)}) \)，置 \( k = 1 \) ； \;
+    \While{\( \| \nabla f(\bs{x}^{(k)}) \| \ge \varepsilon \)}{
+        解一维极小化问题 \( \min_{\lambda > 0} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \) 得到步长 \( \lambda_k \) ； \;
+        更新当前迭代点：\( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) ； \;
+        \If{\( \| \nabla f(\bs{x}^{(k+1)}) \| < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) ； \tcp*[r]{满足精度停止迭代}
+        }
+        \tcp*[l]{检查是否触发 \( n \) 步重新开始}
+        \If{\( k = n \)}{
+            重新开始：置 \( \bs{x}^{(1)} = \bs{x}^{(k+1)} \) ； \;
+            置 \( \bs{d}^{(1)} = -\nabla f(\bs{x}^{(1)}) \)，重置 \( k = 1 \) ； \;
+        }
+        \Else{
+            计算共轭系数 \( \beta_k \) ； \;
+            更新搜索方向：\( \bs{d}^{(k+1)} = -\nabla f(\bs{x}^{(k+1)}) + \beta_k \bs{d}^{(k)} \) ； \;
+            置 \( k = k + 1 \) ； \;
+        }
+    }
+\end{algorithm}
+
+\begin{note}{}{}
+    共轭梯度法是
+    \begin{indenu}
+        \item 全局收敛的；
+        \item 线性收敛的；
+        \item 每步迭代只需存储若干向量；
+        \item 具有二次终结性. 
+    \end{indenu}
+\end{note}
+
+\begin{proof}
+    
+\end{proof}
+
+

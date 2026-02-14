@@ -1,0 +1,156 @@
+\section{常用的搜索算法结构}
+
+\subsection{算法的收敛性}
+
+在非线性规划问题中，为了研究算法的有效性，在此引入迭代算法的收敛性定义：
+\begin{definition}{理想收敛性}{}
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)， \( \bs{x}^* \in S \) 是g.opt.，则当下列情况之一成立时，称\textbf{算法收敛}到最优解 \( \bs{x}^* \)：
+    \begin{romlist}
+        \item \( \bs{x}^* \in \{ \bs{x}^{(k)} \} \) ；
+        \item \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，但是 \( \displaystyle\lim_{k\to\infty} \bs{x}^{(k)} = \bs{x}^* \). 
+    \end{romlist}
+\end{definition}
+
+但是由于非线性规划问题的复杂性，算法通常难以达到理想收敛性，实用中建立下列收敛性概念：
+
+\begin{definition}{实用收敛性}{}
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)，解集 \( S^* \neq \varnothing \) ，则下列情况之一成立时，称\textbf{算法收敛}到最优解 \( \bs{x}^* \)：
+    \begin{romlist}
+        \item \( \exists k \in \N^* \) 使得 \( \bs{x}^{(k)} \in S^* \) ；
+        \item \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \not\in S^* \) ，但是 \( \displaystyle\lim_{k\to\infty} \bs{x}^{(k)} \in S^* \). 
+    \end{romlist}
+\end{definition}
+
+需要说明的是，解集就是具有某种性质的点的集合，例如可以令 \( S^* = \{ \bs{x} \mid \bs{x} \text{ 是g.opt.}  \} \) ，\( S^* = \{ \bs{x} \mid \bs{x} \text{ 是l.opt.}  \} \) ， \( S^* = \{ \bs{x} \mid \nabla f(\bs{x}) = \bs{0} \) ， \( S^* = \{ \bs{x} \mid f(\bs{x}) \le \beta \} \) （这里 \( \beta \) 是某种阈值）. 
+
+由于算法性能的不同，导致随着初始点的选取的不同，算法的收敛性也有差异. 
+由此引入算法的收敛性如下：
+
+\begin{definition}{全局收敛、局部收敛}{}
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \) ，
+    \begin{indenu}
+        \item \textbf{全局收敛}：对任意初始点 \( \bs{x}^{(1)} \) ，算法均收敛，此时称算法\textbf{全局收敛}；
+        \item \textbf{局部收敛}：只有当初始点 \( \bs{x}^{(1)} \) 充分接近解 \( \bs{x}^* \) 时，算法才收敛，此时称算法\textbf{局部收敛}. 
+    \end{indenu}
+\end{definition}
+
+\subsection{收敛速度}
+
+同样由于算法性能的不同，导致不同的算法即使可能都收敛至解 \( \bs{x}^* \) ，要达到相同精度，它们的迭代步数也不相同. 
+由此引入算法的收敛速度如下：
+
+\begin{definition}{收敛速度}{}
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \) ，收敛到解 \( \bs{x}^* \) ，且 \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，则：
+    \begin{indenu}
+        \item \textbf{线性收敛}：当 \( k \) 充分大时，有 \( \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} < 1 \) ；
+        \item \textbf{超线性收敛}： \( \displaystyle \lim_{k\to\infty} \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} = 0 \) ；
+        \item \textbf{二阶收敛}： \( \exists \alpha > 0 \) ，使得当 \( k \) 充分大时，有 \( \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert^2} < \alpha \) .
+    \end{indenu}
+\end{definition}
+
+\textbf{注解}：这里的线性、超线性怎么理解呢？
+我们只需要把这里的条件换一个等价写法，也就是说：
+\textbf{线性收敛}等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = O(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert) \) ，大致成一个线性关系；
+\textbf{超线性收敛}等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = o(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert) \) ，这个差值比线性要小，所以说叫超线性；
+\textbf{二阶收敛}同理，其等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = O(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert^2) \) ，大致成一个二阶关系. 
+
+\begin{theorem}{}{}
+    设算法点列 \( \{ \bs{x}^{(k)} \} \) 超线性收敛于 \( \bs{x}^* \) ，且 \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，则 \( \displaystyle \lim_{k\to\infty} \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^{(k)} \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} = 1 \)
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\subsection{线性搜索算法}
+
+算法\ref{alg:line_search_algorithm}给出了线性搜索算法的具体过程：
+
+\begin{algorithm}[h]
+    \caption{线性搜索算法（Line Search Algorithm）}
+    \label{alg:line_search_algorithm}
+    \DontPrintSemicolon % 隐藏默认的半角分号
+    
+    \SetKwInOut{Init}{已知}
+    \Init{迭代点 \(\bs{x}^{(k)}\)；}
+    
+    确定搜索方向 \(\bs{d}^{(k)}\)；\;
+    
+    求 \(\lambda_k\)，使 \(f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) = \min \{ f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \mid \lambda \in R_k \}\)，\;
+    \Indp
+        其中 \(R_k\) 是针对问题得到的限制集合；\;
+    \Indm
+    
+    求取 \(\bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}\)；\;
+\end{algorithm}
+
+由此可以看出，线性搜索实际上就是在迭代点 \(\bs{x}^{(k)}\) 的基础上，在某个方向 \( \bs{d}^{(k)} \) 上以 \( \lambda_k \) 的速度进行搜索的过程. 
+
+如果 \(R_k = \mathbb{R}\) ，那么在一定条件下线性搜索的结果应当有
+\[
+    \frac{\d f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})}{\d\lambda} \bigg|_{\lambda = \lambda_k} = 0
+\]
+也即
+\[
+    \nabla f ^{\top} (\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) \bs{d}^{(k)} = 0
+\]
+
+\subsection{二次终结性}
+
+\begin{definition}{二次终结性}{}
+    若一个算法用于解正定二次函数（即 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{Ax} - \bs{c}^{\top} \bs{x} \) ，其中 \( \bs{A} \) 为对称正定阵）的无约束极小时，\textbf{有限步迭代}可达最优解，则称该算法具有\textbf{二次终结性}. 
+\end{definition}
+
+\begin{definition}{共轭方向}{}
+    设 \( \bs{A}_{n \times n} \) 是对称正定的， \( \bs{d}^{(1)}, \bs{d}^{(2)} \in \R^n \) 且 \( \bs{d}^{(1)}, \bs{d}^{(2)} \neq \bs{0} \) ，满足 \( \bs{d}^{(1)\top}\bs{Ad}^{(2)} = 0 \) ，则称 \( \bs{d}^{(1)}, \bs{d}^{(2)}\) 关于矩阵 \( \bs{A} \) \textbf{共轭}. 
+\end{definition}
+
+在此基础上，我们仿照正交向量组的定义，对共轭向量组进行定义. 
+
+\begin{definition}{共轭向量组}{}
+    设 \( \bs{A}_{n \times n} \) 是对称正定的， \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \in \R^n \) 且均非零，若 \( \forall i, j \in \{ 1, 2, \cdots, m \} \) 且 \( i \neq j \) 满足 \( \bs{d}^{(i)\top}\bs{Ad}^{(j)} = 0 \) 成立（即\( \bs{d}^{(i)}, \bs{d}^{(j)}\) 关于矩阵 \( \bs{A} \) 共轭），则称 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 是关于矩阵 \( \bs{A} \) 的\textbf{共轭向量组}. 
+\end{definition}
+
+特别地，当 \( \bs{A} = \bs{I} \) 时， \( \bs{d}^{(1)\top}\bs{Ad}^{(2)} = \bs{d}^{(1)\top}\bs{d}^{(2)} = 0 \) ，即 \( \bs{d}^{(1)}, \bs{d}^{(2)}\) 正交. 
+
+\begin{theorem}{}{}
+    设 \( \bs{A}_{n \times n} \) 是对称正定的， \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \in \R^n \) 且均非零，若 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 是关于矩阵 \( \bs{A} \) 的共轭向量组，则 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 线性无关. 
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{theorem}{}{}
+    设 \( \bs{A}_{n \times n} \) 是对称正定的， \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top}\bs{A}\bs{x} + \bs{c}^{\top} \bs{x} \) 是正定二次函数 ， \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \in \R^n \) 且均非零， \( m < n \) ， \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 是关于矩阵 \( \bs{A} \) 的共轭向量组. 
+    若设 \( \bs{x}^{(1)} \in \R^n \) ，且有迭代 \( x^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) ， \( k = 1, 2, \cdots, m \) ，其中 \( \lambda_k \) 为 \( \displaystyle\min_{\lambda} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \) 的最优解，那么 \( x^{(m+1)} \) 为 
+    \( \begin{cases}
+        \min &f(\bs{x}) \\
+        \text{s.t.} &\bs{x} \in V
+    \end{cases} \) 
+    的最优解，其中 \( V = \left\{ \bs{x} \bigg| \bs{x} = \bs{x}^{(1)} + \displaystyle\sum_{i=1}^m \mu_i \bs{d}^{(i)}, \mu_i \in \R, i = 1, 2, \cdots, m \right\} \). 
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+由此可以看出，二次终结性实际上等价于\textbf{共轭向量+精确线性搜索}. 
+
+\subsection{下降算法模型}
+
+考虑对 \( (f\ S) 
+\begin{cases}
+    \min & f(\bs{x}) \\
+    \text{s.t.} & \bs{x} \in S
+\end{cases}\)
+的求解，常用一种特殊的线性搜索方式，即迭代 \( x^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) 中从 \( \bs{x}^{(k)} \) 出发，沿下降方向 \( \bs{d}^{(k)} \) 找一个新的，性质有改善的点. 
+为此，我们需要定义下降方向. 
+
+\begin{definition}{下降方向}{}
+    设 \( \bar{\bs{x}} \in S \) ， \( \bs{d} \in \R^n \) 且 \( \bs{d} \neq \bs{0} \) ，若 \( \exists \delta > 0 \) ，使得 \( \forall \lambda \in (0, \delta) \) 都有 \( f(\bs{x} + \lambda \bs{d}) < f(\bar{\bs{x}}) \) ，则称 \( \bs{d} \) 为在 \( \bar{\bs{x}} \) 的\textbf{下降方向}. 
+    此外，若 \( \bs{d} \) 还是 \( \bar{\bs{x}} \) 的\textbf{可行方向}（可行方向的定义见定义\ref{directional_derivative}），则称 \( \bs{d} \) 是\textbf{下降可行方向}. 
+\end{definition}
+
+
+

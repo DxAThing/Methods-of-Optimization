@@ -1,0 +1,72 @@
+\section{最速下降法}
+
+为了在迭代点 \( \bs{x}^{(k)} \) 处寻找下一个迭代点，我们需要选取迭代的方向和步长以更新迭代点. 
+对于迭代方向，我们可以选取负梯度方向 \( -\nabla f(\bs{x}^{(k)}) \) 作为搜索方向. 
+对于迭代步长，我们可以采用精确一维搜索，即求 \( \lambda_k \) ，使得
+\[
+    f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) = \min_{\lambda \ge 0} \  f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})
+\]
+故更新公式可写为
+\[
+    \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}
+\]
+为什么我们选取迭代点处的负梯度方向 \( -\nabla f(\bs{x}^{(k)}) \) 作为搜索方向呢？这由下边的定理保证. 
+
+\begin{theorem}{最速下降方向}{}
+    设函数 \( f: \R^n \to \R \) 在点 \( \bs{x} \in \R^n \) 处可微，且 \( \nabla f(\bs{x}^{(k)}) \ne 0 \) ，则
+    \[
+        \begin{cases}
+            \min \quad & f'(\bs{x}^{(k)}; \bs{d}) = \nabla^{\top} f(\bs{x}^{(k)}) \bs{d} \\
+            \text{s.t.} \quad & \|\bs{d}\| = 1, \bs{d} \in \R^n
+        \end{cases}
+    \]
+    的最优解是 \( \bs{d}^{(k)} = -\frac{\nabla f(\bs{x}^{(k)})}{\|\nabla f(\bs{x}^{(k)})\|} \) ，即在该点处的负梯度方向 \( -\nabla f(\bs{x}^{(k)}) \) 是最速下降方向.
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+算法\ref{alg:steepest_descent_method}给出了最速下降法的完整过程：
+
+\begin{algorithm}[h]
+    \caption{最速下降法（Steepest Descent Method）}
+    \label{alg:steepest_descent_method}
+    \DontPrintSemicolon
+    
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    
+    \Input{初始点 \(\bs{x}^{(1)}\)，梯度精度 \(\varepsilon > 0\) ；}
+    \Output{极小值解 \(\bs{x}^{(k)}\) ；}
+    
+    置迭代计数器 \(k = 1\) ； \;
+    
+    \While{\(\|\nabla f(\bs{x}^{(k)})\| \ge \varepsilon\)}{
+        确定搜索方向：\(\bs{d}^{(k)} = -\nabla f(\bs{x}^{(k)})\) ； \tcp*[r]{负梯度方向}
+        
+        \tcp*[l]{进行一维搜索（精确步长选取）}
+        解一维极小化问题 \(\displaystyle\min_{\lambda > 0} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})\) 得到步长 \(\lambda_k\) ； \;
+        
+        更新当前迭代点：\(\bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}\) ； \;
+        
+        更新迭代计数器：\(k = k + 1\) ； \;
+    }
+    \Return \(\bs{x}^{(k)}\) ； \tcp*[r]{满足精度要求，停止迭代}
+\end{algorithm}
+
+\begin{note}{}{}
+    最速下降法是
+    \begin{indenu}
+        \item 全局收敛的；
+        \item 线性收敛的；
+        \item 容易产生扭摆现象（锯齿现象），即当 \( \bs{x}^{(k)} \) 距离最优点较远时，速度快，而接近最优点时，速度下降. 
+    \end{indenu}
+\end{note}
+
+\begin{proof}
+    
+\end{proof}
+
+
+

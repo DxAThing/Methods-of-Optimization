@@ -1,0 +1,197 @@
+\section{变尺度法}
+
+这一节将要介绍的变尺度法实际上在工程落地上对牛顿法做了很大的改进. 
+上节介绍的关于牛顿法的改良，仍然停留在求解Hesse矩阵的层面，而计算Hesse矩阵以及对其求逆的时间开销是非常大的. 
+我们希望找到一个可以不用求解Hesse矩阵就可以达到二阶收敛的方法，而变尺度法就是这样的方法. 
+
+\subsection{变尺度法的基本思路}
+
+变尺度法的核心思想是利用对称正定矩阵 \( \bs{H}^{(k)} \) 近似 \( (\nabla^2 f(\bs{x}^{(k)}))^{-1} \) ，而 \( \bs{H}^{(k)} \) 的产生是从给定的初始矩阵 \( \bs{H}^{(1)} \) 逐步修正得到的. 
+
+\subsubsection{拟Newton方程}
+
+记 \( \bs{s}^{(k)} = \bs{x}^{(k+1)} - \bs{x}^{(k)} \) ， \( \bs{y}^{(k)} = \nabla f(\bs{x}^{(k+1)}) - \nabla f(\bs{x}^{(k)}) \) . 
+当 \( f \) 是二次函数 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{A} \bs{x} + \bs{c}^{\top} \bs{x} + b \) 时，其梯度
+\[
+    \nabla f(\bs{x}) = \bs{A} \bs{x} + \bs{c}
+\]
+因此有
+\[
+    \bs{y}^{(k)} = \bs{A} \bs{s}^{(k)} \quad \text{或者} \quad \bs{s}^{(k)} = \bs{B}^{-1} \bs{y}^{(k)}
+\]
+称 \( \bs{Hy} = \bs{s} \) 或 \( \bs{y} = \bs{Bs} \) 为拟Newtom方程. 
+显然，当 \( \bs{H} \) 可逆时， \( \bs{B}^{(-1)} = \bs{H} \) . 
+
+\subsubsection{如何近似 \( (\nabla^2 f(\bs{x}^{(k)})) \) 或者 \( (\nabla^2 f(\bs{x}^{(k)}))^{-1} \)}
+
+对 \( \nabla f(\bs{x}) \) 在 \( \bs{x}^{(k+1)} \) 处作一阶Taylor展开，并舍去高阶项，有
+\begin{align*}
+    \nabla f(\bs{x}^{k}) &\approx \nabla f(\bs{x}^{(k+1)}) + \nabla^2 f(\bs{x}^{(k+1)}) (\bs{x}^{(k)} - \bs{x}^{(k+1)}) \\
+    &= \nabla f(\bs{x}^{(k+1)}) + \nabla^2 f(\bs{x}^{(k+1)}) \bs{s}^{(k)}
+\end{align*}
+从而
+\[
+    \bs{y}^{(k)} = \nabla^2 f(\bs{x}^{(k+1)}) \bs{s}^{(k)} \quad \text{或者} \quad \bs{s}^{(k)} = \left( \nabla^2 f(\bs{x}^{(k+1)}) \right)^{-1} \bs{y}^{(k)}
+\]
+于是可以用已经估计好的 \( \bs{B}^{(k+1)} \) 替代 \( \nabla^2 f(\bs{x}^{(k+1)}) \) ，或者用 \( \bs{H}^{(k+1)} \) 替代 \( \left( \nabla^2 f(\bs{x}^{(k+1)}) \right)^{-1} \) 使得拟Newton方程成立. 
+这里 \( \bs{B}^{(k+1)} \) 或 \( \bs{H}^{(k+1)} \) 可看作是 \( \nabla^2 f(\bs{x}^{(k+1)}) \) 或 \( \left( \nabla^2 f(\bs{x}^{(k+1)}) \right)^{-1} \) 的一种近似，且此种近似的 \( \bs{H} \) 或 \( \bs{B} \) 不唯一. 
+
+\begin{note}{}{}
+    变尺度法
+    \begin{indenu}
+        \item 只需用到函数的一阶梯度（Newton法用到二阶Hesse矩阵）；
+        \item 全局收敛；
+        \item 不需求矩阵逆（计算量小）；
+        \item 一般可达到超线性收敛（速度快）；
+        \item 有二次终结性. 
+    \end{indenu}
+\end{note}
+
+算法 \ref{alg:variable_metric_method} 给出了变尺度法的具体步骤.
+
+\begin{algorithm}[H]
+    \caption{变尺度法（Variable Metric Method）}
+    \label{alg:variable_metric_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{\( \bs{x}^{(1)} \)；初对称阵 \( \bs{H}^{(1)} \)；\( \varepsilon > 0 \)；置 \( k = 1 \) ；}
+    \Output{极小值解 \( \bs{x}^{(k+1)} \) ；}
+    \While{True}{
+        确定搜索方向：\( \bs{d}^{(k)} = -\bs{H}^{(k)} \nabla f(\bs{x}^{(k)}) \) ； \;
+        通过一维搜索得到步长 \( \lambda_k \) ； \;
+        更新当前点：\( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) ； \;
+        \If{\( \| \bs{x}^{(k+1)} - \bs{x}^{(k)} \| < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) ；
+        }
+        修正矩阵：由 \( \bs{H}^{(k)} \) 产生 \( \bs{H}^{(k+1)} \) ； \;
+        更新计数器：\( k = k + 1 \) ； \;
+    }
+\end{algorithm}
+
+关于如何修正矩阵 \( \bs{H}^{(k)} \) ，我们将会在接下来的三节中讨论. 
+
+\subsection{DFP法}
+
+令修正公式为 \( \bs{H}^{(k+1)} = \bs{H}^{(k)} + \alpha \bs{u}^{(k)} \bs{u}^{(k)\top} + \beta \bs{v}^{(k)} \bs{v}^{(k)\top} \) ，其中 \( \alpha, \beta \in \R \) ， \( \bs{u}^{(k)}, \bs{v}^{(k)} \in \R^n \) . 
+代入拟Newton方程
+\[
+    \bs{s}^{(k)} = \bs{H}^{(k+1)} \bs{y}^{(k)}
+\]
+则有
+\begin{align*}
+    \bs{s}^{(k)} &= ( \bs{H}^{(k)} + \alpha \bs{u}^{(k)} \bs{u}^{(k)\top} + \beta \bs{v}^{(k)} \bs{v}^{(k)\top} ) \bs{y}^{(k)} \\
+    &= \bs{H}^{(k)} \bs{y}^{(k)} + \alpha \bs{u}^{(k)} \bs{u}^{(k)\top} \bs{y}^{(k)} + \beta \bs{v}^{(k)} \bs{v}^{(k)\top} \bs{y}^{(k)} \\
+    &= \bs{H}^{(k)} \bs{y}^{(k)} + \alpha (\bs{u}^{(k)\top} \bs{y}^{(k)}) \bs{u}^{(k)} + \beta (\bs{v}^{(k)\top} \bs{y}^{(k)}) \bs{v}^{(k)}
+\end{align*}
+令 \( \bs{u}^{(k)} = \bs{s}^{(k)} \) ， \( \bs{v}^{(k)} = \bs{H}^{(k)} \bs{y}^{(k)} \) ， 则有\(\alpha = \frac{1}{\bs{s}^{(k)\top} \bs{y}} \) ， \( \beta = -\frac{1}{\bs{y}^{(k)\top}\bs{H}^{(k)} \bs{y}^{(k)}}\) ，这就得到了DFP法的 \( H- \) 公式
+\[
+    \bs{H}^{(k+1)} = \bs{H}^{(k)} + \frac{\bs{s}^{(k)} \bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}}  - \frac{\bs{H}^{(k)} \bs{y}^{(k)} \bs{y}^{(k)\top} \bs{H}^{(k)}}{\bs{y}^{(k)\top}\bs{H}^{(k)} \bs{y}^{(k)}} 
+\]
+
+\eg
+用DFP法求解 \( f = 10x_1^2 + x_2^2 \) 的最小值. 
+
+\begin{solution}
+    
+\end{solution}
+
+为了说明以上DFP公式的合理性，我们需要证明以下定理. 
+
+\begin{theorem}{}{}
+    设 \( \bs{H}^{(k)} \) 正定且 \( \bs{s}^{(k)\top} \bs{y} > 0 \) ，则DFP法产生的 \( \bs{H}^{(k+1)} \) 也正定\footnotemark. 
+\end{theorem}
+
+\footnotetext{我们在线性代数里学过，正定矩阵的前提就是它是对称的，故此处原PPT的对称二字略去. }
+
+\begin{note}{}{}
+    应用DFP法时，下列各情况下有 \( \bs{s}^{(k)\top} \bs{y}^{(k)} > 0 \) ：
+    \begin{indenu}
+        \item \( f(\bs{x}) \) 是正定二次函数；
+        \item 精确一维搜索时（更进一步地，可以证明在此前提下DFP法超线性收敛）；
+        \item 前章介绍的不精确一维搜索时. 
+    \end{indenu}
+\end{note}
+
+\subsection{BFGS法}
+
+若把前面的推导平行地用在 \( \bs{y}^{(k)} = \bs{B}^{(k)} \bs{s}^{(k)} \) 上，则得到BFGS法的 \( B- \) 公式
+\[
+    \bs{B}^{(k+1)} = \bs{B}^{(k)} + \frac{\bs{y}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}}  - \frac{\bs{B}^{(k)} \bs{s}^{(k)} \bs{s}^{(k)\top} \bs{B}^{(k)}}{\bs{s}^{(k)\top}\bs{B}^{(k)} \bs{s}^{(k)}} 
+\]
+用此公式求方向时，需要用到矩阵求逆
+\[
+    \bs{d}^{(k)} = - (\bs{B}^{(k)})^{-1} \nabla f(\bs{x}^{(k)})
+\]
+或解方程
+\[
+    \bs{B}^{(k)} \bs{d} = -\nabla f(\bs{x}^{(k)})
+\]
+由于每次只有秩为2的变换，这里的计算量仍然比牛顿法的小，但是相对于 \( H- \) 公式还是偏高. 
+
+为了进一步降低计算量，得到 \( H- \) 公式，可对上边的 \( \bs{B}^{(k+1)} \) 求逆，则可以证明
+\footnote{
+    \begin{proof}
+        
+    \end{proof}
+}
+\[
+\bs{B}^{(k+1)} = \bs{B}^{(k)} + \left( 1 + \frac{\bs{s}^{(k)\top} \bs{B}^{(k)} \bs{s}^{(k)}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} \right) \frac{\bs{y}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} - \frac{\bs{y}^{(k)} \bs{s}^{(k)\top} \bs{B}^{(k)} + \bs{B}^{(k)} \bs{s}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}}
+\]
+
+\begin{note}{}{}
+    BFGS法
+    \begin{indenu}
+        \item 具有变尺度法的全部优点；
+        \item 可以证明在一定条件下，若在BFGS法中使用前文中介绍的不精确一维搜索有全局收敛性. 
+    \end{indenu}
+\end{note}
+
+\subsection{Broyden族}
+
+在上述的修正公式中， \( \alpha, \beta \) 任意选取时可得到不同的公式，可以证明如下结果：
+\begin{enumerate}
+    \item DFP中的 \( B- \) 公式：
+    \[
+        \bs{B}^{(k+1)} = \bs{B}^{(k)} + \left( 1 + \frac{\bs{s}^{(k)\top} \bs{B}^{(k)} \bs{s}^{(k)}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} \right) \frac{\bs{y}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} - \frac{\bs{y}^{(k)} \bs{s}^{(k)\top} \bs{B}^{(k)} + \bs{B}^{(k)} \bs{s}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}}
+    \]
+    BFGS中的 \( H- \) 公式：
+    \[
+        \bs{H}^{(k+1)} = \bs{H}^{(k)} + \left( 1 + \frac{\bs{y}^{(k)\top} \bs{H}^{(k)} \bs{y}^{(k)}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \right) \frac{\bs{s}^{(k)}\bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} - \frac{\bs{s}^{(k)}\bs{y}^{(k)\top} \bs{H}^{(k)} + \bs{H}^{(k)}\bs{y}^{(k)}\bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}}
+    \]
+    将这两个公式通过互换 \( \bs{s}, \bs{y}, \bs{H} \) 和 \( \bs{y}, \bs{s}, \bs{B} \) ，就能互相得到，故称其互为对偶公式；
+    \item 令DFP法、BFGS法的 \( H- \) 公式分别为 \( \bs{H}_{\text{DFP}}^{(k+1)} , \bs{H}_{\text{BFGS}}^{(k+1)} \) ，并引入参数 \( \Phi \) （一般取 \( \Phi \in (0, 1) \) ），令 \( \bs{H}_{\Phi}^{(k+1)} = \Phi \bs{H}_{\text{BFGS}}^{(k+1)} + (1 - \Phi) \bs{B}_{\text{DFP}}^{(k+1)} \) ，可得下列公式：
+    \begin{enumerate}
+        \item   \( \bs{H}_{\Phi}^{(k+1)} = \bs{H}_{\text{DFP}}^{(k+1)} + \Phi \bs{v}^{(k)} \bs{v}^{(k)\top} \) ，其中
+        \[
+            \bs{v}^{(k)} = \left( \bs{y}^{(k)\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)} \right)^{\frac{1}{2}} \left( \frac{\bs{s}^{(k)}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} - \frac{\bs{H}^{(k)}_{\text{DFP}} \bs{y}^{(k)}}{\bs{y}^{(k)\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)}} \right)
+        \]
+        \item \( \bs{H}_{\Phi}^{(k+1)} = \bs{H}_{\text{DFP}}^{(k+1)} + (\bs{s}^{(k)}, \bs{H}^{(k)} \bs{y}^{(k)}) \bs{A}_{\Phi}^{(k)}
+        \begin{pmatrix}
+            \bs{s}^{(k)\top} \\ 
+            \bs{H}^{(k)} \bs{y}^{(k)\top}
+        \end{pmatrix}
+        \)，其中
+        \[
+            \bs{A}_{\Phi}^{(k)} = 
+            \begin{pmatrix}
+                \left( 1 + \Phi \frac{\bs{y}^{(k)\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \right) \frac{1}{\bs{s}^{(k)\top} \bs{y}^{(k)}} & - \frac{\Phi}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \\
+                -\frac{\Phi}{\bs{s}^{(k)\top} \bs{y}^{(k)}} & - \frac{1 - \Phi}{\bs{y}^{(k)\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)}}
+            \end{pmatrix}_{2 \times 2}
+        \]
+    \end{enumerate}
+\end{enumerate}
+
+\begin{proof}
+    
+\end{proof}
+
+上述公式均是等价的，称为Broyden族公式. 
+显然当 \( \Phi = 0 \) 时，Broyden族公式退化为DFP法的 \( H- \) 公式；
+当 \( \Phi = 1 \) 时，Broyden族公式退化为BFGS法的 \( H- \) 公式. 
+
+\begin{note}{}{}
+    Broyden族的任何公式都具备一般变尺度法的优点. 
+\end{note}
+
+

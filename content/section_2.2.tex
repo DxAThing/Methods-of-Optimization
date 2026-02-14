@@ -6,10 +6,10 @@
 
 \begin{theorem}{解的存在性}{}
     考虑(LP)和多面体 \( S = \{ \bs{x} \in \R^n \mid\bs{Ax} = \bs{b}, x \ge 0 \} \)，设 \( \bs{A} \) 满秩，\( \bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(k)} \)为所有极点，\( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(l)} \)为所有极方向，则
-    \begin{enumerate}
+    \begin{indenu}
         \item (LP)存在有界最优解 \( \Leftrightarrow \bs{c}^{\top}\bs{d}^{(j)} \le 0 \)， \( \forall j = 1, 2, \cdots, l \)；
         \item 若(LP)存在有界最优解，则最优解可以在某个极点得到. 
-    \end{enumerate}
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}
@@ -25,7 +25,7 @@
 在进行相关讨论之前，由于原ppt和书中的概念过于杂乱，笔者认为有必要将线性规划相关的基础概念总结如下：
 
 \begin{definition}{线性规划相关概念}{}
-    \begin{enumerate}
+    \begin{indenu}
         \item \textbf{基}：对于线性规划的约束条件 \( \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \) ，设 \( \bs{B} \) 是矩阵 \( \bs{A} \) 中的一个可逆的 \( m \times m \) 的子矩阵，则称 \( \bs{B} \) 为线性规划的一个\textbf{基矩阵}，简称\textbf{基}，称 \( \bs{N} \) 为基矩阵 \( \bs{B} \) 对应的\textbf{非基矩阵}；
         \item \textbf{基变量、非基变量}：对应于基 \( \bs{B} \) 中列向量 \( \bs{a}_{j_1}, \bs{a}_{j_2}, \cdots, \bs{a}_{j_m} \) 的变量 \( x_{j_1}, x_{j_2}, \cdots, x_{j_m} \) 称为\textbf{基变量}，其他变量（即对应于非基矩阵 \( \bs{N} \) 中列向量的变量）称为\textbf{非基变量}；
         \item \textbf{基本解、基本可行解、可行基}：令所有非基变量为0，可以得到 \( m \) 个关于基变量 \( x_{j_1}, x_{j_2}, \cdots, x_{j_m} \) 的线性方程组，解这个线形方程组得到基变量的值，称如上得到的解为一个\textbf{基本解}；若得到的基变量的值均非负，则称其为\textbf{基本可行解}，称这个基 \( \bs{B} \) 为\textbf{可行基}. 写成矩阵形式，
@@ -40,7 +40,7 @@
             \end{pmatrix}
         \]
         称为线性规划问题的一个\textbf{基本可行解}. 
-    \end{enumerate}
+    \end{indenu}
 \end{definition}
 
 显然必有以下定理成立：
@@ -54,10 +54,10 @@
 \begin{theorem}{最优性定理}{}
     考虑(LP)，条件同上，设 \( \bs{x}^* \) 为极点，存在基分解 \( \bs{A} = (\bs{B}, \bs{N}) \)，其中 \( \bs{B} \) 为 \( m \) 阶可逆矩阵，使 \(\bs{x}^* = (\bs{x}_{\bs{B}}^{*\top}, \bs{x_N}^{*\top})^{\top}\) ，此处分解与 \( \bs{A} \) 相同，且 \( \bs{x}^*_{\bs{B}} = \bs{B}^{-1} \bs{b} \ge 0 \) ， \( \bs{x}^*_{\bs{N}} = 0 \). 
     相应 \( \bs{c}^{\top} = (\bs{c}^{\top}_{\bs{B}}, \bs{c}^{\top}_{\bs{N}})^{\top} \) ，则
-    \begin{enumerate}
+    \begin{indenu}
         \item 若 \( \bs{c}_{\bs{N}}^{\top} - \bs{c}_{\bs{B}}^{\top} \bs{B}^{-1} \bs{N} \le 0 \)，则 \( \bs{x}^* \)为opt.；
         \item 若存在属于 \( \bs{N} \) 的分量 \( j \) ，使得\( \bs{c}_j - \bs{c}^{\top}_{\bs{B}}{\bs{B}}^{-1} \bs{a}_j > 0 \) ，且 \( \bs{B}^{-1} \bs{a}_j \le 0 \) ，则(LP)无有界解. 
-    \end{enumerate}
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}
@@ -81,10 +81,12 @@
 
 \subsubsection{单纯形法原理及算法过程}
 
-下边的算法介绍了单纯形法求线性规划最优解的过程. 
+算法\ref{alg:simplex_method}介绍了单纯形法求线性规划最优解的过程. 
 
-\begin{algorithm}[H]
-    \caption{单纯形法迭代算法 (Simplex Method)}
+\begin{algorithm}[h]
+    \caption{单纯形法迭代算法（Simplex Method）}
+    \DontPrintSemicolon
+    \label{alg:simplex_method}
     \SetKwInOut{Input}{输入}
     \SetKwInOut{Output}{输出}
     \SetKwInOut{Init}{初始化}
@@ -92,21 +94,21 @@
     \Output{最优解 \( \bs{x}^* \) 或问题无界结论}
     \Init{已知极点 \( \bs{x}^{(k)} \)，基分解 \( \bs{A} = (\bs{B}, \bs{N}) \)，满足 \( \bs{x}_B^{(k)} = \bs{B}^{-1}\bs{b} \ge 0 \)，\( \bs{x}_N^{(k)} = \bs{0} \)}
     \BlankLine
-    \nl 计算检验向量：\( \bs{\sigma}_N^{\text{T}} = \bs{c}_N^{\text{T}} - \bs{c}_B^{\text{T}} \bs{B}^{-1} \bs{N} \)；\\
-    \nl \If{\( \bs{\sigma}_N \le \bs{0} \)}{
+    计算检验向量：\( \bs{\sigma}_N^{\text{T}} = \bs{c}_N^{\text{T}} - \bs{c}_B^{\text{T}} \bs{B}^{-1} \bs{N} \)；\\
+    \If{\( \bs{\sigma}_N \le \bs{0} \)}{
         \Return \( \bs{x}^{(k)} \) 为opt.；\\
     }
-    \nl 选择进基变量索引 \( j \) 使得 \( \sigma_j > 0 \)；\\
-    \nl \If{\( \bs{B}^{-1} \bs{a}_j \le \bs{0} \)}{
+    选择进基变量索引 \( j \) 使得 \( \sigma_j > 0 \)；\\
+    \If{\( \bs{B}^{-1} \bs{a}_j \le \bs{0} \)}{
         \Return 问题无有界解；\\
     }
-    \nl \Else{
+    \Else{
         计算步长 \( \alpha = \min \left\{ \frac{(\bs{B}^{-1}\bs{b})_i}{(\bs{B}^{-1}\bs{a}_j)_i} \mid (\bs{B}^{-1}\bs{a}_j)_i > 0 \right\} = \frac{(\bs{B}^{-1}\bs{b})_r}{(\bs{B}^{-1}\bs{a}_j)_r} \)；\\
         更新解向量：\( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \alpha \bs{d} \)；\\
         \Indp
             其中 \( \bs{d}^{\text{T}} = (\bs{d}_B^{\text{T}}, \bs{d}_N^{\text{T}}) \)，且 \( \bs{d}_B = -\bs{B}^{-1}\bs{a}_j\)，\( \bs{d}_N = \bs{e}_j \)；\\
         \Indm
-        \nl 更新基矩阵 \( \bs{B} \) 为 \( \bs{B}' \)，令 \( k \leftarrow k+1 \) 并返回步骤 1；\\
+        更新基矩阵 \( \bs{B} \) 为 \( \bs{B}' \)，令 \( k \leftarrow k+1 \) 并返回步骤 1；\\
     }
 \end{algorithm}
 
@@ -114,10 +116,10 @@
 
 \begin{theorem}{}{}
     上述算法中，更新点 \( \bs{x}^{(k+1)} \)
-    \begin{enumerate}
+    \begin{indenu}
         \item 是更优的；
         \item 也是 \( S \) 的一个极点. 
-    \end{enumerate}
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}

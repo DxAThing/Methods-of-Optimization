@@ -77,13 +77,13 @@
 
 \begin{theorem}{凸集的性质}{}
     凸集有以下性质：
-    \begin{enumerate}
+    \begin{indenu}
         \item 凸集的交是凸集；
         \item 凸集的内点集是凸集；
         \item 凸集的闭包是凸集；
         \item 凸集边界上任意点存在支撑超平面；
         \item 两个互相不交的凸集之间存在分离超平面. 
-    \end{enumerate}
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}
@@ -333,12 +333,12 @@
 \begin{theorem}{凸函数的性质}{}
     设\(S \subseteq \R^n\)为非空凸集，函数\(f: S \to \R\)，则有：
 
-    \begin{enumerate}
+    \begin{indenu}
         \item 若\(f\)是凸函数，则\(f\)在\(\text{int}(S)\)上连续；
         \item 若\(f\)是凸函数，则其对任意方向的方向导数（若方向可行）存在；
         \item 设\(S\)是开集，\(f\)在\(S\)上可微，则\(f\)是凸函数的充要条件是\(\forall \bs{x}^* \in S\)，都有
         \[
-            f(\bs{x}) \ge f(\bs{x}^*) + \nabla f^{\top} (\bs{x}^*) (\bs{x} - \bs{x}^*)
+            f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f (\bs{x}^*) (\bs{x} - \bs{x}^*)
         \]
         \(\forall \bs{x} \in S\)都成立. 
         进一步地，如果\(f\)是严格凸函数，则其充要条件是上述不等式的严格不等式成立；
@@ -347,7 +347,7 @@
                 \item \(f\)是凸函数的充要条件是\(\forall \bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)是半正定的；
                 \item 若\(\forall \bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)是正定的，则\(f\)是严格凸函数. 
             \end{indromlist}
-    \end{enumerate}
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}
@@ -456,10 +456,10 @@ $
 \subsection{凸规划}
 
 \begin{definition}{凸规划}{}
-    \begin{enumerate}
+    \begin{indenu}
         \item 若\((f\ S)\)中的\(S\)为凸集，\(f\)是\(S\)上的凸函数，优化目标为\(\min\)时，则称\((f\ S)\)为凸规划；
         \item 若\((fgh)\)中的\(f, g_i\)为凸函数，\(h_j\)为线性函数，则称\((fgh)\)为凸规划. 
-    \end{enumerate}
+    \end{indenu}
 \end{definition}
 
 \begin{theorem}{凸优化的最优解}{}

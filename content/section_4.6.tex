@@ -1,0 +1,154 @@
+\section{直接算法}
+
+\subsection{单纯形法及可变多面体算法}
+
+\subsubsection{单纯形法基本思路}
+
+设 \( \bs{x}^{(0)}, \bs{x}^{(1)}, \cdots, \bs{x}^{(n)} \) 是 \( \R^n \) 中的 \( n+1 \) 个点，且它们线性无关，则这些点构成一个 \( n \) 维单纯形.
+比较各点的函数值得到 \( \bs{x}_{\max}, \bs{x}_{\min} \) ，使得
+\begin{align*}
+    \bs{x}_{\max} &= \argmax_{\bs{x}^{(i)}, i = 0, 1, \cdots, n} \{ f(\bs{x}^{(0)}), f(\bs{x}^{(1)}), \cdots, f(\bs{x}^{(n)}) \}, \\
+    \bs{x}_{\min} &= \argmin_{\bs{x}^{(j)}, j = 0, 1, \cdots, n} \{ f(\bs{x}^{(0)}), f(\bs{x}^{(1)}), \cdots, f(\bs{x}^{(n)}) \}
+\end{align*}
+取单纯形中除去 \( \bs{x}_{\max} \) 外的其余 \( n \) 个点的形心
+\[
+    \bar{\bs{x}} = \frac{1}{n} \left(\sum_{i=0}^{n} \bs{x}^{(i)} - \bs{x}_{\max} \right)
+\]
+作为反射中心，取 \( \bs{x}^{(n+1)} \) 为关于形心 \( \bar{\bs{x}} \) 反射得到的新点，即
+\[
+    \bs{x}^{(n+1)} = \bar{\bs{x}} + (\bar{\bs{x}} - \bs{x}_{\max}) = 2 \bar{\bs{x}} - \bs{x}_{\max}
+\]
+去掉 \( \bs{x}_{\max} \) ，加入 \( \bs{x}^{(n+1)} \) ，得到新的单纯形. 
+继续迭代，直到满足终止条件为止.
+
+该算法有几点注意事项：
+\begin{enumerate}
+    \item 当 \( \bs{x}^{(n+1)} \) 又是新单纯形的最大值点时，取次大值点进行反射；
+    \item 若某一个点 \( \bs{x}' \) 出现在连续 \( m \) 个单纯形中的时候，取各点与 \( \bs{x}' \) 连线的中点（ \( n \) 个）与 \( \bs{x}' \) 点构成新的单纯形，继续进行. 
+    经验上取 \( m \ge 1.65n + 0.05n^2 \). 
+\end{enumerate}
+
+\begin{note}{}{}
+    单纯形法
+    \begin{indenu}
+        \item 不需要求导数，不需要一维搜索；
+        \item 无法加速，收敛慢，效果差. 
+    \end{indenu}
+\end{note}
+
+\subsubsection{可变多面体算法（改进单纯形法）}
+
+设第 \( k \) 步迭代得到的 \( n+1 \) 顶点为 \( \bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(n)} \) ，比较各点的函数值得到 \( \bs{x}_{\max}, \bs{x}_{\min} \). 
+
+之后通过下列 4 步操作选择新迭代点：
+\begin{enumerate}
+    \item 反射：取反射系数 \( \alpha > 0 \)（单纯形法中 \( \alpha = 1 \)）
+    \[
+        \bs{y}^{(1)} = \bar{\bs{x}} + \alpha(\bar{\bs{x}} - \bs{x}_{\max})
+    \]
+    \item 扩展：给定扩展系数 \( \gamma > 1 \)，
+    \begin{indromlist}
+        \item 若 \( f(\bs{y}^{(1)}) < f(\bs{x}_{\min}) \)，则计算\(\bs{y}^{(2)} = \bar{\bs{x}} + \gamma(\bs{y}^{(1)} - \bar{\bs{x}})\)；
+        \item 若 \( f(\bs{y}^{(2)}) < f(\bs{y}^{(1)}) \)，则 \( \bs{y}^{(2)} \) 取代 \( \bs{x}_{\max} \)；否则，\( \bs{y}^{(1)} \) 取代 \( \bs{x}_{\max} \)；
+        \item 若 \( \max \{ f(\bs{x}^{(i)}) \mid \bs{x}^{(i)} \neq \bs{x}_{\max} \} \geq f(\bs{y}^{(1)}) \geq f(\bs{x}_{\min}) \)，则 \( \bs{y}^{(1)} \) 取代 \( \bs{x}_{\max} \)；
+    \end{indromlist}
+    \item 收缩：若 \( f(\bs{x}_{\max}) > f(\bs{y}^{(1)}) > f(\bs{x}^{(i)}), \bs{x}^{(i)} \neq \bs{x}_{\max} \)，给定收缩系数 \( 0 < \beta < 1 \)，计算
+    \[
+        \bs{y}^{(3)} = \bar{\bs{x}} + \beta(\bs{x}_{\max} - \bar{\bs{x}})
+    \]
+    以 \( \bs{y}^{(3)} \) 取代 \( \bs{x}_{\max} \)；
+    \item 减半：若 \( f(\bs{y}^{(1)}) > f(\bs{x}_{\max}) \)，重新取各点
+    \[
+        \bs{x}^{(i)} = \bs{x}_{\min} + \frac{1}{2}(\bs{x}^{(i)} - \bs{x}_{\min}), \quad i = 1, 2, \cdots, n+1
+    \]
+    得到新单纯形。
+\end{enumerate}
+
+\begin{note}{}{}
+    \begin{indenu}
+        \item 参数经验值：\( \alpha = 1 \)，\( 0.4 \le \beta \le 0.6 \)，\( 2.3 \le \gamma \le 3.0 \)；
+        也有建议取 \( \alpha = 1 \)，\( \beta = 0.5 \)，\( \gamma = 2 \). 
+        \item 算法停机准则取
+        \[
+            \frac{1}{n+1} \sum_{i=0}^{n} [ f(\bs{x}^{(i)}) - f(\bs{x}_{\min}) ]^2 < \varepsilon
+        \]
+    \end{indenu}
+\end{note}
+
+\subsection{模式搜索法}
+
+\subsubsection{基本思想}
+
+利用两类移动（探测性移动和模式性移动）进行一步迭代：
+\begin{enumerate}
+    \item 探测性移动的目的：探求一个沿各坐标方向的新点并得到一个“有前途”的方向；
+    \item 模式性移动的目的：沿上述“有前途”方向加速移动. 
+\end{enumerate}
+
+\subsubsection{主要过程}
+
+第 \( k \) 步迭代，设已得到 \( \bs{x}^{(k)} \)：
+
+\begin{enumerate}
+    \item 探测性移动：给定步长 \( \alpha_k \)，设通过模式性移动得到 \( \bs{y}^{(0)} \)，依次沿各坐标方向 \( \bs{e}^{(i)} = (0, \ldots, 1, 0, \ldots, 0)^T \)（第 \( i \) 个分量为 1）移动 \( \alpha_k \) 步长，\( i = 0, 1, \ldots, n-1 \)：
+    \[
+        \bs{y}^{(i+1)} = \begin{cases}
+            \bs{y}^{(i)} + \alpha_k \bs{e}^{(i+1)}, & \text{若 } f(\bs{y}^{(i)} + \alpha_k \bs{e}^{(i+1)}) < f(\bs{y}^{(i)}) \\
+            \bs{y}^{(i)} - \alpha_k \bs{e}^{(i+1)}, & \text{若 } f(\bs{y}^{(i)} - \alpha_k \bs{e}^{(i+1)}) < f(\bs{y}^{(i)}) \text{ 且前式不成立} \\
+            \bs{y}^{(i)}, & \text{其他情况}
+        \end{cases}
+        \]
+        最后得到 \( \bs{y}^{(n)} \). 
+        若 \( f(\bs{y}^{(n)}) < f(\bs{x}^{(k)}) \)，令 \( \bs{x}^{(k+1)} = \bs{y}^{(n)} \)。
+    
+    \item 模式性移动：\( \bs{x}^{(k+1)} - \bs{x}^{(k)} \) 为一个有前途的方向，取
+    \[
+        \bs{y}^{(0)} = \bs{x}^{(k+1)} + (\bs{x}^{(k+1)} - \bs{x}^{(k)}) = 2\bs{x}^{(k+1)} - \bs{x}^{(k)}
+    \]
+    （但不一定保证 \( f(\bs{y}^{(0)}) < f(\bs{x}^{(k+1)}) \)）. 
+\end{enumerate}
+
+\begin{note}{几点措施}{}
+    \begin{indenu}
+        \item 若探测性移动得到 \( \bs{y}^{(n)} \) 使 \( f(\bs{y}^{(n)}) \geq f(\bs{x}^{(k)}) \)，则跳过模式性移动，令 \( \bs{y}^{(0)} = \bs{x}^{(k)} \) 重新进行探测性移动；
+        \item 若 \( \bs{y}^{(n)} = \bs{y}^{(0)} \)（即每一个坐标方向的移动都失败），减小 \( \alpha_k \)，重复上述过程；
+        \item 当 \( \alpha_k < \varepsilon \) 充分小时，终止计算，最新的迭代点 \( \bs{x}^{(k)} \) 为所求的解。
+    \end{indenu}
+\end{note}
+
+算法 \ref{alg:pattern_search} 给出了模式搜索法的具体步骤.
+
+\begin{algorithm}[H]
+    % \footnotesize % 缩小字体
+    \caption{模式搜索法}
+    \label{alg:pattern_search}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}\SetKwInOut{Output}{输出}
+    \Input{\( \bs{x}^{(0)}, \alpha > 0, \varepsilon > 0 \)}
+    \Output{\( \bs{x} \)}
+    
+    初始化：\( \bs{y}^{(0)} = \bs{x} = \bs{x}^{(0)}, f_1 = f(\bs{x}) \) ； \;
+    
+    \While{True}{
+        \tcp*[h]{探测阶段} \;
+        \For{\( i = 1 \) \KwTo \( n \)}{
+            \( \bar{\bs{y}} = \bs{y}^{(i-1)} + \alpha \bs{e}^{(i)}, f_2 = f(\bar{\bs{y}}) \) ； \;
+            \uIf{\( f_2 < f_1 \)}{ \( \bs{y}^{(i)} = \bar{\bs{y}}, f_1 = f_2 \) ； }
+            \ElseIf{\( f(\bs{y}^{(i-1)} - \alpha \bs{e}^{(i)}) < f_1 \)}{
+                \( \bs{y}^{(i)} = \bs{y}^{(i-1)} - \alpha \bs{e}^{(i)}, f_1 = f(\bs{y}^{(i)}) \) ；
+            }\Else{ \( \bs{y}^{(i)} = \bs{y}^{(i-1)} \) ； }
+        }
+        
+        \tcp*[h]{决策阶段} \;
+        \uIf{\( f(\bs{y}^{(n)}) < f(\bs{x}) \)}{
+            \( \bs{y}^{(0)} = 2\bs{y}^{(n)} - \bs{x}, \bs{x} = \bs{y}^{(n)}, f_1 = f(\bs{y}^{(0)}) \) ； \tcp*{模式移动}
+        }\Else{
+            \uIf{\( \bs{y}^{(n)} == \bs{x} \)}{
+                \lIf{\( \alpha < \varepsilon \)}{\Return \( \bs{x} \)}
+                \( \alpha = 0.1 \alpha, \bs{y}^{(0)} = \bs{x}, f_1 = f(\bs{x}) \) ； \tcp*{缩减步长}
+            }\Else{
+                \( \bs{y}^{(0)} = \bs{x}, f_1 = f(\bs{x}) \) ； \tcp*{失效回退}
+            }
+        }
+    }
+\end{algorithm}

@@ -1,0 +1,138 @@
+\section{牛顿法}
+
+\subsection{牛顿法的基本思想}
+
+我们在上一章已经介绍过一维线性搜索中的牛顿法，我们仿照这个思路，将牛顿法推广到多维情形. 
+设目标函数 \( f: \R^n \to \R \) 在 \( \R^n \) 上二阶可微，并且已经得到迭代点 \( \bs{x}^{(k)} \) ，将 \( f(\bs{x}^{(k)} + \bs{s}) \) 在 \( \bs{x}^{(k)} \) 处进行二阶泰勒展开，有
+\[
+    f(\bs{x}^{(k)} + \bs{s}) = f(\bs{x}^{(k)}) + \nabla^{\top} f(\bs{x}^{(k)}) \bs{s} + \frac{1}{2} \bs{s}^{\top} \nabla^2 f(\bs{x}^{(k)}) \bs{s} + o(\|\bs{s}\|^2)
+\]
+令 \( \bs{s} = \bs{x} - \bs{x}^{(k)} \)，并取二次近似函数 \( q_k(\bs{x}) \) 为
+\[
+    q_k(\bs{x}) = f(\bs{x}^{(k)}) + \nabla^{\top} f(\bs{x}^{(k)}) \bs{s} + \frac{1}{2} \bs{s}^{\top} \nabla^2 f(\bs{x}^{(k)}) \bs{s}
+\]
+设 \( \nabla^2 f(\bs{x}^{(k)}) \) 为正定矩阵，则 \( q_k(\bs{x}) \) 有唯一的驻点，即 \( \nabla q_k(\bs{x}) = \bs{0} \) 有唯一解，由此得到\textbf{牛顿方向}
+\[
+    \bs{s}^{(k)} = -\left( \nabla^2 f(\bs{x}^{(k)}) \right)^{-1} \nabla f(\bs{x}^{(k)})
+\]
+因此，牛顿法的迭代公式为 \( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \bs{s}^{(k)} \) . 
+通常 \( \bs{s}^{(k)} \) 是通过求解\textbf{牛顿方程}
+\[
+    \nabla^2 f(\bs{x}^{(k)}) \bs{s} = -\nabla f(\bs{x}^{(k)})
+\]
+得到的.
+
+算法 \ref{alg:newton_method_2} 给出了牛顿法的具体步骤.
+
+\begin{algorithm}[h]
+    \caption{牛顿法（Newton's Method）}
+    \label{alg:newton_method_2}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{初始点 \( \bs{x}^{(1)} \)；精度 \( \varepsilon > 0 \) ；}
+    \Output{局部极小值解 \( \bs{x}^{(k+1)} \) ；}
+    置迭代计数器 \( k = 1 \) ； \;
+    \While{True}{
+        解线性方程组 \( \nabla^2 f(\bs{x}^{(k)}) \bs{s} = -\nabla f(\bs{x}^{(k)}) \) 得到牛顿方向 \( \bs{s}^{(k)} \) ； \;
+        更新迭代点：\( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \bs{s}^{(k)} \) ； \;
+        \If{\( \| \bs{s}^{(k)} \| < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) ； \tcp*[r]{步长足够小，停止迭代}
+        }
+        更新迭代计数器：\( k = k + 1 \) ； \;
+    }
+\end{algorithm}
+
+牛顿法具有以下性质. 
+
+\begin{note}{牛顿法的性质}{}
+    牛顿法是
+    \begin{indenu}
+        \item 二阶收敛的；
+        \item 具有二次终结性的；
+        \item 局部收敛的；
+        \item 用到二阶Hesse矩阵，且要求其正定；
+        \item 需计算Hesse矩阵逆或解 \( n \) 阶线性方程组，计算量较大；
+        \item 需要 \( f \in C^2 \) . 
+    \end{indenu}
+\end{note}
+
+\begin{proof}
+    
+\end{proof}
+
+\subsection{修正的牛顿法}
+
+\subsubsection{减少计算量的方法}
+
+牛顿法每次迭代都需要计算Hesse矩阵，并解线性方程组，计算量较大. 
+为了减少工作量，取定正整数 \( m \) ，使得每 \( m \) 次迭代使用同一个Hesse矩阵. 
+迭代公式变为
+\begin{align*}
+    \bs{x}^{(km+j+1)} = \bs{x}^{(km+j)} - \left( \nabla^2 f(\bs{x}^{(km)}) \right)^{-1} \nabla f(\bs{x}^{(km+j)}) , 
+    &\quad k = 1, 2, \cdots , \\ 
+    &\quad j = 0, 1, \cdots , m-1
+\end{align*}
+
+\begin{note}{}{}
+    这种改良方法
+    \begin{indenu}
+        \item 收敛速度随着 \( m \) 的增大而下降；
+        \item 收敛阶数 \( p = (m + 1)^{\frac{1}{m}} \le 2 \) （当 \( m = 1 \) 时，上述方法退化为Newton法，收敛阶数为 \( p = 2 \) ；当 \( m \to \infty \) 时，即线性收敛，收敛阶数 \( p = 1 \) ）
+    \end{indenu}
+\end{note}
+
+\begin{proof}
+    
+\end{proof}
+
+\subsubsection{带线性搜索的Newton法（阻尼牛顿法）}
+
+在Newton迭代中，取 \( \bs{d}^{(k)} = -\left( \nabla^2 f(\bs{x}^{(k)}) \right)^{-1} \nabla f(\bs{x}^{(k)}) \) ，加入线性搜索
+\[
+    \min \quad f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)})
+\]
+其中引入的 \( \lambda_k \) 称为阻尼因子. 
+求得 \( \lambda_k \) 后，使用迭代公式 \( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) 进行迭代即可. 
+
+\begin{note}{}{}
+    这种改良方法可改善局部收敛性. 
+\end{note}
+
+\begin{proof}
+    当 \( \bs{d}^{(k)} \) 为函数上升方向时，可向负方向搜索. 
+    但是可能出现 \( \pm \bs{d}^{(k)} \) 均非下降方向的情况. 
+\end{proof}
+
+\subsubsection{Goldstein-Price方法（G-P法）}
+
+取迭代方向 \( \bs{d}^{(k)} = 
+\begin{cases}
+    -\left(\nabla^2 f(\bs{x}^{(k)})^{-1} \nabla f(\bs{x}^{(k)})\right), & \nabla^2 f(\bs{x}^{(k)}) \text{正定}, \\
+    - \nabla f (\bs{x}^{(k)}), & \text{else}
+\end{cases}
+\)
+并采用不精确一维搜索，求得 \( \lambda_k \) ，使得
+\[
+    f(\bs{x}^{(k)}) + \lambda_k (1 - \delta) \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)} \le f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) \le  f(\bs{x}^{(k)}) + \lambda_k + \delta \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)}
+\]
+其中 \( \delta \in \left( 0, \frac{1}{2} \right) \) . 
+
+\begin{note}{}{}
+    这种改良方法
+    \begin{indenu}
+        \item 在一定条件下全局收敛；
+        \item 当 \( \nabla^2 f(\bs{x}^{(k)}) \) 非正定情况较多时，收敛速度降为接近线性. 
+    \end{indenu}
+\end{note}
+
+\subsubsection{Levenberg-Marguardt法（L-M法）}
+
+其主要思想是用 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 取代 \( \nabla^2 f(\bs{x}^{(k)}) \) 进行迭代，其中 \( \bs{I} \) 为单位矩阵，取尽量小的 \( \mu > 0 \) 作为\textbf{正定参数}，使得 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 为正定矩阵. 
+实际上类似高等代数求矩阵的指数函数时使用的扰动法. 
+
+\begin{note}{}{}
+    这种改良方法是全局二阶收敛的. 
+\end{note}
+
+

@@ -1,0 +1,195 @@
+\section{既约梯度法}
+
+\subsection{解线性约束问题的既约梯度法}
+
+考虑以下有约束最优化问题 \( (f, S) \)
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{x} \in S
+\end{align*}
+其中 \( f: \R^n \to \R \) 为可微函数，
+\( S = \{ \bs{x} \in \R^n \mid \bs{A} \bs{x} = \bs{b}, \bs{x} \ge \bs{0} \} \) ，
+\( \bs{A} \in \R^{m \times n} \) 为满秩矩阵， \( \bs{b} \in \R^m \) . 
+我们作出如下假设：
+\begin{enumerate}
+    \item 矩阵 \( \bs{A} \) 的任意 \( m \) 列线性无关；
+    \item \( S \) 的每个极点都有 \( m \) 个正分量，即 \( \bs{B}^{-1} \bs{b} > \bs{0} \) . 
+\end{enumerate}
+
+\subsubsection{既约梯度}
+
+\begin{definition}{既约梯度}{}
+    设可行域 \( S = \{ \bs{x} \in \R^n \mid \bs{A} \bs{x} = \bs{b}, \bs{x} \ge \bs{0} \} \) ，
+    其中 \( \bs{A} \in \R^{m \times n} \) 行满秩. 
+    取 \( \bs{x} \in S \)，设 \( \bs{A} = (\bs{B}, \bs{N}) \) 为与 \( \bs{x} \) 对应的基-非基分解，其中 \( \bs{B} \) 为 \( m \) 阶可逆阵，解向量对应分解 
+    \( \bs{x} = 
+    \begin{pmatrix}
+        \bs{x}_{\bs{B}} \\
+        \bs{x}_{\bs{N}}
+    \end{pmatrix}
+    \) 
+    使得基变量 \( \bs{x}_{\bs{B}} = \bs{B}^{-1} \bs{b} > \bs{0} \)，非基变量 \( \bs{x}_{\bs{N}} \ge \bs{0} \) ，相应地，对目标函数的一阶导数 \( \nabla f(\bs{x}) \) 也有分解
+    \( 
+        \nabla f(\bs{x}) = 
+        \begin{pmatrix}
+            \nabla_{\bs{B}} f(\bs{x}) \\
+            \nabla_{\bs{N}} f(\bs{x})
+        \end{pmatrix}
+    \)，
+    称 \( \bs{r}_{\bs{N}} = \nabla_{\bs{N}} f(\bs{x}) - \bs{N}^{\top} \bs{B}^{-\top} \nabla_{\bs{B}} f(\bs{x}) \)
+    为点 \( \bs{x} \) 处的既约梯度.
+\end{definition}
+
+\subsubsection{寻找下降可行方向}
+
+\begin{lemma*}{}{}
+    设可行域 \( S = \{ \bs{x} \in \R^n \mid \bs{A} \bs{x} = \bs{b}, \bs{x} \ge \bs{0} \} \) ，
+    其中 \( \bs{A} \in \R^{m \times n} \) 行满秩. 
+    取 \( \bs{x} \in S \)，设 \( \bs{A} = (\bs{B}, \bs{N}) \) 为与 \( \bs{x} \) 对应的基-非基分解，其中 \( \bs{B} \) 为 \( m \) 阶可逆阵，解向量对应分解 
+    \( \bs{x} = 
+    \begin{pmatrix}
+        \bs{x}_{\bs{B}} \\
+        \bs{x}_{\bs{N}}
+    \end{pmatrix}
+    \) 
+    使得基变量 \( \bs{x}_{\bs{B}} = \bs{B}^{-1} \bs{b} > \bs{0} \)，非基变量 \( \bs{x}_{\bs{N}} \ge \bs{0} \) ，则 \( \bs{d} \in \R^n \) 为可行方向当且仅当以下两个条件同时成立：
+    \begin{indenu}
+        \item \( \bs{A} \bs{d} = \bs{0} \) ；
+        \item 当 \( x_j = 0 \) 时，\( d_j \ge \bs{0} \) . 
+    \end{indenu}
+\end{lemma*}
+
+\begin{proof}
+    
+\end{proof}
+
+根据以上引理，考虑分解
+\( 
+    \bs{d} = 
+    \begin{pmatrix}
+        \bs{d}_{\bs{B}} \\
+        \bs{d}_{\bs{N}}
+    \end{pmatrix}
+\)，
+根据 \( \bs{Ad} = (\bs{B}, \bs{N}) \begin{pmatrix}
+    \bs{d}_{\bs{B}} \\
+    \bs{d}_{\bs{N}}
+\end{pmatrix} = \bs{Bd}_{\bs{B}} + \bs{Nd}_{\bs{N}} = \bs{0} \) ，
+可得 \( \bs{d}_{\bs{B}} = - \bs{B}^{-1} \bs{N} \bs{d}_{\bs{N}} \) .
+故若要使 \( \bs{d} \) 可行，可以使得在非基变量 \( \bs{b}_{\bs{N}} \) 中仅有若干个分量（设该分量的下标是 \( j \) ）为0，即对应 \( x_j = 0 \) ， \( d_j \ge 0 \) 以及 \( \bs{d}_{\bs{B}} = - \bs{B}^{-1} \bs{N} \bs{d}_{\bs{N}} \) . 
+
+若 \( \bs{d} \) 为下降方向，则要求 \( \nabla^{\top} f(\bs{x}) \bs{d} < 0 \) ，则对上式进行基-非基分解，有
+\begin{align*}
+    \nabla^{\top} f(\bs{x}) \bs{d} &= ( \nabla_{\bs{B}}^{\top} f(\bs{x}) , \nabla_{\bs{N}}^{\top} f(\bs{x}) )
+    \begin{pmatrix}
+        \bs{d}_{\bs{B}} \\
+        \bs{d}_{\bs{N}}
+    \end{pmatrix} \\
+    &= \nabla_{\bs{B}}^{\top} f(\bs{x}) \bs{d}_{\bs{B}} + \nabla_{\bs{N}}^{\top} f(\bs{x}) \bs{d}_{\bs{N}} \\   
+    &= \left( \nabla_{\bs{N}}^{\top} f(\bs{x}) - \nabla_{\bs{B}}^{\top} f(\bs{x}) \bs{B}^{-1} \bs{N}  \right) \bs{d}_{\bs{N}} \\
+    &= \bs{r}_{\bs{N}}^{\top} \bs{d}_{\bs{N}} < 0
+\end{align*}
+
+因此，我们提出一种产生下降可行方向 \( \bs{d} \) 的方案：
+\begin{enumerate}
+    \item 在非基变量 \( \bs{d}_j \) 中，当对应的既约梯度分量 \( r_j \le 0 \) 时，取 \( d_j = -r_j \) ；当分量 \( r_j > 0 \) 时，取 \( d_j = -x_jr_j \) ；
+    \item 基变量 \( \bs{d}_{\bs{B}} = - \bs{B}^{-1} \bs{N} \bs{d}_{\bs{N}} \) .
+\end{enumerate}
+
+\begin{theorem}{}{}
+    按上述方案产生方向 \( \bs{d} \) ，则
+    \begin{indenu}
+        \item 若 \( \bs{d} \neq \bs{0} \) ，则 \( \bs{d} \) 为下降可行方向；
+        \item \( \bs{d} = \bs{0} \) \( \Leftrightarrow \)  点 \( \bs{x} \) 为问题 \( (f, S) \) 的K-T点.
+    \end{indenu}
+\end{theorem}
+
+算法\ref{alg:reduced_gradient_method} 给出了利用既约梯度法求解线性约束最优化问题的具体步骤.
+
+\begin{algorithm}[H]
+    \caption{既约梯度法（Reduced Gradient Method）}
+    \label{alg:reduced_gradient_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{初始可行点 \( \bs{x}^{(1)} \in S \)；约束矩阵 \( \bs{A} \)；\( k = 1 \)}
+    \Output{K-T 点 \( \bs{x}^{(k)} \)}
+    \While{True}{
+        选取基指标集 \( J_k \)，构造基矩阵 \( \bs{B} \) 与非基矩阵 \( \bs{N} \) ；\;
+        
+        计算既约梯度：\( \bs{r}_N^T = \nabla_N f^T(\bs{x}^{(k)}) - \nabla_B f^T(\bs{x}^{(k)}) \bs{B}^{-1} \bs{N} \) ；\;
+        
+        确定搜索方向：\( d_j = \begin{cases} -r_j, & r_j \le 0 \\ -x_j r_j, & r_j > 0 \end{cases} \)；\( \bs{d}_B = -\bs{B}^{-1} \bs{N} \bs{d}_N \) ；\;
+        
+        \If{\( \bs{d} = \bs{0} \)}{\Return \( \bs{x}^{(k)} \) 为 K-T 点}
+        
+        计算步长上限：\( \hat{\lambda} = \begin{cases} \min\{-x_j^{(k)}/d_j \mid d_j < 0\} & d_j < 0 \\ +\infty & \text{其他} \end{cases} \) ；\;
+        
+        一维搜索：求 \( \lambda_k = \arg\min f(\bs{x}^{(k)} + \lambda \bs{d}), \quad 0 \le \lambda \le \hat{\lambda} \) ；\;
+        
+        更新：\( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d} \)；\( k = k + 1 \) ；\;
+    }
+\end{algorithm}
+
+\eg
+使用既约梯度法求解以下问题
+\begin{align*}
+    \min &\quad f(\bs{x}) = 2x_1^2 + x_2^2 \\
+    \text{s.t.} &\quad x_1 - x_2 \le 2 \\ 
+    &\quad -2x_1 + x_2 \ge 1 \\
+    &\quad x_1, x_2 \ge 0
+\end{align*}
+
+\subsection{广义既约梯度法（GRG）}
+
+考虑以下有约束最优化问题 \( (f, \bs{h}) \)
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{h}(\bs{x}) = \bs{0} \\
+    &\quad \bs{a} \ge \bs{x} \ge \bs{b}
+\end{align*}
+其中 \( f: \R^n \to \R \) 和 \( \bs{h}: \R^n \to \R^m \) 都连续可微， \( \bs{a} , \bs{b} \in \R^n \) ， \( \bs{a},\bs{b} \) 的分量允许为 \( \pm \infty \) ，且 \( \bs{a} < \bs{b} \) . 
+记可行域为 \( S = \{ \bs{x} \in \R^n \mid \bs{h}(\bs{x}) = \bs{0}, \bs{a} \ge \bs{x} \ge \bs{b} \} \) . 
+我们作出如下假设：
+\begin{enumerate}
+    \item \( \forall \bs{x} \in S \) ，都存在一个分解 \( 
+    \bs{x} = \begin{pmatrix}
+        \bs{y} \\
+        \bs{z}
+    \end{pmatrix} \) ， 使得 \( \bs{y} \in \R^m \)  以及 \( \bs{z} \in \R^{n-m} \) . 
+    记 \( \bs{a} = \begin{pmatrix} \bs{a}_{\bs{y}} \\ \bs{a}_{\bs{z}} \end{pmatrix} \) 与 \( \bs{b} = \begin{pmatrix} \bs{b}_{\bs{y}} \\ \bs{b}_{\bs{z}} \end{pmatrix} \) 使得 \( \bs{a}_{\bs{y}} < \bs{y} < \bs{b}_{\bs{y}} \) ；
+    \item \( \frac{\partial \bs{h}(\bs{x}) }{\partial \bs{y}} \) 可逆. 
+\end{enumerate}
+
+\subsubsection{广义既约梯度}
+
+\begin{definition}{广义既约梯度}{}
+    在以上假设下，
+    称 \( \bs{r}_{\bs{z}} = \nabla_{\bs{z}} f(\bs{x}) - \left( \frac{\partial \bs{h}(\bs{x})}{\partial \bs{z}} \right) \left( \frac{\partial \bs{h}(\bs{x})}{\partial \bs{y}} \right)^{-\top} \nabla_{\bs{y}} f(\bs{x})   \) 为点 \( \bs{x} \) 处的广义既约梯度.
+\end{definition}
+
+\subsubsection{寻找可行方向}
+
+仿照上一节的取法，令 \( J = \{ i \mid (z_i = a_i \land (r_z)_i > 0) \lor (z_i = b_i \land (r_z)_i < 0) \} \) ，
+则可行方向 \( \bs{d} \) 的分量取值为
+\[
+    (d_z)_i 
+    = \begin{cases}
+        0, & i \in J \\
+        -(r_z)_i \text{或} 0, & i \notin J
+    \end{cases}
+\]
+并且
+\[
+    \bs{d}_{\bs{y}} = - \left( \frac{\partial \bs{h}^{\top} (\bs{x})}{\partial \bs{y}} \right)^{-1} \left( \frac{\partial \bs{h}^{\top} (\bs{x})}{\partial \bs{z}} \right) \bs{d}_{\bs{z}}
+\]
+
+同样有结论
+
+\begin{theorem}{}{}
+    \begin{indenu}
+        \item 当 \( \bs{d} \neq \bs{0} \) 时， \( \bs{d} \) 是 \( (f, S) \) 的一个下降可行方向；
+        \item \( \bs{d} = \bs{0} \) \( \Leftrightarrow \) 点 \( \bs{x} \) 是问题 \( (f, S) \) 的 K-T 点. 
+    \end{indenu}    
+\end{theorem}
+

@@ -2,9 +2,20 @@
 % 1. 文档类与基础设置
 % ==============================================================================
 % 设置 CJK 字体：主要解决加粗（黑体）和斜体（楷体）的映射
-\setCJKmainfont{FandolSong-Regular.otf}[
-    BoldFont = FandolHei-Regular.otf,
-    ItalicFont = FandolKai-Regular.otf
+% \setCJKmainfont{FandolSong-Regular.otf}[
+%     BoldFont = FandolHei-Regular.otf,
+%     ItalicFont = FandolKai-Regular.otf
+% ]
+\usepackage{xeCJK}
+\xeCJKsetup{
+    PunctStyle=kaiming,                  % 开明式：句末标点始终压缩为半角，腾出更多空间
+    CheckSingle=true                     % 避免段末单字独占一行
+}
+\tolerance=1000                          % 提高断行容忍度，允许稍松的行以避免标点溢出到下一行
+\emergencystretch=3em                    % 加大紧急伸缩量
+\setCJKmainfont{SimSun}[
+    BoldFont = SimHei,
+    ItalicFont = KaiTi
 ]
 \setmainfont{Times New Roman} % 英文字体使用 Times New Roman
 % \setmainfont{times.ttf}
@@ -32,6 +43,14 @@
 % 行间距：1.5倍行距
 \renewcommand{\baselinestretch}{1.5} 
 
+% 在导言区加入
+\AtBeginDocument{
+  \mathcode`\,="8000
+}
+{\catcode`\,=\active
+  \gdef,{\mathchar"613B\nobreak\mskip\thinmuskip\allowbreak}
+}
+
 % ==============================================================================
 % 2. 常用宏包加载
 % ==============================================================================
@@ -39,6 +58,24 @@
 \usepackage{amsmath, amssymb, amsthm, unicode-math}         % 数学公式与字体
 \usepackage{bm}                                             % 放在 unicode-math 之后作为兜底
 \setmathfont{TeX Gyre Termes Math}                          % 数学字体匹配 Times
+
+% 希腊字母使用 STIX 字体 (MathType 风格，正体)
+\setmathfont{STIX}[
+    range = {up/{Greek,greek}, it/{Greek,greek}, bfup/{Greek,greek}, bfit/{Greek,greek}}
+]
+
+% 大运算符和空集使用 Latin Modern Math (LaTeX 默认风格)
+\setmathfont{Latin Modern Math}[
+    range = {\sum, \prod, \coprod, \int, \iint, \iiint, \iiiint, \oint, \bigcup, \bigcap, \bigsqcup, \bigvee, \bigwedge, \bigoplus, \bigotimes, \bigodot}
+]
+\let\emptyset\varnothing
+
+\setmathfont{Asana Math}[
+    range = {\varnothing}
+]
+
+
+
 \allowdisplaybreaks
 
 \usepackage{calc, caption}                                   % 计算与标题控制
@@ -54,8 +91,40 @@
 \usepackage[ruled, linesnumbered, vlined]{algorithm2e} 
 % 重命名标题（适配中文）
 \renewcommand{\algorithmcfname}{算法}
-% 设置算法行号字体
-\SetNlSty{normalsize}{}{:}
+% 设置算法行号字体：强制使用正文大小 (\normalsize)
+\newcommand\myalgonlfont[1]{\normalsize #1}
+\SetNlSty{myalgonlfont}{}{:}
+
+% 备份原始 algorithm 浮动体环境为 originalalgorithm
+\let\originalalgorithm\algorithm
+\let\endoriginalalgorithm\endalgorithm
+
+% 重定义 algorithm 环境为可分页版本（基于 tcolorbox breakable）
+% 用法与原来一致：\begin{algorithm}[位置] \caption{标题} \label{...} ... \end{algorithm}
+% 可选的位置参数 [h], [H], [htbp] 等会被静默忽略（不再是浮动体）
+\renewenvironment{algorithm}[1][]{%
+    \refstepcounter{algocf}%
+    \begin{tcolorbox}[
+        breakable,
+        enhanced jigsaw,
+        colback=white,
+        colframe=black,
+        sharp corners,
+        toprule=0.8pt,
+        bottomrule=0.8pt,
+        leftrule=0pt,
+        rightrule=0pt,
+        boxsep=4pt,
+    ]%
+    % 在 tcolorbox 组内重定义 \caption，出环境后自动恢复
+    \renewcommand{\caption}[1]{%
+        \noindent\textbf{\algorithmcfname~\thealgocf: ##1}\par
+        \vspace{2pt}\hrule\vspace{6pt}%
+    }%
+    \setcounter{AlgoLine}{0}%
+}{%
+    \end{tcolorbox}%
+}
 
 % 页面边距设置
 \usepackage{geometry}
@@ -106,11 +175,44 @@
 
 \newcommand{\bs}[1]{\symbfit{#1}}                      % 数学加粗向量样式
 \newcommand{\degree}{^\circ}                           % 度数符号
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
 
 % 数学符号简化
 \newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
 \renewcommand{\d}{\text{d}}
-\renewcommand{\frac}[2]{\dfrac{#1}{#2}}   % 强制分式为行间大小
+% \renewcommand{\frac}[2]{\dfrac{#1}{#2}}   % 强制分式为行间大小
+\let\oldfrac\frac
+\renewcommand{\frac}[2]{%
+    \mathchoice
+        {\dfrac{#1}{#2}}                             % 1. Display style (行间公式时) -> 使用大分式
+        {\dfrac{#1}{#2}}                             % 2. Text style (行内公式时) -> 强制使用大分式
+        {\oldfrac{\scriptstyle #1}{\scriptstyle #2}} % 3. Script style (指数、上下标) -> 强制分子分母维持 scriptstyle
+        {\oldfrac{\scriptscriptstyle #1}{\scriptscriptstyle #2}} % 4. Scriptscript style (更深层的下标) -> 恢复默认小分式
+}
+
+% 大运算符在行内公式中默认使用显示模式的格式（类似 \frac 的处理）
+\makeatletter
+% 辅助宏：sum 类大运算符（\mathchoice 控制大小，\limits 控制极限位置）
+\newcommand{\make@display@bigop}[2]{% #1=备份命令, #2=原命令
+  \renewcommand{#2}{\mathop{%
+    \mathchoice
+        {#1}%                              % 1. Display style -> 保持原样（已经是大符号）
+        {\displaystyle #1}%                % 2. Text style (行内公式) -> 强制大符号
+        {#1}%                              % 3. Script style (指数、上下标) -> 保持原样
+        {#1}%                              % 4. Scriptscript style -> 保持原样
+  }\limits}}
+% 辅助宏：积分类大运算符（同理，但用 \nolimits 保持极限在侧边）
+\newcommand{\make@display@bigint}[2]{% #1=备份命令, #2=原命令
+  \renewcommand{#2}{\mathop{%
+    \mathchoice
+        {#1}%                              % 1. Display style -> 保持原样
+        {\displaystyle #1}%                % 2. Text style (行内公式) -> 强制大符号
+        {#1}%                              % 3. Script style -> 保持原样
+        {#1}%                              % 4. Scriptscript style -> 保持原样
+  }\nolimits}}
+\makeatother
 
 % 弧形符号绘制 \myarc{AB}
 \makeatletter
@@ -173,7 +275,11 @@
 \definecolor{amzblue}{RGB}{0, 114, 189}   % 定义框的蓝色
 \definecolor{amzpurple}{RGB}{119, 66, 188} % 定理框的紫色
 \definecolor{amzgreen}{RGB}{0, 136, 80}   % 推论使用的绿色
+\definecolor{amzcyan}{RGB}{0, 160, 233}    % 引理使用的青色
 \definecolor{boxbg}{RGB}{248, 248, 255}    % 极淡的背景色(GhostWhite)
+\definecolor{amzgray}{RGB}{50, 50, 50}    % 深石墨灰，大气稳重
+\definecolor{graybg}{RGB}{245, 245, 245}  % 浅灰色背景
+\definecolor{amzorange}{RGB}{255, 127, 39} % 注意事项的橙色
 
 % 全局 tcolorbox 样式设置
 \tcbset{
@@ -213,12 +319,38 @@
     colframe=amzpurple,
     boxed title style={colback=amzpurple, colframe=amzpurple},
 }{thm}
+% 引理环境：使用青色
+\newtcbtheorem[number within=chapter]{lemma}{引理}{
+    commonstyle,
+    colframe=amzcyan,
+    boxed title style={colback=amzcyan, colframe=amzcyan},
+}{lem}
 % 推论环境：不出现编号，颜色设为绿色
 \newtcbtheorem[number within=chapter]{corollary}{推论}{
     commonstyle,
     colframe=amzgreen,
     boxed title style={colback=amzgreen, colframe=amzgreen},
 }{cor}
+% 注记环境：使用深灰色，带编号
+\newtcbtheorem[number within=chapter]{note}{批注}{
+    commonstyle,
+    colback=graybg,               % 独立的背景色，增加层次感
+    colframe=amzgray,             % 边框使用深灰色
+    boxed title style={
+        colback=amzgray, 
+        colframe=amzgray
+    },
+}{nt}
+% 注意事项环境：使用橙色，带编号
+\newtcbtheorem[number within=chapter]{attention}{注意}{
+    commonstyle,
+    colback=boxbg,
+    colframe=amzorange,           % 边框使用橙色
+    boxed title style={
+        colback=amzorange, 
+        colframe=amzorange
+    },
+}{att}
 
 % ==============================================================================
 % 7. 间距修正（全局微调）
@@ -241,6 +373,9 @@
 \makeatother
 
 \setlength{\jot}{0pt}
+
+% 允许 TeX 在面临 overfull hbox 时自动拉伸行内空格，从而在大行内公式前提前换行
+\emergencystretch=2em
 
 % \usepackage{etoolbox}
 % \makeatletter
@@ -267,6 +402,14 @@
     wide,
     label=（\arabic*）,
     labelsep=0pt,
+    labelindent=\parindent
+}
+
+\setlist[enumerate,2]{ % 仅针对第一层级
+    nosep,
+    wide,
+    label=\arabic*$\degree$,
+    labelsep=0.5em,
     labelindent=\parindent+1em\relax
 }
 
@@ -297,3 +440,54 @@
     % itemindent=1em,   % 如果需要，可以调整项目缩进
     labelindent=\parindent+2em\relax
 }
+
+\newlist{indenu}{enumerate}{1}
+\setlist[indenu,1]{
+    nosep,
+    wide,
+    label=（\arabic*）,
+    labelsep=0pt,
+    labelindent=\parindent+1em\relax
+}
+
+\makeatletter
+\AtBeginDocument{
+    % 处理 pi 为正体
+    \let\oldpi\pi
+    \renewcommand{\pi}{\symup\oldpi}
+    
+    % 处理 nabla：不带 ^2 时加粗，带 ^2 时（Laplacian）保持原样
+    \let\oldnabla\nabla
+    \RenewDocumentCommand{\nabla}{e{^}}{%
+        \IfValueTF{#1}{% 有上标
+            \ifstrequal{#1}{2}{% 上标是 2
+                \oldnabla^{#1}%
+            }{% 上标不是 2
+                \symbf{\oldnabla}^{#1}%
+            }%
+        }{% 无上标
+            \symbf{\oldnabla}%
+        }%
+    }
+
+    % --- 大运算符：在 \AtBeginDocument 中重定义，确保在 unicode-math 之后 ---
+    % sum 类
+    \let\oldsum\sum             \make@display@bigop{\oldsum}{\sum}
+    \let\oldprod\prod           \make@display@bigop{\oldprod}{\prod}
+    \let\oldcoprod\coprod       \make@display@bigop{\oldcoprod}{\coprod}
+    \let\oldbigcup\bigcup       \make@display@bigop{\oldbigcup}{\bigcup}
+    \let\oldbigcap\bigcap       \make@display@bigop{\oldbigcap}{\bigcap}
+    \let\oldbigsqcup\bigsqcup   \make@display@bigop{\oldbigsqcup}{\bigsqcup}
+    \let\oldbigvee\bigvee       \make@display@bigop{\oldbigvee}{\bigvee}
+    \let\oldbigwedge\bigwedge   \make@display@bigop{\oldbigwedge}{\bigwedge}
+    \let\oldbigoplus\bigoplus   \make@display@bigop{\oldbigoplus}{\bigoplus}
+    \let\oldbigotimes\bigotimes \make@display@bigop{\oldbigotimes}{\bigotimes}
+    \let\oldbigodot\bigodot     \make@display@bigop{\oldbigodot}{\bigodot}
+    % 积分类
+    \let\oldint\int             \make@display@bigint{\oldint}{\int}
+    \let\oldiint\iint           \make@display@bigint{\oldiint}{\iint}
+    \let\oldiiint\iiint         \make@display@bigint{\oldiiint}{\iiint}
+    \let\oldiiiint\iiiint       \make@display@bigint{\oldiiiint}{\iiiint}
+    \let\oldoint\oint           \make@display@bigint{\oldoint}{\oint}
+}
+\makeatother

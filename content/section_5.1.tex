@@ -1,0 +1,180 @@
+\section{Kuhn-Tucker条件}
+
+\subsection{等式约束性问题的最优性条件}
+
+考虑如下的有约束最优化问题 \( (f, \bs{h}) \) 
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{h} (\bs{x}) = \bs{0}
+\end{align*}
+其中 \( f: \R^n \to \R \) 和 \( \bs{h}: \R^n \to \R^m \) 均为可微函数. 
+
+回顾高等数学中所学的条件极值：
+若要求以下有约束二元最优化问题
+\begin{align*}
+    \min &\quad f(x, y) \\
+    \text{s.t.} &\quad \Phi(x, y) = 0
+\end{align*}
+引入 Lagrange 乘子 \( \lambda \)，构造 Lagrange 函数：
+\[
+    L(x, y; \lambda) = f(x, y) + \lambda \Phi(x, y)
+\]
+若 \( (x^*, y^*) \) 是条件极值，则存在 \( \lambda^* \) ，使
+\begin{align*}
+    f_x (x^*, y^*) + \lambda^* \Phi_x (x^*, y^*) &= 0 \\
+    f_y (x^*, y^*) + \lambda^* \Phi_y (x^*, y^*) &= 0 \\
+    \Phi (x^*, y^*) &= 0
+\end{align*}
+推广到多个等式约束，可得到对于 \( (f, \bs{h}) \) 的情况：
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad h_j (\bs{x}) = 0, \quad j = 1, 2, \cdots, m
+\end{align*}
+若 \( \bs{x}^* \) 是 \( (f, \bs{h}) \) 的l.pot.，则存在 \( {\bs\lambda}^* \in \R^m \)，使得
+\begin{align*}
+    \nabla f(\bs{x}^*) + \sum_{j=1}^m \lambda_j^* \nabla h_j (\bs{x}^*) &= \bs{0} \\
+    h_j (\bs{x}^*) &= 0, \quad j = 1, 2, \cdots, m
+\end{align*}
+写成矩阵形式，即为
+\begin{align*}
+    \nabla f(\bs{x}^*) + \nabla \bs{h}(\bs{x}^*) {\bs\lambda}^* &= \bs{0} \\
+    \bs{h} (\bs{x}^*) &= \bs{0}
+\end{align*}
+
+\subsection{不等式约束问题的Khun-Tucker条件}
+
+考虑如下的有约束最优化问题：
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0}
+\end{align*}
+其中 \( f: \R^n \to \R \) 和 \( \bs{g}: \R^n \to \R^m \) 均为可微函数.
+
+设 \( \bs{x}^* \in S = \{ \bs{x} \mid g_i (\bs{x}) \leq 0, i = 1, 2, \cdots, m \} \).
+令
+\[
+    I = \{ i \mid g_i (\bs{x}^*) = 0, i = 1, 2, \cdots, m \}
+\]
+称 \( I \) 为 \( \bs{x}^* \) 点处的起作用集（紧约束集）.
+如果 \( \bs{x}^* \) 是 l.opt.，对每一个约束函数来说，只有当它是起作用约束时，才产生影响. 
+
+特别地，有如下特征：
+\begin{enumerate}
+    \item 在 \(\bs{x}^*\) 点使 \(f(\bs{x})\) 下降的方向（\(-\nabla f(\bs{x}^*)\) 方向）指向约束集合边界：\[\nabla f(\bs{x}^*) + \bs{u}^* \nabla \bs{g}(\bs{x}^*) = \bs{0}\] \( \bs{u}^* > \bs{0} \)；
+    \item 在 \(\bar{\bs{x}}\) 点使 \(f(\bs{x})\) 下降的方向（\(-\nabla f(\bar{\bs{x}})\) 方向）指向约束集合内部，因此 \(\bar{\bs{x}}\) 不是 l.opt.. 
+\end{enumerate}
+
+\begin{theorem}{最优性必要条件（K-T条件）}{}
+问题 \((f,\bs{g})\)，设 \(S = \{\bs{x} \mid g_i(\bs{x}) \le 0\}\)，\(\bs{x}^* \in S\)，\(I\) 为 \(\bs{x}^*\) 点处的起作用集，设 \(f(\bs{x})\)，\(g_i(\bs{x})\)，\(i \in I\) 在 \(\bs{x}^*\) 点可微，\(g_i(\bs{x})\)，\(i \notin I\) 在 \(\bs{x}^*\) 点连续. 
+向量组 \(\{\nabla g_i(\bs{x}^*), i \in I\}\) 线性无关. 
+若 \(\bs{x}^*\) 是 l.opt.，那么存在 \(u_i \ge 0\)，\(i \in I\) 使
+\[ \nabla f(\bs{x}^*) + \sum_{i \in I} u_i \nabla g_i(\bs{x}^*) = \bs{0}\]
+
+若 \(f(\bs{x})\)，\(g_i(\bs{x})\)，\(\forall i\) 在 \(\bs{x}^*\) 处可微，那么
+\begin{align*}
+    \nabla f(\bs{x}^*) + \sum_{i=1}^m u_i \nabla g_i(\bs{x}^*) &= \bs{0} \\
+    u_i &\ge 0, \quad i = 1, \dots, m \\
+    \bs{u}^{\top} \bs{g}(\bs{x}^*) &= 0, \quad \text{（互补松弛条件）} \\
+    \leftrightarrow u_i g_i(\bs{x}^*) &= 0, \quad i = 1, \dots, m
+\end{align*}
+满足 K-T 条件的点 \(\bs{x}^*\) 被称为 \textbf{K-T 点}. 
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{note}{}{}
+    可能的K-T点出现在下列情况：
+    \begin{indenu}
+        \item 两约束曲线的交点：\(g_i\) 与 \(g_j\)，\(i \neq j\)；
+        \item 目标函数与一条约束曲线 \(g_i\) 相切的情况. 
+    \end{indenu}
+\end{note}
+
+\subsection{一般约束问题的Kuhn-Tucker条件}
+
+考虑如下的一般有约束最优化问题：
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0} \\
+    &\quad \bs{h} (\bs{x}) = \bs{0}
+\end{align*}
+其中 \( f: \R^n \to \R \)， \( \bs{g}: \R^n \to \R^m \) 和 \( \bs{h}: \R^n \to \R^p \) 均为可微函数. 
+
+\begin{theorem}{一般约束问题的K-T条件}{}
+问题 \((f, \bs{g}, \bs{h})\)，设 \(S = \{\bs{x} \mid \bs{g}(\bs{x}) \leq \bs{0}, \bs{h}(\bs{x}) = \bs{0}\}\)，\(\bs{x}^* \in S\)，\(I\) 为 \(\bs{x}^*\) 点处的起作用集. 
+设 \(g_i(\bs{x})\) （ \(i \in I\) ）在 \(\bs{x}^*\) 可微，\(g_i(\bs{x})\) （ \(i \notin I\) ）在 \(\bs{x}^*\) 连续，\(h_j(\bs{x})\) （ \(j=1,2,\cdots,p\) ）在 \(\bs{x}^*\) 的某邻域内连续可微（约束规格 CQ）. 
+向量组 \(\{\nabla g_i(\bs{x}^*) \mid i \in I \} \cup \{ \nabla h_1(\bs{x}^*), \cdots, \nabla h_p(\bs{x}^*)\}\) 线性无关. 
+若 \(\bs{x}^*\) 是 l.opt.，则存在 \(u_i^* \geq 0\) ， \(i \in I\) 和 \(\bs{v}^* \in \R^p\)，使
+\[ \nabla f(\bs{x}^*) + \sum_{i \in I} u_i^* \nabla g_i(\bs{x}^*) + \sum_{j=1}^p v_j^* \nabla h_j(\bs{x}^*) = \bs{0}. \]
+若所有 \(g_i(\bs{x})\) 在 \(\bs{x}^*\) 亦可微，则
+\begin{align*}
+    \nabla f(\bs{x}^*) + \sum_{i=1}^m u_i^* \nabla g_i(\bs{x}^*) + \sum_{j=1}^p v_j^* \nabla h_j(\bs{x}^*) &= \bs{0} \\
+    u_i^* &\geq 0, \quad i = 1, 2, \cdots, m \\
+    u_i^* g_i(\bs{x}^*) &= 0, \quad i = 1, 2, \cdots, m
+\end{align*}
+\end{theorem}
+
+\subsection{凸优化的一阶充分性条件}
+
+\begin{theorem}{凸优化的一阶充分性条件}{}
+设 \(f: \R^n \to \R\) 和 \(g_i: \R^n \to \R\) ， \(i=1,2,\cdots,m\) 均为可微凸函数，\( \bs{h}(\bs{x}) = \bs{Ax} - \bs{b} \) ， \( \bs{A} \in \R^{p \times n} \) ， \( \bs{b} \in \R^p \). 
+若 
+\[
+    \bs{x}^* \in S = \{\bs{x} \mid \bs{g}(\bs{x}) \leq 0,  \bs{h}(\bs{x}) = 0\}
+\] 满足 K-T 条件，即
+\[
+    \nabla f(\bs{x}^*) + \sum_{i\in I} u_i \nabla g_i(\bs{x}^*) + \sum_{j=1}^p v_j \nabla h_j(\bs{x}^*) = \bs{0}
+\]
+其中 \(u_i \geq 0\) ， \(i \in I \) 且 \( v_j \in \R \)， \( j = 1, 2, \cdots, p \) ，则 \(\bs{x}^*\) 是 g.opt.. 
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\eg
+考虑（LP）的标准形式
+\begin{align*}
+    \min &\quad z = \bs{c}^{\top} \bs{x} \\
+    \text{s.t.} &\quad \bs{Ax} = \bs{b} \\
+    &\quad \bs{x} \geq \bs{0}
+\end{align*}
+其中 \( \bs{c} \in \R^n \)， \( \bs{A} \in \R^{m \times n} \) ， \( \bs{b} \in \R^m \) .
+则（LP）的K-T点是否为最优解？
+
+\begin{solution}
+    
+\end{solution}
+
+\subsection{约束优化问题的二阶条件}
+
+\begin{theorem}{二阶必要条件}{}
+    设有约束最优化问题 \((f, \bs{g}, \bs{h})\)，设 \(\bs{x}^* \in S\)，\(f(\bs{x})\)，\(g_i(\bs{x})\) （\(i \in I\)），\(h_j(\bs{x})\) （\(j = 1, \cdots, p\)） 在 \(\bs{x}^*\) 处二次可微，\(g_i(\bs{x})\) （\(i \notin I\)） 在 \(\bs{x}^*\) 处连续. 
+    向量组 \(\{ \nabla g_i(\bs{x}^*) \mid i \in I \} \cup \{ \nabla h_j(\bs{x}^*) \mid j = 1, \cdots, p \}\) 线性无关. 
+    如果 \(\bs{x}^*\) 为 l.opt.，那么存在 \(u_i \ge 0\) （\(i \in I\)），\(\bs{v} \in \R^p\) 使 K-T 条件式成立：
+    \[ \nabla f(\bs{x}^*) + \sum_{i \in I} u_i \nabla g_i(\bs{x}^*) + \sum_{j=1}^p v_j \nabla h_j(\bs{x}^*) = \bs{0}\]
+    由 Lagrange 乘子 \(\bs{u}, \bs{v}\) 构造 Lagrange 函数
+    \[ L(\bs{x}, \bs{u}, \bs{v}) = f(\bs{x}) + \sum_{i \in I} u_i g_i(\bs{x}) + \sum_{j=1}^p v_j h_j(\bs{x}) \]
+    令 \( S_h = \{ \bs{d} \mid \nabla h_j(\bs{x}^*)^{\top} \bs{d} = 0, j = 1, \cdots, p \} \)，
+    \( S_{g_0} = \{ \bs{d} \mid \nabla g_i(\bs{x}^*)^{\top} \bs{d} = 0, i \in I \} \)，
+    则 \(\forall \bs{d} \in S_{g_0} \cap S_h\) 有
+    \[ \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} \ge 0 \]
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{theorem}{二阶充分条件}{}
+    设有约束最优化问题 \((f, \bs{g}, \bs{h})\)，设 \(\bs{x}^*\) 是 K-T 点，\(u_i\)（\(i \in I\)）和 \(v_j\)（\(j = 1, \dots, p\)）为相应乘子，Lagrange 函数为 
+    \[ L(\bs{x}, \bs{u}, \bs{v}) = f(\bs{x}) + \sum_{i \in I} u_i g_i(\bs{x}) + \sum_{j=1}^p v_j h_j(\bs{x}) \]
+    如果 \(\bs{d} \in \{ \bs{d} \mid \nabla h_j(\bs{x}^*)^{\top}\bs{d} = 0, j = 1, \dots, p \} \cap \{ \bs{d} \mid \nabla g_i(\bs{x}^*)^{\top}\bs{d} = 0, i \in I \}\)，且 \(\bs{d} \neq \bs{0}\)，均有
+    \[ \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v})\bs{d} > 0 \]
+    则 \(\bs{x}^*\) 是问题 \((f, \bs{g}, \bs{h})\) 的严格局部最优解.
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}

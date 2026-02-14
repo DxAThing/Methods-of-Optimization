@@ -1,0 +1,264 @@
+\section{罚函数法}
+
+\subsection{罚函数法的基本思想}
+
+考虑以下有约束最优化问题 \( (f, \bs{g}, \bs{h}) \) 
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0} \\
+    &\quad \bs{h} (\bs{x}) = \bs{0}
+\end{align*}
+其中 \( f: \R^n \to \R \)， \( \bs{g}: \R^n \to \R^m \) 和 \( \bs{h}: \R^n \to \R^p \) 均为可微函数.
+
+罚函数法的原理是，将违背约束作为对求最小值的一种惩罚，将约束并入目标函数，从而得到一个辅助的无约束最优化问题. 
+我们构造罚函数
+\[
+    \alpha(\bs{x}) = \sum_{i=1}^m \varphi(g_i(\bs{x})) + \sum_{j=1}^p \psi(h_j(\bs{x}))
+\]
+目的是
+\begin{enumerate}
+    \item 当 \( \bs{x} \) 满足约束时，罚函数值为零，即 \( \alpha(\bs{x}) = 0 \) ；
+    \item 当 \( \bs{x} \) 不满足约束时，罚函数值为正，即 \( \alpha(\bs{x}) > 0 \) ；
+\end{enumerate}
+为了达到以上条件，需要满足
+\( 
+\varphi(t) = \begin{cases}
+    0, & t \leq 0 \\
+    > 0, & t > 0
+\end{cases}
+\)，
+\( 
+\psi(t) = \begin{cases}
+    0, & t = 0 \\
+    > 0, & t \neq 0
+\end{cases}
+\). 
+取 \( \mu > 0 \) ，则可构造 \( 
+\mu \alpha(\bs{x})  
+\begin{cases}
+    = 0, & \text{可行} \\
+    \to +\infty, & \text{不可行}
+\end{cases}
+\) 作为惩罚项， \( f(\bs{x}) + \mu \alpha(\bs{x}) \) 作为辅助函数， \( \min (f(\bs{x}) + \mu \alpha(\bs{x})) \) 作为辅助问题. 
+
+实践中，常取 \( \varphi(t) = \max(0, t)^q \) 和 \( \psi(t) = |t|^q \) 作为罚函数的具体形式，其中 \( q \) 为正整数. 
+当 \( q = 2 \) 时，称为2次罚函数，这是最常用的，因为2次罚函数是最低次的光滑函数. 
+
+\eg
+用罚函数法求解
+\begin{align*}
+    \min &\quad x \\
+    \text{s.t.} &\quad - x + 2 \le 0
+\end{align*}
+
+\begin{solution}
+    
+\end{solution}
+
+\begin{lemma*}{}{}
+    设有约束最优化问题 \( (f, \bs{g}, \bs{h}) \) ，其中 \( f, \bs{g}, \bs{h} \) 均为连续函数， \( S = \{ \bs{x} |  \bs{g}(\bs{x}) \leq \bs{0}, \bs{h}(\bs{x}) = \bs{0} \} \neq \varnothing \) 为可行集， \( \alpha(\bs{x}) \) 为连续罚函数，定义函数 \( \theta(\mu) = \displaystyle\inf_x (f(x) + \mu \alpha(\bs{x})) \) . 
+    设 \( \forall \mu \ge 0 \) ， \( \exists \bs{x}_\mu \) 使得 \( \theta(\mu) = f(\bs{x}_\mu) + \mu \alpha(\bs{x}_\mu) \) ，则有
+    \begin{indenu}
+        \item  \( \displaystyle\inf_{x \in S} f(x) \ge \sup_{\mu \ge 0} \theta(\mu) \) ；
+        \item \( f(\bs{x}_\mu), \theta(\mu) \) 都是关于 \( \mu \) （其中 \( \mu \ge 0 \) ）的非递减函数；
+        \item \( \alpha(\bs{x}_{\mu}) \) 是关于 \( \mu \) （其中 \( \mu > 0 \) ）的非增函数；
+    \end{indenu}
+\end{lemma*}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{theorem}{}{}
+    设有约束最优化问题 \( (f, \bs{g}, \bs{h}) \) ，其中 \( f, \bs{g}, \bs{h} \) 均为连续函数， \( S = \{ \bs{x} |  \bs{g}(\bs{x}) \leq \bs{0}, \bs{h}(\bs{x}) = \bs{0} \} \neq \varnothing \) 为可行集. 
+    在引理假设下，设存在单调递增的正数列 \( \{ \mu_k \} \) ，有 \( \displaystyle\lim_{k \to \infty} \bs{x}_{\mu_k} = \bs{x}^* \) ，则有
+    \begin{indenu}
+        \item \( \displaystyle \inf_{x \in S} f(x) = \sup_{\mu \ge 0} \theta(\mu) = \lim_{\mu \to \infty} \theta(\mu) \) ；
+        \item \( \bs{x}^* \) 为 opt.，且 \( \displaystyle  \lim_{\mu \to \infty} \mu \alpha(\bs{x}_{\mu}) = 0 \) .
+    \end{indenu}
+\end{theorem}
+
+\begin{corollary*}{}{}
+    在定理条件下，若 \( \exists \mu > 0 \) 使得 \( \alpha(\bs{x}_\mu) = 0 \) ，则 \( \bs{x}_\mu \) 为 opt.
+\end{corollary*}
+
+算法\ref{alg:penalty_function_method} 给出了罚函数法的基本步骤.
+
+\begin{algorithm}
+    \caption{罚函数法（Penalty Function Method）}
+    \label{alg:penalty_function_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{\( \bs{x}^{(1)} \)；初始罚因子 \( \mu_1 > 0 \)；放大系数 \( \beta > 1 \)；终止阈值 \( \varepsilon > 0 \) ；置 \( k = 1 \) ；}
+    \Output{极小值解 \( \bs{x}^{(k+1)} \) ；}
+    \While{True}{
+        以 \( \bs{x}^{(k)} \) 为初始点，求解无约束子问题：\;
+        \( \bs{x}^{(k+1)} = \arg\min \{ f(\bs{x}) + \mu_k \alpha(\bs{x}) \} \) ； \;
+        \If{\( \mu_k \alpha(\bs{x}^{(k+1)}) < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) ；
+        }
+        更新罚因子：\( \mu_{k+1} = \beta \mu_k \) ； \;
+        更新计数器：\( k = k + 1 \) ； \;
+    }
+\end{algorithm}
+
+\subsection{闸函数法（内点罚函数法）}
+
+考虑以下有约束最优化问题 \( (f, \bs{g} ) \) 
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0}
+\end{align*}
+其中 \( f: \R^n \to \R \) 和 \( \bs{g}: \R^n \to \R^m \) 均为可微函数. 
+记可行域 \( S = \{ \bs{x} | \bs{g}(\bs{x}) \leq \bs{0} \} \) ，并设其内点集 \( S_0 = \{ \bs{x} | \bs{g}(\bs{x}) < \bs{0} \} \) 非空. 
+
+闸函数法的\textbf{核心思想}是：从 \( S_0 \) 中的一个点（即 \( S \) 的内点）出发，在目标函数中加入惩罚项，使迭代保持在 \( S_0 \) 内. 
+
+内点法适用于只有不等式约束的问题. 
+
+为了达成这个目标，我们构造闸函数（Barrier Function）\(B(\bs{x}) = \sum_{i=1}^m \varphi(g_i(\bs{x}))\)，使得 \( B(\bs{x})  
+\begin{cases}
+    > 0, & \bs{x} \in S_0 \\
+    \to +\infty, & \bs{x} \to \partial S
+\end{cases}
+\) . 
+为方便，应有 \( B(\bs{x}) \) 连续. 
+
+典型的函数取法是 \( \varphi(t) = -\frac{1}{t} \) 或者 \( \varphi(t) = |\ln(-t)| \) ，这样就满足了上面说的 \( B(\bs{x}) \) 的相关条件. 
+% 因此惩罚项 \( \mu B(\bs{x}) 
+% \begin{cases}
+%     \to 0, & \bs{x} \in S_0 , \\
+%     \to +\infty, & \bs{x} \to \partial S
+% \end{cases}
+% \)
+由于当 \( \bs{x} \) 接近 \( \partial S \) 时，惩罚项 \( B(\bs{x}) \) 趋于无穷大. 
+然而，线性规划或非线性规划的最优解，往往恰恰位于边界上，所以需要引入一个正的权重参数 \( \mu \) ，并且随着 \( \bs{x} \) 接近边界，\( \mu \) 逐渐趋于0. 
+这是因为如果 \( \mu \) 保持不变，边界永远不可达. 
+从而我们构造了辅助问题
+\[
+    \min \quad f(\bs{x}) + \mu B(\bs{x})
+\]
+
+\eg
+用闸函数法求解
+\begin{align*}
+    \min &\quad x \\
+    \text{s.t.} &\quad - x + 2 \le 0
+\end{align*}
+
+\begin{solution}
+    
+\end{solution}
+
+\begin{lemma*}{}{}
+    设有约束最优化问题 \( (f, \bs{g}) \) ，其中 \( f, \bs{g} \) 均为连续函数，可行集 \( S = \{ \bs{x} \mid \bs{g}(\bs{x}) \leq \bs{0} \} \) ，且其内部 \( S_0 = \{ \bs{x} \mid \bs{g}(\bs{x}) < \bs{0} \} \neq \varnothing \) .
+    设 \( B(\bs{x}) \) 为定义在 \( S_0 \) 上的连续障碍函数（即当 \( \bs{x} \to \partial S \) 时 \( B(\bs{x}) \to +\infty \) ），定义辅助函数 \( \theta(\mu) = \inf \{ f(\bs{x}) + \mu B(\bs{x}) \mid \bs{x} \in S_0 \} \) . 
+    设 \( \forall \mu > 0 \) ， \( \exists \bs{x}_\mu \in S_0 \) 使得 \( \theta(\mu) = f(\bs{x}_\mu) + \mu B(\bs{x}_\mu) \) ，则有：
+    \begin{indenu}
+        \item \( \displaystyle \inf_{\bs{x} \in S} f(\bs{x}) \le \inf_{\mu > 0} \theta(\mu) \) ；
+        \item \( f(\bs{x}_\mu) \) 和 \( \theta(\mu) \) 都是关于 \( \mu \) （在 \( \mu > 0 \) 区间）的非递减函数；
+        \item \( B(\bs{x}_{\mu}) \) 是关于 \( \mu \) （在 \( \mu > 0 \) 区间）的非增函数.
+    \end{indenu}
+\end{lemma*}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{theorem}{}{}
+    设有约束最优化问题 \( (f, \bs{g}) \) ，条件同引理。
+    在引理假设下，设存在单调递减趋于 0 的正数列 \( \{ \mu_k \} \) （即 \( \mu_k \to 0^+ \) ），且点列 \( \{ \bs{x}_{\mu_k} \} \) 收敛于 \( \bs{x}^* \) ，则有：
+    \begin{indenu}
+        \item \( \displaystyle \min_{\bs{x} \in S} f(\bs{x}) = \lim_{\mu \to 0^+} \theta(\mu) = f(\bs{x}^*) \) ；
+        \item \( \bs{x}^* \) 是原问题的全局最优解（Global Optimal Solution）；
+        \item \( \displaystyle \lim_{\mu \to 0^+} \mu B(\bs{x}_{\mu}) = 0 \) （互补松弛条件）.
+    \end{indenu}
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+\begin{note}{}{}
+    与罚函数法不同，内点法通常不存在有限终止性质。
+    对于约束有效的边界最优解，必然有 \( B(\bs{x}^*) \to +\infty \) ，因此必须令 \( \mu \to 0^+ \) 才能使得罚项 \( \mu B(\bs{x}) \) 消失。
+    仅仅当最优解位于可行域内部（即无约束极小点）时，才可能在 \( \mu \) 充分小时近似忽略障碍项。
+\end{note}
+
+算法\ref{alg:barrier_function_method} 给出了闸函数法的基本步骤.
+
+\begin{algorithm}
+    \caption{闸函数法（Interior Barrier Function Method）}
+    \label{alg:barrier_function_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{初始内点 \( \bs{x}^{(1)} \in S_0 \)；初始障碍因子 \( \mu_1 > 0 \)；缩减系数 \( \beta \in (0, 1) \)；终止阈值 \( \varepsilon > 0 \) ；置 \( k = 1 \) ；}
+    \Output{极小值解 \( \bs{x}^{(k+1)} \) ；}
+    \While{True}{
+        以 \( \bs{x}^{(k)} \) 为初始点，求解约束子问题：\;
+        \( \bs{x}^{(k+1)} = \arg\min \{ f(\bs{x}) + \mu_k B(\bs{x}) \}, \quad \text{s.t. } \bs{x} \in S_0 \) ； \;
+        \If{\( \mu_k B(\bs{x}^{(k+1)}) < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) ；
+        }
+        更新障碍因子：\( \mu_{k+1} = \beta \mu_k \) ； \;
+        更新计数器：\( k = k + 1 \) ； \;
+    }
+\end{algorithm}
+
+\begin{note}{}{}
+    罚函数法和闸函数法的缺点：
+    \begin{indenu}
+        \item 当罚函数法（闸函数法）的 \( \mu \to \infty \) （\( \mu \to 0^+ \)）时，惩罚项趋于 \( +\infty \cdot 0 \)（\( 0 \cdot +\infty \)）形式，导致计算困难；
+        \item 计算一系列无约束问题，故计算量大。
+    \end{indenu}
+\end{note}
+
+\subsection{乘子法}
+
+考虑以下有约束最优化问题 \( (f, \bs{h}, D) \) 
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{h} (\bs{x}) = \bs{0} \\
+    &\quad \bs{x} \in D
+\end{align*}
+其中 \( f: \R^n \to \R \) 和 \( \bs{h}: \R^n \to \R^m \) 均为可微函数， \( D \subseteq \R^n \) 是一个由简单约束构成的集合.
+
+使用增广Lagrange函数
+\[
+    L(\bs{x}, \bs{\lambda}; \bs{\mu}) = f(\bs{x}) + \sum_{i=1}^m \lambda_i h_i (\bs{x}) +  \sum_{j=1}^m \mu_j h_j (\bs{x})^2
+\]
+其中 \( \bs{\lambda} \in \R^m \) 为 Lagrange 乘子， \( \bs{\mu} \in \R^m \) 为罚因子，这样，不需要令 \( {\mu}_j \to \infty \) ，只要 \( {\mu}_j \) 足够大，就可以通过求 \( L \) 的极小就能得到opt.. 
+下面的定理表明了这一点. 
+
+\begin{theorem}{}{}
+    存在 \( \bs{\mu}' \in \R^m \) ，当 \( \bs{\mu} > \bs{\mu}' \) 时，存在 \( \lambda* \in \R^m \) ，使得原问题 \( (f, \bs{h}, D) \) 的最优解 \( \bs{x}^* \) 也是增广问题 \( (L, D) \) 的严格局部极小值点. 
+\end{theorem}
+
+\begin{proof}
+    
+\end{proof}
+
+当求解优化问题 \( (L, D) \) 
+\begin{align*}
+    \min &\quad L(\bs{x}, \bs{\lambda}; \bs{\mu}) \\
+    \text{s.t.} &\quad \bs{x} \in D
+\end{align*}
+时，若得到某一步迭代解 \( \bs{x}^{(k+1)} \) ，则当 \( \bs{h}(\bs{x}) = \bs{0} \) 时，就得到该问题的解为 \( \bs{x}^{(k+1)} \) 以及乘子 \( \bs{\lambda}^{(k)} \) ；
+否则，则调整 \( \bs{\lambda}^{(k)} \) 以及 \( \bs{\mu}^{(k)} \) . 
+
+对于一般问题 \( (f, \bs{g}, \bs{h}, D) \) 
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0} \\
+    &\quad \bs{h} (\bs{x}) = \bs{0} \\
+    &\quad \bs{x} \in D
+\end{align*}
+可以将不等式约束转化为等式约束来处理，即引入松弛变量 \( \bs{z} \geq \bs{0} \) ，使得 \( \bs{g}(\bs{x}) + \bs{z} = \bs{0} \) ，从而得到等式约束问题
+\begin{align*}
+    \min &\quad f(\bs{x}) \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) + \bs{z} = \bs{0} \\
+    &\quad \bs{h} (\bs{x}) = \bs{0} \\
+    &\quad \bs{x} \in D' = \{ (\bs{x}, \bs{z}) \mid \bs{x} \in D, \bs{z} \geq \bs{0} \}
+\end{align*}
