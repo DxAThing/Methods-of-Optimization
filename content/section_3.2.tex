@@ -1,11 +1,17 @@
 \section{一维搜索}
 
-一维搜索包括一元函数求极小值以及上文中提到的线性搜索，常用于求以下最优化问题
+在线性搜索迭代格式 \(\bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}\) 中，当第 \(k\) 步的迭代点 \(\bs{x}^{(k)}\) 与搜索方向 \(\bs{d}^{(k)}\) 确定后，求最优步长 \(\lambda_k\) 的问题即归结为关于标量 \(\lambda\) 的一元函数极小化问题：
 \begin{align*}
     \min & \quad \varphi(\lambda) = f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \\
     \text{s.t.} & \quad \lambda \in S
 \end{align*}
-其中， \( S \) 有3种情况： \( (-\infty, +\infty) \) ， \( (0, +\infty) \) 或 \( [a,b] \) . 
+其中 \( S \subseteq \R \) 通常取为非负半轴 \([0, +\infty)\) 或某个有界闭区间 \([\alpha, \beta]\). 这一求解步长 \(\lambda_k\) 的过程称为\textbf{一维搜索}（或线搜索，Line Search）. 
+
+\begin{note}{步长选取的权衡}{}
+    设 \(\bs{d}^{(k)}\) 为点 \(\bs{x}^{(k)}\) 处的下降方向，即 \(\varphi'(0) = \nabla f(\bs{x}^{(k)})^{\top}\bs{d}^{(k)} < 0\). 
+    若步长 \(\lambda_k\) 取得过小，虽然能保证 \(f(\bs{x}^{(k+1)}) < f(\bs{x}^{(k)})\)，但单步函数值下降量过小，会导致点列停滞不前甚至无法收敛到极小点；若步长 \(\lambda_k\) 取得过大，则会越过谷底使高阶项占主导，导致 \(f(\bs{x}^{(k+1)}) \ge f(\bs{x}^{(k)})\). 
+    一维搜索方法分为两类：一是追求求得 \(\varphi(\lambda)\) 精确极小点的\textbf{精确一维搜索}（如黄金分割法、牛顿法与插值法）；二是仅要求步长满足充分下降条件与曲率条件的\textbf{不精确一维搜索}. 
+\end{note}
 
 \subsection{缩小区间的精确一维搜索}
 
@@ -45,7 +51,25 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \varphi(\lambda) \) 在 \( [\alpha, \beta] \) 上的唯一极小值点为 \( \lambda^* \). 
+    根据单峰函数的严格定义：
+    当 \( \alpha \le t_1 < t_2 \le \lambda^* \) 时，函数严格单调递减：\( \varphi(t_1) > \varphi(t_2) \)；
+    当 \( \lambda^* \le t_1 < t_2 \le \beta \) 时，函数严格单调递增：\( \varphi(t_1) < \varphi(t_2) \). 
+
+    （1）已知 \( \alpha \le \lambda < \mu \le \beta \) 且 \( \varphi(\lambda) > \varphi(\mu) \). 
+    反证法断言极小值点必定满足 \( \lambda^* > \lambda \)：
+    若不然，设 \( \lambda^* \le \lambda \)，则有 \( \lambda^* \le \lambda < \mu \le \beta \). 
+    由单峰函数在 \( [\lambda^*, \beta] \) 上的严格单调递增性，必有 \( \varphi(\lambda) < \varphi(\mu) \)，这与已知条件 \( \varphi(\lambda) > \varphi(\mu) \) 矛盾. 
+    因此极小点必落在 \( (\lambda, \beta] \) 内部，即 \( \lambda^* > \lambda \). 
+    现任取 \( \rho \in [\alpha, \lambda] \)，则有 \( \alpha \le \rho \le \lambda < \lambda^* \). 
+    由函数在 \( [\alpha, \lambda^*] \) 上的单调递减性，必有 \( \varphi(\rho) \ge \varphi(\lambda) \). 
+    再结合已知条件 \( \varphi(\lambda) > \varphi(\mu) \)，即得 \( \varphi(\rho) > \varphi(\mu) \)，结论（1）成立. 
+
+    （2）同理，已知 \( \varphi(\lambda) < \varphi(\mu) \). 
+    若设 \( \lambda^* \ge \mu \)，则有 \( \alpha \le \lambda < \mu \le \lambda^* \)，由函数在 \( [\alpha, \lambda^*] \) 上的严格单调递减性必有 \( \varphi(\lambda) > \varphi(\mu) \)，产生矛盾. 
+    因此极小点必落在 \( [\alpha, \mu) \) 内部，即 \( \lambda^* < \mu \). 
+    现任取 \( \rho \in [\mu, \beta] \)，则有 \( \lambda^* < \mu \le \rho \le \beta \). 
+    由函数在 \( [\lambda^*, \beta] \) 上的单调递增性，必有 \( \varphi(\rho) \ge \varphi(\mu) > \varphi(\lambda) \)，结论（2）成立. 
 \end{proof}
 
 \subsubsection{进退法求初始不确定区间}
@@ -108,29 +132,21 @@
     \item \textbf{保持缩减比}：令 \( t = \frac{\text{保留的区间长度}}{\text{原区间的长度}} \) 不变，这里的目的是使每次保留下来的节点（ \( \lambda \) 或 \( \mu \) ）在下一次的比较中成为一个相应比例位置的节点. 
 \end{enumerate}
 
-对于假设（2），笔者认为有必要举个例子讲清楚，因为笔者当时在看这块ppt的时候百思不得其解. 
-以下讲解参考Gemini. 
+下面具体说明假设（2）的设计动机并推导缩减比 \( t \) 的取值. 
+在每一次区间缩减中，都需要比较区间内两个试探点 \(\lambda, \mu\) 的函数值 \(\varphi(\lambda)\) 与 \(\varphi(\mu)\). 若试探点位置选取不当，缩减后的新区间内原有的试探点不再处于比例位置，下一步迭代就必须重新计算两个新点的函数值. 
+若固定区间缩减比 \(t\) 并使试探点对称分布，则当 \(\varphi(\lambda) < \varphi(\mu)\) 时，由定理 3.2 知极小点位于保留区间 \([\alpha, \mu]\)（长度为 \(\mu - \alpha = t(\beta - \alpha)\)）内，且原区间内的左试探点 \(\lambda\) 仍位于新区间 \([\alpha, \mu]\) 中. 若令 \(\lambda\) 恰好成为新区间 \([\alpha, \mu]\) 的右试探点，则下一轮迭代只需再补充计算一个新左试探点的函数值即可，从而使每步迭代仅需计算一次函数值. 
 
-在实际应用中，计算 \( \varphi(\lambda) \) 和 \( \varphi(\mu) \) 是相对复杂的，因此如果我们乱放点，每次缩小范围后，都得重新找两个新点、算两次函数值. 
-但如果我们按照某个比例（实际上是 \( \frac{\sqrt{5}-1}{2} \approx 0.618 \) ）放点，神奇的事情就发生了：上一轮算过的一个点，正好落在了下一轮需要放点的位置上. 
-
-假设我们有一段区间 \( [\alpha, \beta] \) ，中间有两个点 \( \lambda, \mu \) ，如果我们发现 \( \varphi(\lambda) < \varphi(\mu) \) ，那么根据定理3.4，则函数 \( \varphi \) 的最小点必然在 \( [\alpha, \mu] \) 上，此时我们发现，原来区间 \( [\alpha, \beta] \) 上的左选手 \( \lambda \) 变成了新区间 \( [\alpha, \mu] \) 上的右选手. 
-
-我们基于以上的例子继续推导 \( t \) 的取值. 第二次缩减区间后，剩下的区间要么是 \( [\alpha, \lambda] \) ，要么是与上述区间 \( [\alpha, \lambda] \) 对称且长度与 \( [\alpha, \lambda] \) 相同的区间，所以第二次缩减得到的区间长度必为 \( \lambda - \alpha \) . 
-则有方程
+为此，第二次缩减后的保留区间长度应等于 \(\lambda - \alpha\)，保持缩减比不变要求：
 \[
     t = \frac{\mu - \alpha}{\beta - \alpha} = \frac{\lambda - \alpha}{\mu - \alpha}
 \]
-不失一般性，令 \( \alpha = 0 \) ， \( \beta = 1 \) （实际上是作了一个区间的伸缩），则原方程变为
+不失一般性，令 \(\alpha = 0, \beta = 1\)，则上式化为 \(t = \mu = \frac{\lambda}{\mu}\)，即 \(\lambda = t^2\). 
+结合对称性条件 \(\lambda - \alpha = \beta - \mu \iff \lambda = 1 - \mu = 1 - t\)，可得关于 \(t\) 的一元二次方程：
 \[
-    t = \mu = \frac{\lambda}{\mu}
+    t^2 + t - 1 = 0
 \]
-结合 \( \lambda - \alpha = \beta - \mu \Leftrightarrow \lambda = 1 - \mu \) ，化简得
-\[
-    t^2 + t + 1 = 0
-\]
-解方程并舍去负值，就得到了 \( t = \frac{\sqrt{5}-1}{2} \approx 0.618 \) . 
-所以两节点的取值为
+解此方程并取正根，即得黄金分割比 \( t = \frac{\sqrt{5}-1}{2} \approx 0.618 \). 
+因此，区间 \([\alpha, \beta]\) 内两对称试探点的取法为
 \[ 
     \begin{cases}
         \mu = \alpha + t (\beta - \alpha) \\
@@ -138,7 +154,7 @@
     \end{cases}
 \] 
 
-基于以上推导，我们给出黄金分割法的完整算法过程，如算法\ref{alg:golden_section_method}所示.
+基于以上推导，给出黄金分割法的完整算法过程，如算法 \ref{alg:golden_section_method} 所示.
 
 \begin{algorithm}[h]
     \caption{黄金分割法 (Golden Section Method)}
@@ -188,7 +204,7 @@
 
 \textbf{总结}：牛顿法即为迭代公式 \( \lambda_{k+1} = \lambda_k - \frac{\varphi'(\lambda_k)}{\varphi''(\lambda_k)} \) ，其中 \( \varphi''(\lambda_k) > 0 \) . 
 
-\begin{note}{}{}
+\begin{note}{一维牛顿法的收敛性质}{}
     牛顿法 \( \lambda_{k+1} = \lambda_k - \frac{\varphi'(\lambda_k)}{\varphi''(\lambda_k)} \) 是
     \begin{indenu}
         \item 二阶收敛的；
@@ -197,7 +213,32 @@
 \end{note}
 
 \begin{proof}
-    
+    设 \( \lambda^* \) 为一维目标函数 \( \varphi(\lambda) \) 的极小值点，满足 \( \varphi'(\lambda^*) = 0 \)，且 \( \varphi''(\lambda^*) > 0 \). 
+    假定 \( \varphi \) 在 \( \lambda^* \) 的邻域内具有三阶连续导数，记 \( M = \max |\varphi'''| \)，\( m = \min |\varphi''| > 0 \). 
+    牛顿法的迭代步为：
+    \[
+        \lambda_{k+1} - \lambda^* = \lambda_k - \lambda^* - \frac{\varphi'(\lambda_k)}{\varphi''(\lambda_k)} = \frac{(\lambda_k - \lambda^*) \varphi''(\lambda_k) - \varphi'(\lambda_k)}{\varphi''(\lambda_k)}
+    \]
+    将 \( \varphi'(\lambda_k) \) 在 \( \lambda^* \) 处作二阶 Taylor 展开（注意 \( \varphi'(\lambda^*) = 0 \)）：
+    \[
+        \varphi'(\lambda_k) = \varphi''(\lambda^*)(\lambda_k - \lambda^*) + \frac{1}{2} \varphi'''(\xi_k) (\lambda_k - \lambda^*)^2
+    \]
+    同时将 \( \varphi''(\lambda_k) \) 在 \( \lambda^* \) 处作一阶 Taylor 展开：
+    \[
+        \varphi''(\lambda_k) = \varphi''(\lambda^*) + \varphi'''(\eta_k)(\lambda_k - \lambda^*)
+    \]
+    代入分子整理可得：
+    \begin{align*}
+        (\lambda_k - \lambda^*) \varphi''(\lambda_k) - \varphi'(\lambda_k) 
+        &= (\lambda_k - \lambda^*)\left[ \varphi''(\lambda^*) + \varphi'''(\eta_k)(\lambda_k - \lambda^*) \right] \\
+        &\quad - \left[ \varphi''(\lambda^*)(\lambda_k - \lambda^*) + \frac{1}{2}\varphi'''(\xi_k)(\lambda_k - \lambda^*)^2 \right] \\
+        &= \left[ \varphi'''(\eta_k) - \frac{1}{2}\varphi'''(\xi_k) \right] (\lambda_k - \lambda^*)^2
+    \end{align*}
+    两端取绝对值，并利用分母有界 \( |\varphi''(\lambda_k)| \ge m/2 \)：
+    \[
+        |\lambda_{k+1} - \lambda^*| \le \frac{3M}{m} |\lambda_k - \lambda^*|^2
+    \]
+    因此，只要初始点充分接近 \( \lambda^* \)（满足 \( |\lambda_1 - \lambda^*| < \frac{m}{3M} \)），误差序列即以平方速率迅速衰减，满足局部二阶收敛性. 
 \end{proof}
 
 基于以上推导，我们给出牛顿法的完整流程如算法\ref{alg:newtons_method}所示. 
@@ -239,7 +280,16 @@
 求 \( \min \varphi(\lambda) = \displaystyle\int_0^{\lambda} \arctan t \,\d t \). 
 
 \begin{solution}
-    
+    由微积分基本定理，计算目标函数的一阶与二阶导数：
+    \[
+        \varphi'(\lambda) = \arctan \lambda, \quad \varphi''(\lambda) = \frac{1}{1 + \lambda^2} > 0 \quad (\forall \lambda \in \R)
+    \]
+    由于二阶导数在 \(\R\) 上恒正，\(\varphi(\lambda)\) 为 \(\R\) 上的严格凸函数，令 \(\varphi'(\lambda) = \arctan \lambda = 0\) 可知唯一全局极小值点为 \(\lambda^* = 0\). 
+    若采用牛顿法迭代求解，迭代格式为
+    \[
+        \lambda_{k+1} = \lambda_k - \frac{\varphi'(\lambda_k)}{\varphi''(\lambda_k)} = \lambda_k - (1 + \lambda_k^2) \arctan \lambda_k
+    \]
+    需要指出的是，当初始点满足 \(|\lambda_1| < 1.3917\)（即满足 \(|(1+\lambda_1^2)\arctan\lambda_1 - \lambda_1| < |\lambda_1|\)）时，牛顿点列二阶收敛于极小点 \(\lambda^* = 0\)；若初始点偏离过远（如 \(|\lambda_1| \ge 1.3918\)），由于高阶项影响，牛顿步会越过原点且绝对值不断放大导致发散，这也直观体现了牛顿法的局部收敛性质. 
 \end{solution}
 
 \subsubsection{插值法}
@@ -256,9 +306,17 @@
     a &= \frac{\varphi(\lambda_1)(\lambda_2 - \lambda_3) + \varphi(\lambda_2)(\lambda_3 - \lambda_1) + \varphi(\lambda_3)(\lambda_1 - \lambda_2)}{(\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(\lambda_3 - \lambda_1)} \\
     b &= \frac{\varphi(\lambda_1)(\lambda_2^2 - \lambda_3^2) + \varphi(\lambda_2)(\lambda_3^2 - \lambda_1^2) + \varphi(\lambda_3)(\lambda_1^2 - \lambda_2^2)}{(\lambda_1 - \lambda_2)(\lambda_2 - \lambda_3)(\lambda_3 - \lambda_1)}
 \end{align*}
-于是取 \( \lambda^* = \frac{b}{2a} \) 为最小点.
+于是当 \(a > 0\) 时，取驻点 \( \lambda^* = -\frac{b}{2a} \) 作为近似极小点.
 
 \subsection{不精确一维搜索}
+
+在高维非线性优化中，当前搜索方向 \(\bs{d}^{(k)}\) 只是在点 \(\bs{x}^{(k)}\) 处根据局部导数信息构造的下降方向，通常并不直接指向原问题的最优解 \(\bs{x}^*\). 如果在每一步迭代中都耗费大量函数与梯度计算去求 \(\varphi(\lambda) = f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})\) 的精确极小值，总体计算开销往往过大. 
+
+因此，实际算法中广泛采用\textbf{不精确一维搜索}（Inexact Line Search）：不再要求 \(\lambda_k\) 精确极小化 \(\varphi(\lambda)\)，而是通过两个不等式准则同时限制步长“不能过大”与“不能过小”：
+\begin{enumerate}
+    \item \textbf{Armijo 充分下降条件}：要求 \(f(\bs{x} + \lambda \bs{d}) \le f(\bs{x}) + \alpha \lambda \nabla^{\top} f(\bs{x}) \bs{d}\)（其中 \(\alpha \in (0, \frac{1}{2})\)），保证函数值的实际下降量至少达到一阶线性近似预测下降量的 \(\alpha\) 倍，从而排除过大的步长；
+    \item \textbf{Wolfe 曲率条件}：要求 \(\nabla^{\top} f(\bs{x} + \lambda \bs{d})\bs{d} \ge \beta \nabla^{\top} f(\bs{x}) \bs{d}\)（其中 \(\beta \in (\alpha, 1)\)），即要求新点处的方向导数比起点处更为平缓（负得更少或已转为非负），从而排除过小的步长. 
+\end{enumerate}
 
 考虑从 \( \bs{x}^{(k)} \) 点出发，沿着方向 \( \bs{d}^{(k)} \) 寻找新迭代点 \( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) ，要求：
 \begin{enumerate}
@@ -302,6 +360,6 @@
 
 实际应用上述算法时，常取 \( \alpha = 0.1 \) ， \( \beta = 0.7 \) 附近. 
 若要提高精确度，可把上述算法中条件2改为强曲率条件
-\[ |\nabla^{\top} f(\bs{x} + \lambda \bs{d})\bs{d}| \le -\beta |\nabla^{\top} f(\bs{x}) \bs{d}| \]
+\[ |\nabla^{\top} f(\bs{x} + \lambda \bs{d})\bs{d}| \le \beta |\nabla^{\top} f(\bs{x}) \bs{d}| \]
 当 \( \beta = 0 \) 时，上述算法变为精确一维搜索. 
 上述算法一般经几次迭代即可得到满意的 \( \lambda_k \) . 

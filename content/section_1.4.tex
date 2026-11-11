@@ -1,90 +1,87 @@
-\section{多元函数及其导数}
+\section{子空间、正交子空间}
 
-多元函数\(f: \R^n \to \R\)可看作一个\(n\)维向量\(\bs{x}\)的函数\(f(\bs{x})\). 
-受篇幅所限，我们并不给出矩阵导数的定义，具体请参见《矩阵分析》课程相关内容. 
-在此我们只给出梯度（一阶偏导数向量）和Hesse阵（二阶偏导数矩阵）. 
+在含线性等式约束 \(\bs{Cx} = \bs{b}\) 的最优化问题中，若 \(\bs{x}\) 为可行点，则移动后的新点 \(\bs{x} + \bs{d}\) 仍满足等式约束的充要条件是方向向量 \(\bs{d}\) 满足齐次线性方程组 \(\bs{Cd} = \bs{0}\). 从线性代数角度看，齐次方程组的解集构成 \(\R^n\) 的一个线性子空间，而系数矩阵 \(\bs{C}\) 的行向量则张成与之垂直的正交子空间. 此外，当空间中任给一点 \(\bs{z} \notin L\) 时，在子空间 \(L\) 中寻找与 \(\bs{z}\) 欧氏距离最近的点，本身就是一个带子空间约束的距离极小化问题. 本节复习子空间、正交子空间与正交投影定理. 
 
-\begin{definition}{梯度、Hesse阵}{}
-    设函数 \( f: S \subseteq \R^n \to \R \) 在其定义域上分别一阶可微和二阶可微，则
-    \begin{indenu}
-        \item 梯度 \( \nabla f(\bs{x}) = \left(\frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \cdots , \frac{\partial f}{\partial x_n} \right)^{\top} \)；
-        \item Hesse阵 \( \nabla^2 f(x) = \begin{pmatrix}
-            \frac{\partial^2 f}{\partial x_1^2} & \frac{\partial^2 f}{\partial x_2 \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_1} \\
-            \frac{\partial^2 f}{\partial x_1 \partial x_2} & \frac{\partial^2 f}{\partial x_2^2} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_2} \\
-            \vdots & \vdots & \ddots & \vdots \\
-            \frac{\partial^2 f}{\partial x_1 \partial x_n} & \frac{\partial^2 f}{\partial x_2 \partial x_n} & \cdots & \frac{\partial^2 f}{\partial x_n^2}
-        \end{pmatrix} \)
-    \end{indenu}
+\begin{definition}{子空间}{}
+    设 \(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \in \R^n\) 是线性无关的向量组，称其所有线性组合构成的集合为由向量组 \(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)}\) 生成的\textbf{子空间}，记作
+    \[
+        L(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)}) = \left\{ \bs{x} \in \R^n \;\middle|\; \bs{x} = \sum_{j=1}^m \alpha_j \bs{d}^{(j)}, \; \alpha_j \in \R \right\}
+    \]
+    简记作 \(L\). 
 \end{definition}
 
-\begin{theorem}{一些常见函数的梯度}{}
-    \begin{indenu}
-        \item 线性函数：\(f(\bs{x}) = \bs{c}^{\top}\bs{x} + \bs{d}\)，\(\nabla f(\bs{x}) = \bs{c}\)，\(\nabla^2 f(x) = \bs{0}\)；
-        \item 二次函数：\(f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{Qx} + \bs{c}^{\top}\bs{x} + \bs{d}\)，\(\nabla f(\bs{x}) = \bs{Qx} + \bs{c}\)，\(\nabla^2 f(x) = \bs{Q}\)，其中\(\bs{Q}\)为对称阵. 
-        \item 向量值线性函数：\(\bs{f}(\bs{x}) = \bs{Ax} + \bs{d} \in \R^m\)，\(\frac{\d \bs{f}}{\d \bs{x}} = \bs{A}^{\top}\). 
-    \end{indenu}
-\end{theorem}
+由定义可知，对任意子空间 \(L \subseteq \R^n\)，均有 \(\bs{0} \in L\). 
+若令 \(\bs{A} = (\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)}) \in \R^{n \times m}\)，\(\bs{\alpha} = (\alpha_1, \alpha_2, \cdots, \alpha_m)^{\top} \in \R^m\)，则子空间中的元素可用矩阵乘法表示为
+\[
+    \bs{x} \in L \iff \exists \bs{\alpha} \in \R^m, \quad \bs{x} = \bs{A}\bs{\alpha}
+\]
+由于生成向量组线性无关，矩阵 \(\bs{A}\) 的秩 \(\text{Rank}(\bs{A}) = m\)，即 \(\bs{A}\) 是\textbf{列满秩}矩阵，从而对称方阵 \(\bs{A}^{\top}\bs{A} \in \R^{m \times m}\) 必可逆. 
 
-\eg
-求下列函数的梯度和Hesse矩阵. 
-\begin{enumerate}
-    \item \( f_1(\bs{x}) = x^1_2 - x_1 + x^2_2 + x_1 x_2 + 9 \) ；
-    \item \( f_2(\bs{x}) = 2x^1_2 + x^2_2 + 5x^2_3 + 3x_1 x_2 - 6x_1 x_3 + 4x_1 x_2 x_3 + 17 \)；
-    \item \( f_3(\bs{x}) = 10 - (x_2 - x_1^2)^2\). 
-\end{enumerate}
-
-\begin{solution}
-
-\end{solution}
-
-接下来依旧不加证明地介绍多元函数的Taylor展开式及中值定理. 
-此处不加证明是因为此内容可以被读者在任何一本《数学分析》教材中找到. 
-
-\begin{theorem}{Taylor展开式}{}
-    设\(f: \R^n \to \R\)在\(\bs{x}^*\)的某邻域内分别一阶、二阶可微，则分别有：
-    \begin{indenu}
-        \item 一阶Taylor展开式：\(f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*) + o(\Vert \bs{x} - \bs{x}^* \Vert)\)；
-        \item 二阶Taylor展开式：\(f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)  + \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{x}^*) (\bs{x} - \bs{x}^*) + o(\Vert \bs{x} - \bs{x}^* \Vert^2)\). 
-    \end{indenu}
-\end{theorem}
-
-\begin{theorem}{中值定理}{}
-    设\(f: \R^n \to \R\)在\(\bs{x}^*\)的某邻域\(U(\bs{x}^*)\)内二阶可导，则\(\forall x \in U(\bs{x}^*)\)，都有：
-    \begin{indenu}
-        \item Lagrange中值定理：\(\exists \lambda \in (0,1)\)，记\(\bs{x}_{\lambda} = \bs{x^*} + \lambda (\bs{x} - \bs{x}^*)\)，则有
-        \[
-            f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f (\bs{x}_{\lambda}) (\bs{x} - \bs{x}^*)
-        \]
-        \item Taylor中值定理：\(\exists \mu \in (0,1)\)，记\(\bs{x}_{\mu} = \bs{x^*} + \mu (\bs{x} - \bs{x}^*)\)，则有
-        \[
-          f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)  + \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{x}_{\mu}) (\bs{x} - \bs{x}^*)
-        \]
-    \end{indenu}
-\end{theorem}
-
-\begin{definition}{方向导数}{directional_derivative}
-    \label{directional_derivative}
-    设\(S \subseteq \R^n\)为非空凸集，函数\(f: S \to \R\)，\(\bs{x}^* \in S\)，方向\(\bs{d} \in \R^n\)，若\(\exists \delta > 0\)，使得 \( \forall \lambda \in (0, \delta) \) 都有 \(\bs{x}^* + \lambda \bs{d} \in S\)（此时称\(\bs{d}\)为\textbf{可行方向}），且此时极限
+\begin{definition}{正交子空间}{}
+    设 \(L\) 为 \(\R^n\) 的子空间，称集合
     \[
-        \lim_{\lambda \to 0^+} \frac{f(\bs{x}^* + \lambda \bs{d}) - f(\bs{x}^*)}{\lambda}
+        L^{\perp} = \{ \bs{x} \in \R^n \mid \bs{x}^{\top}\bs{y} = 0, \; \forall \bs{y} \in L \}
     \]
-    存在，则称\(f(\bs{x})\)在点\(\bs{x}^*\)沿方向\(\bs{d}\)的{\bf 方向导数}存在，记作\(f'(\bs{x}^*; \bs{d})\). 
+    为子空间 \(L\) 的\textbf{正交子空间}（或正交补）. 
 \end{definition}
 
-\begin{theorem}{方向导数和梯度的关系}{}
-    若\(f(\bs{x})\)在\(\bs{x}^*\)处可微，则
-    \[
-        f'(\bs{x}^*; \bs{d}) = \nabla^{\top} f (\bs{x}^*) \bs{d}
-    \]
+不难看出 \(\bs{0} \in L^{\perp}\)，且利用 \(L\) 的矩阵表示可得
+\[
+    \bs{x} \in L^{\perp} \iff \forall \bs{\alpha} \in \R^m, \; \bs{x}^{\top}\bs{A}\bs{\alpha} = 0 \iff \bs{A}^{\top}\bs{x} = \bs{0}
+\]
+即子空间 \(L = \text{range}(\bs{A})\) 的正交子空间恰好是转置矩阵 \(\bs{A}^{\top}\) 的零空间 \(\ker(\bs{A}^{\top})\). 
+
+\begin{theorem}{子空间投影定理}{}
+    设 \(L\) 为 \(\R^n\) 的子空间，则对任意 \(\bs{z} \in \R^n\)，必有以下两个命题成立：
+    \begin{indenu}
+        \item \(\exists! \bs{x} \in L, \; \bs{y} \in L^{\perp}\)，使得 \(\bs{z} = \bs{x} + \bs{y}\)（称 \(\bs{x}\) 为 \(\bs{z}\) 在 \(L\) 上的\textbf{正交投影}）；
+        \item （1）中的点 \(\bs{x}\) 为最优化问题
+        \begin{align*}
+            \min_{\bs{u}} \quad & \Vert \bs{z} - \bs{u} \Vert \\
+            \text{s.t.} \quad & \bs{u} \in L
+        \end{align*}
+        的唯一最优解，且该问题的最优值为 \(\Vert \bs{y} \Vert\). 
+    \end{indenu}
 \end{theorem}
 
 \begin{proof}
-    应用\(f(\bs{x})\)的一阶展开式，则
-    \begin{align*}
-        \lim_{\lambda \to 0^+} \frac{f(\bs{x}^* + \lambda \bs{d}) - f(\bs{x}^*)}{\lambda}
-        & = \lim_{\lambda \to 0^+}\frac{f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\lambda \bs{d}) + o(\lambda \Vert \bs{d} \Vert)}{\lambda} \\
-        & = \nabla^{\top} f (\bs{x}^*) \bs{d} + \lim_{\lambda \to 0^+} \frac{o(\lambda \Vert \bs{d} \Vert)}{\lambda} \\
-        & = \nabla^{\top} f (\bs{x}^*) \bs{d} + \lim_{\lambda \to 0^+} \frac{o(\lambda \Vert \bs{d} \Vert)}{\lambda \Vert \bs{d} \Vert} \cdot \Vert \bs{d} \Vert \\
-        & = \nabla^{\top} f (\bs{x}^*) \bs{d}
-    \end{align*}
+    （1）先证明分解的存在性. 
+    由 \(\bs{x} \in L\)，设 \(\bs{x} = \bs{A}\bs{\alpha}\)（\(\bs{\alpha} \in \R^m\)）. 要求 \(\bs{y} = \bs{z} - \bs{x} = \bs{z} - \bs{A}\bs{\alpha} \in L^{\perp}\)，即要求
+    \[
+        \bs{A}^{\top} (\bs{z} - \bs{A}\bs{\alpha}) = \bs{0} \implies \bs{A}^{\top}\bs{A}\bs{\alpha} = \bs{A}^{\top}\bs{z}
+    \]
+    该方程组称为正规方程（Normal Equations）. 因 \(\bs{A}\) 列满秩，\(\bs{A}^{\top}\bs{A}\) 可逆，解得
+    \[
+        \bs{\alpha} = (\bs{A}^{\top}\bs{A})^{-1} \bs{A}^{\top}\bs{z}
+    \]
+    由此取
+    \[
+        \bs{x} = \bs{A}\bs{\alpha} = \bs{A} (\bs{A}^{\top}\bs{A})^{-1} \bs{A}^{\top}\bs{z}, \quad \bs{y} = \bs{z} - \bs{x}
+    \]
+    对任意 \(\bs{w} = \bs{A}\bs{\beta} \in L\)（\(\bs{\beta} \in \R^m\)），验证内积：
+    \[
+        \bs{y}^{\top}\bs{w} = \left[ \bs{z} - \bs{A} (\bs{A}^{\top}\bs{A})^{-1} \bs{A}^{\top}\bs{z} \right]^{\top} \bs{A}\bs{\beta} = \bs{z}^{\top}\bs{A}\bs{\beta} - \bs{z}^{\top}\bs{A} (\bs{A}^{\top}\bs{A})^{-1} (\bs{A}^{\top}\bs{A}) \bs{\beta} = 0
+    \]
+    故 \(\bs{y} \in L^{\perp}\)，存在性得证. 
+
+    再证明唯一性. 设另有 \(\bs{x}' \in L, \bs{y}' \in L^{\perp}\) 满足 \(\bs{z} = \bs{x}' + \bs{y}'\). 两式相减得
+    \[
+        \bs{x} - \bs{x}' = \bs{y}' - \bs{y}
+    \]
+    左端 \(\bs{x} - \bs{x}' \in L\)，右端 \(\bs{y}' - \bs{y} \in L^{\perp}\)，故两者正交：
+    \[
+        \|\bs{x} - \bs{x}'\|^2 = (\bs{x} - \bs{x}')^{\top} (\bs{y}' - \bs{y}) = 0 \implies \bs{x} = \bs{x}', \quad \bs{y} = \bs{y}'
+    \]
+    唯一性得证. 
+
+    （2）任取 \(\bs{u} \in L\). 由 \(\bs{z} - \bs{u} = (\bs{z} - \bs{x}) + (\bs{x} - \bs{u}) = \bs{y} + (\bs{x} - \bs{u})\)，其中 \(\bs{y} \in L^{\perp}\)，\(\bs{x} - \bs{u} \in L\)，故 \(\bs{y}^{\top}(\bs{x} - \bs{u}) = 0\). 展开范数平方得
+    \[
+        \| \bs{z} - \bs{u} \|^2 = \| \bs{y} + (\bs{x} - \bs{u}) \|^2 = \| \bs{y} \|^2 + \| \bs{x} - \bs{u} \|^2 \ge \| \bs{y} \|^2
+    \]
+    当且仅当 \(\|\bs{x} - \bs{u}\| = 0\) 即 \(\bs{u} = \bs{x}\) 时等号成立. 故 \(\bs{x}\) 是使 \(\|\bs{z} - \bs{u}\|\) 最小的唯一最优解，且最小距离为 \(\|\bs{y}\|\). 
 \end{proof}
+
+\begin{note}{正交投影矩阵与最小二乘问题}{}
+    定理证明中构造的矩阵 \(\bs{P} = \bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top} \in \R^{n \times n}\) 称为子空间 \(L\) 上的\textbf{正交投影矩阵}，满足对称性（\(\bs{P}^{\top} = \bs{P}\)）与幂等性（\(\bs{P}^2 = \bs{P}\)），将任意向量 \(\bs{z}\) 映射为其子空间分量 \(\bs{x} = \bs{Pz}\)；而 \(\bs{I} - \bs{P}\) 则是向正交子空间 \(L^{\perp}\) 的投影矩阵. 
+    若将 \(\bs{u} \in L\) 写为 \(\bs{u} = \bs{A\alpha}\)，则子空间投影定理中的优化问题等价于无约束最小二乘问题 \(\min_{\bs{\alpha} \in \R^m} \|\bs{z} - \bs{A\alpha}\|^2\)，其最优解即为正规方程的解 \(\bs{\alpha}^* = (\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z}\). 
+\end{note}

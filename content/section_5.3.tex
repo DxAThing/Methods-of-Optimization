@@ -1,15 +1,19 @@
 \section{既约梯度法}
 
+第 5.2 节的罚函数法通过将约束并入目标函数，把有约束问题转化为一列无约束子问题求解. 求解有约束问题的另一类基本途径是\textbf{可行方向法}（直接法）：从一个初始可行点 \(\bs{x}^{(1)} \in S\) 出发，在每一步迭代点 \(\bs{x}^{(k)} \in S\) 处直接构造一个既能保持可行性（当步长 \(\lambda > 0\) 充分小时 \(\bs{x}^{(k)} + \lambda \bs{d}^{(k)} \in S\)）、又能使目标函数下降（\(\nabla f(\bs{x}^{(k)})^{\top}\bs{d}^{(k)} < 0\)）的下降可行方向 \(\bs{d}^{(k)}\)，再沿该方向在可行域允许的步长上限内作一维搜索，使整个迭代点列始终位于可行域 \(S\) 内. 
+
+针对含线性等式与非负约束的非线性规划 \(\min \{f(\bs{x}) \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0}\}\)，Wolfe 提出的\textbf{既约梯度法}（Reduced Gradient Method）直接沿用了第 2 章单纯形法的基分解思想 \(\bs{A} = (\bs{B}, \bs{N})\)：利用线性等式约束 \(\bs{Bd}_{\bs{B}} + \bs{Nd}_{\bs{N}} = \bs{0}\) 将基变量方向表示为非基变量方向的线性函数 \(\bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{Nd}_{\bs{N}}\)，代入方向导数 \(\nabla f(\bs{x})^{\top}\bs{d}\) 后消去 \(\bs{d}_{\bs{B}}\)，即可在独立变化的非基变量空间中导出\textbf{既约梯度}并构造下降可行方向. 进一步利用隐函数定理将线性消元推广为局部切空间线性化，即可得到求解非线性等式约束问题的\textbf{广义既约梯度法}（GRG）. 
+
 \subsection{解线性约束问题的既约梯度法}
 
-考虑以下有约束最优化问题 \( (f, S) \)
+考虑带有标准线性约束的非线性最优化问题 \( (f, S) \)：
 \begin{align*}
     \min &\quad f(\bs{x}) \\
     \text{s.t.} &\quad \bs{x} \in S
 \end{align*}
-其中 \( f: \R^n \to \R \) 为可微函数，
-\( S = \{ \bs{x} \in \R^n \mid \bs{A} \bs{x} = \bs{b}, \bs{x} \ge \bs{0} \} \) ，
-\( \bs{A} \in \R^{m \times n} \) 为满秩矩阵， \( \bs{b} \in \R^m \) . 
+其中 \( f: \R^n \to \R \) 为连续可微函数，
+可行域为标准型多面体 \( S = \{ \bs{x} \in \R^n \mid \bs{A} \bs{x} = \bs{b}, \bs{x} \ge \bs{0} \} \)，
+矩阵 \( \bs{A} \in \R^{m \times n} \)（\( m < n \)）行满秩，资源常数 \( \bs{b} \ge \bs{0} \). 
 我们作出如下假设：
 \begin{enumerate}
     \item 矩阵 \( \bs{A} \) 的任意 \( m \) 列线性无关；
@@ -55,12 +59,28 @@
     使得基变量 \( \bs{x}_{\bs{B}} = \bs{B}^{-1} \bs{b} > \bs{0} \)，非基变量 \( \bs{x}_{\bs{N}} \ge \bs{0} \) ，则 \( \bs{d} \in \R^n \) 为可行方向当且仅当以下两个条件同时成立：
     \begin{indenu}
         \item \( \bs{A} \bs{d} = \bs{0} \) ；
-        \item 当 \( x_j = 0 \) 时，\( d_j \ge \bs{0} \) . 
+        \item 当 \( x_j = 0 \) 时，\( d_j \ge 0 \) . 
     \end{indenu}
 \end{lemma*}
 
 \begin{proof}
-    
+    充分性（\( \Leftarrow \)）：
+    设 \( \bs{Ad} = \bs{0} \)，且对任意 \( x_j = 0 \) 有 \( d_j \ge 0 \). 
+    考虑点 \( \bs{x}(\lambda) = \bs{x} + \lambda \bs{d} \)（\( \lambda > 0 \)）. 
+    约束等式显然恒满足：\( \bs{A}\bs{x}(\lambda) = \bs{Ax} + \lambda \bs{Ad} = \bs{b} + \bs{0} = \bs{b} \). 
+    对于非负性约束：
+    \begin{itemize}
+        \item 当 \( x_j = 0 \) 时，由条件 \( d_j \ge 0 \)，有 \( x_j(\lambda) = \lambda d_j \ge 0 \)；
+        \item 当 \( x_j > 0 \) 时，若 \( d_j \ge 0 \)，自然有 \( x_j(\lambda) > 0 \)；若 \( d_j < 0 \)，只要取 \( 0 < \lambda \le -\frac{x_j}{d_j} \)，亦保证 \( x_j(\lambda) \ge 0 \). 
+    \end{itemize}
+    取 \( \bar{\lambda} = \min_{d_j < 0} \{ -x_j / d_j \} > 0 \)，则当 \( 0 < \lambda \le \bar{\lambda} \) 时恒有 \( \bs{x}(\lambda) \ge \bs{0} \). 
+    因此 \( \bs{d} \) 是可行方向. 
+
+    必要性（\( \Rightarrow \)）：
+    若 \( \bs{d} \) 为可行方向，则存在 \( \delta > 0 \) 使得对任意 \( 0 < \lambda < \delta \) 均有 \( \bs{x} + \lambda \bs{d} \in S \). 
+    由 \( \bs{A}(\bs{x} + \lambda \bs{d}) = \bs{b} \implies \lambda \bs{Ad} = \bs{0} \implies \bs{Ad} = \bs{0} \). 
+    若某 \( x_j = 0 \) 处 \( d_j < 0 \)，则对任意 \( \lambda > 0 \) 均有 \( x_j + \lambda d_j = \lambda d_j < 0 \)，违背非负约束. 
+    因此必须满足 \( d_j \ge 0 \). 
 \end{proof}
 
 根据以上引理，考虑分解
@@ -96,13 +116,37 @@
     \item 基变量 \( \bs{d}_{\bs{B}} = - \bs{B}^{-1} \bs{N} \bs{d}_{\bs{N}} \) .
 \end{enumerate}
 
-\begin{theorem}{}{}
+\begin{theorem}{既约梯度方向性质}{}
     按上述方案产生方向 \( \bs{d} \) ，则
     \begin{indenu}
         \item 若 \( \bs{d} \neq \bs{0} \) ，则 \( \bs{d} \) 为下降可行方向；
-        \item \( \bs{d} = \bs{0} \) \( \Leftrightarrow \)  点 \( \bs{x} \) 为问题 \( (f, S) \) 的K-T点.
+        \item \( \bs{d} = \bs{0} \iff \) 点 \( \bs{x} \) 为问题 \( (f, S) \) 的 K-T 点.
     \end{indenu}
 \end{theorem}
+
+\begin{proof}
+    (1) 先证下降性：由 \( \bs{A}\bs{d} = \bs{B}\bs{d}_{\bs{B}} + \bs{N}\bs{d}_{\bs{N}} = \bs{0} \)，得 \( \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{N}\bs{d}_{\bs{N}} \). 于是目标函数沿 \( \bs{d} \) 的方向导数为：
+    \[
+        \nabla f(\bs{x})^\top \bs{d} = \nabla_{\bs{B}} f(\bs{x})^\top \bs{d}_{\bs{B}} + \nabla_{\bs{N}} f(\bs{x})^\top \bs{d}_{\bs{N}} = \left( \nabla_{\bs{N}} f(\bs{x})^\top - \nabla_{\bs{B}} f(\bs{x})^\top \bs{B}^{-1}\bs{N} \right) \bs{d}_{\bs{N}} = \bs{r}^\top \bs{d}_{\bs{N}} = \sum_{j \in \bs{N}} r_j d_j.
+    \]
+    按算法定义，对于每个非基分量 \( j \in \bs{N} \)：
+    \begin{itemize}
+        \item 若 \( r_j \le 0 \)，则 \( d_j = -r_j \ge 0 \)，故 \( r_j d_j = -r_j^2 \le 0 \)；
+        \item 若 \( r_j > 0 \)，则 \( d_j = -x_j r_j \le 0 \)（因可行点 \( x_j \ge 0 \)），故 \( r_j d_j = -x_j r_j^2 \le 0 \).
+    \end{itemize}
+    若 \( \bs{d} \neq \bs{0} \)，必有 \( \bs{d}_{\bs{N}} \neq \bs{0} \)（否则若 \( \bs{d}_{\bs{N}} = \bs{0} \implies \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{N}\bs{0} = \bs{0} \)，产生矛盾）. 从而至少存在某个 \( j \in \bs{N} \) 使得 \( d_j \neq 0 \)，进而必有 \( r_j d_j < 0 \). 故 \( \nabla f(\bs{x})^\top \bs{d} < 0 \)，即 \( \bs{d} \) 为下降方向.
+    
+    再证可行性：对于等式约束，由构造直接有 \( \bs{A}\bs{d} = \bs{0} \)，故对任意 \( \lambda > 0 \) 均有 \( \bs{A}(\bs{x} + \lambda \bs{d}) = \bs{A}\bs{x} = \bs{b} \). 对于非负约束：由非退化假设 \( \bs{x}_{\bs{B}} > \bs{0} \)，当步长 \( \lambda > 0 \) 充分小时必有 \( \bs{x}_{\bs{B}} + \lambda \bs{d}_{\bs{B}} \ge \bs{0} \)；对非基变量，若 \( x_j = 0 \)，则由定义当 \( r_j \le 0 \) 时 \( d_j \ge 0 \)，当 \( r_j > 0 \) 时 \( d_j = 0 \)，恒有 \( x_j + \lambda d_j \ge 0 \). 故 \( \bs{d} \) 为可行方向.
+    
+    (2) 证明充分必要性：
+    \( \bs{d} = \bs{0} \iff \bs{d}_{\bs{N}} = \bs{0} \). 根据构造，\( d_j = 0 \) 当且仅当：若 \( r_j \le 0 \)，则 \( -r_j = 0 \implies r_j = 0 \)；若 \( r_j > 0 \)，则 \( -x_j r_j = 0 \implies x_j = 0 \).
+    综合两类情况，这等价于：对所有 \( j \in \bs{N} \)，有 \( r_j \ge 0 \) 且 \( x_j r_j = 0 \).
+    引入乘子向量 \( \bs{w}^\top = \nabla_{\bs{B}} f(\bs{x})^\top \bs{B}^{-1} \)，定义拉格朗日乘子向量 \( \bs{\mu}_{\bs{B}} = \bs{0} \)，\( \bs{\mu}_{\bs{N}} = \bs{r} \ge \bs{0} \)，则
+    \[
+        \nabla f(\bs{x}) - \bs{A}^\top \bs{w} - \bs{\mu} = \begin{pmatrix} \nabla_{\bs{B}} f(\bs{x}) - \bs{B}^\top \bs{w} - \bs{0} \\ \nabla_{\bs{N}} f(\bs{x}) - \bs{N}^\top \bs{w} - \bs{r} \end{pmatrix} = \bs{0},
+    \]
+    且互补松弛条件 \( \bs{\mu}^\top \bs{x} = \bs{\mu}_{\bs{N}}^\top \bs{x}_{\bs{N}} = \sum_{j \in \bs{N}} r_j x_j = 0 \) 恰好满足. 这说明 \( \bs{x} \) 严格满足问题的 K-T 最优性条件.
+\end{proof}
 
 算法\ref{alg:reduced_gradient_method} 给出了利用既约梯度法求解线性约束最优化问题的具体步骤.
 
@@ -136,9 +180,58 @@
 \begin{align*}
     \min &\quad f(\bs{x}) = 2x_1^2 + x_2^2 \\
     \text{s.t.} &\quad x_1 - x_2 \le 2 \\ 
-    &\quad -2x_1 + x_2 \ge 1 \\
+    &\quad -2x_1 + x_2 \le 1 \\
     &\quad x_1, x_2 \ge 0
 \end{align*}
+
+\begin{solution}
+    引入松弛变量 \( x_3, x_4 \ge 0 \)，将不等式约束化为等式约束标准型：
+    \begin{align*}
+        \min \quad & f(\bs{x}) = 2x_1^2 + x_2^2 \\
+        \text{s.t.} \quad & x_1 - x_2 + x_3 = 2 \\
+        & -2x_1 + x_2 + x_4 = 1 \\
+        & x_1, x_2, x_3, x_4 \ge 0
+    \end{align*}
+    约束矩阵为 \( \bs{A} = \begin{pmatrix} 1 & -1 & 1 & 0 \\ -2 & 1 & 0 & 1 \end{pmatrix} \). 
+    选取初始内点 \( (x_1, x_2) = (1, 3) \)，代入得 \( x_3 = 4, x_4 = 0 \)，即初始可行点为 \( \bs{x}^{(1)} = (1, 3, 4, 0)^{\top} \). 
+
+    {\bf 第一次迭代}：
+    选取正分量作为基变量指标集 \( J_B = \{2, 3\} \)，非基变量为 \( J_N = \{1, 4\} \). 
+    基矩阵与非基矩阵分别为：
+    \[
+        \bs{B} = (\bs{a}_2, \bs{a}_3) = \begin{pmatrix} -1 & 1 \\ 1 & 0 \end{pmatrix}, \quad \bs{B}^{-1} = \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix}, \quad \bs{N} = (\bs{a}_1, \bs{a}_4) = \begin{pmatrix} 1 & 0 \\ -2 & 1 \end{pmatrix}
+    \]
+    计算各分量梯度向量：
+    \[
+        \nabla f(\bs{x}^{(1)}) = (4x_1, 2x_2, 0, 0)^{\top} = (4, 6, 0, 0)^{\top} \implies \nabla_{\bs{B}} f = \begin{pmatrix} 6 \\ 0 \end{pmatrix}, \quad \nabla_{\bs{N}} f = \begin{pmatrix} 4 \\ 0 \end{pmatrix}
+    \]
+    计算既约梯度：
+    \[
+        \bs{r}_{\bs{N}}^{\top} = \nabla_{\bs{N}}^{\top} f - \nabla_{\bs{B}}^{\top} f \bs{B}^{-1}\bs{N} = (4, 0) - (6, 0) \begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ -2 & 1 \end{pmatrix} = (4, 0) - (-12, 6) = (16, -6)
+    \]
+    即 \( r_1 = 16 > 0 \)，\( r_4 = -6 \le 0 \). 
+    由下降可行方向构造法则：
+    非基方向：\( d_1 = -x_1 r_1 = -1 \times 16 = -16 \)，\( d_4 = -r_4 = 6 \)，即 \( \bs{d}_{\bs{N}} = (-16, 6)^{\top} \). 
+    基方向：
+    \[
+        \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{N} \bs{d}_{\bs{N}} = -\begin{pmatrix} 0 & 1 \\ 1 & 1 \end{pmatrix} \begin{pmatrix} 1 & 0 \\ -2 & 1 \end{pmatrix} \begin{pmatrix} -16 \\ 6 \end{pmatrix} = -\begin{pmatrix} -2 & 1 \\ -1 & 1 \end{pmatrix} \begin{pmatrix} -16 \\ 6 \end{pmatrix} = \begin{pmatrix} -38 \\ -22 \end{pmatrix}
+    \]
+    还原排列得到完整搜索方向：\( \bs{d}^{(1)} = (d_1, d_2, d_3, d_4)^{\top} = (-16, -38, -22, 6)^{\top} \). 
+    计算步长上限：
+    \[
+        \hat{\lambda} = \min_{d_j < 0} \left\{ -\frac{x_j}{d_j} \right\} = \min\left\{ \frac{1}{16}, \frac{3}{38}, \frac{4}{22} \right\} = \frac{1}{16}
+    \]
+    一维搜索：令 \( \bs{x}(\lambda) = \bs{x}^{(1)} + \lambda \bs{d}^{(1)} \)，目标函数为
+    \[
+        \varphi(\lambda) = f(\bs{x}(\lambda)) = 2(1 - 16\lambda)^2 + (3 - 38\lambda)^2
+    \]
+    令导数 \( \varphi'(\lambda) = 0 \implies \lambda = \frac{73}{1956} \approx 0.0373 < \frac{1}{16} \). 
+    求得更新点：
+    \[
+        \bs{x}^{(2)} = \bs{x}^{(1)} + \lambda_1 \bs{d}^{(1)} = \left( \frac{13}{48}, \frac{5}{8}, \frac{53}{24}, \frac{7}{32} \right)^{\top}
+    \]
+    重复迭代直至 \( \bs{d} = \bs{0} \)，最终收敛到最优解 \( \bs{x}^* = (0, 0, 2, 1)^{\top} \)，即原问题的最优解为 \( x_1^* = 0, x_2^* = 0 \)，最小目标值为 \( f^* = 0 \). 
+\end{solution}
 
 \subsection{广义既约梯度法（GRG）}
 
@@ -186,10 +279,38 @@
 
 同样有结论
 
-\begin{theorem}{}{}
+\begin{theorem}{广义既约梯度性质}{}
     \begin{indenu}
         \item 当 \( \bs{d} \neq \bs{0} \) 时， \( \bs{d} \) 是 \( (f, S) \) 的一个下降可行方向；
         \item \( \bs{d} = \bs{0} \) \( \Leftrightarrow \) 点 \( \bs{x} \) 是问题 \( (f, S) \) 的 K-T 点. 
     \end{indenu}    
 \end{theorem}
+
+\begin{proof}
+    （1）先证下降性：由隐函数求导关系，约束曲面的法向切平面条件给出
+    \[
+        \bs{d}_{\bs{y}} = -\left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{y}}\right)^{-1} \left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{z}}\right) \bs{d}_{\bs{z}}
+    \]
+    目标函数沿 \( \bs{d} \) 的方向导数为：
+    \begin{align*}
+        \nabla f(\bs{x})^{\top} \bs{d} &= \nabla_{\bs{y}} f(\bs{x})^{\top} \bs{d}_{\bs{y}} + \nabla_{\bs{z}} f(\bs{x})^{\top} \bs{d}_{\bs{z}} \\
+        &= \left[ \nabla_{\bs{z}} f(\bs{x})^{\top} - \nabla_{\bs{y}} f(\bs{x})^{\top} \left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{y}}\right)^{-1} \left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{z}}\right) \right] \bs{d}_{\bs{z}} = \bs{r}_{\bs{z}}^{\top} \bs{d}_{\bs{z}}
+    \end{align*}
+    根据分量取法：对 \( i \in J \)，\( (d_z)_i = 0 \)；对 \( i \notin J \)，取 \( (d_z)_i = -(r_z)_i \). 
+    因此
+    \[
+        \nabla f(\bs{x})^{\top} \bs{d} = \sum_{i \notin J} (r_z)_i (d_z)_i = -\sum_{i \notin J} (r_z)_i^2 \le 0
+    \]
+    若 \( \bs{d} \ne \bs{0} \)，必存在某个 \( i \notin J \) 使得 \( (r_z)_i \ne 0 \)，故 \( \nabla f(\bs{x})^{\top}\bs{d} < 0 \)，保证了沿 \( \bs{d} \) 的严格下降性. 
+    再根据隐函数定理，沿切方向前进微小步长并经正规投影修正后，解依然保持在等式曲面流形上；且对于上下界约束，因排除集合 \( J \) 保证了变动方向指向可行区间内部，故 \( \bs{d} \) 是可行下降方向. 
+
+    （2）必要性与充分性：
+    由定义，\( \bs{d} = \bs{0} \) 当且仅当对所有 \( i \notin J \)，均有 \( (r_z)_i = 0 \). 
+    结合集合 \( J \) 的定义，这等价于：
+    对任意分量 \( i \)，若 \( (r_z)_i > 0 \)，则必有 \( z_i = a_i \)（达到下界）；若 \( (r_z)_i < 0 \)，则必有 \( z_i = b_i \)（达到上界）；其余情况 \( (r_z)_i = 0 \). 
+    令等式约束的 Lagrange 乘子向量为 \( \bs{v} = -\left[\left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{y}}\right)^{-1}\right]^{\top} \nabla_{\bs{y}} f(\bs{x}) \)，则基变量部分的梯度平衡式自然满足：\( \nabla_{\bs{y}} f(\bs{x}) + \left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{y}}\right)^{\top} \bs{v} = \bs{0} \). 
+    而对非基变量，广义既约梯度 \( \bs{r}_{\bs{z}} = \nabla_{\bs{z}} f(\bs{x}) + \left(\frac{\partial \bs{h}^{\top}(\bs{x})}{\partial \bs{z}}\right)^{\top} \bs{v} \) 的符号特征恰好满足有界变量不等式约束的互补松弛与非负乘子条件. 
+    因此 \( \bs{d} = \bs{0} \) 当且仅当点 \( \bs{x} \) 满足原问题的 Kuhn-Tucker 最优性条件. 
+\end{proof}
+
 

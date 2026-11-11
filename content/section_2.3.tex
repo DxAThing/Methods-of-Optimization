@@ -2,10 +2,17 @@
 
 \subsection{对偶问题}
 
-我们用下面的例子引出本节的讨论. 
+每一个线性规划问题都伴随有另一个与之紧密关联的线性规划问题，其中一个称为\textbf{原问题}（Primal Problem），另一个称为\textbf{对偶问题}（Dual Problem）. 
 
-设某工厂有A、B、C三种类型的设备，生产甲、乙两种设备. 
-每件产品在生产中需要占用的设备机时数、每件产品可以获得的利润以及三种设备可利用的机时数如下表所示：
+从代数角度看，对偶问题源于利用约束条件为极大化原问题构造目标函数的上界. 考虑规范形式的原问题 \(\max \{z = \bs{c}^{\top}\bs{x} \mid \bs{Ax} \le \bs{b}, \bs{x} \ge \bs{0}\}\). 若对第 \(i\) 个不等式约束赋予非负权重 \(y_i \ge 0\)（\(i = 1, \dots, m\)）并求和，可得 \(\bs{y}^{\top}\bs{Ax} \le \bs{b}^{\top}\bs{y}\). 当权重向量 \(\bs{y}\) 满足 \(\bs{A}^{\top}\bs{y} \ge \bs{c}\) 时，对任意可行解 \(\bs{x} \ge \bs{0}\) 均有
+\[
+    z = \bs{c}^{\top}\bs{x} \le (\bs{A}^{\top}\bs{y})^{\top}\bs{x} = \bs{y}^{\top}\bs{Ax} \le \bs{b}^{\top}\bs{y}
+\]
+即 \(\bs{b}^{\top}\bs{y}\) 给出了原问题目标函数的一个上界. 为使该上界尽可能紧，自然引出极小化问题 \(\min \{f = \bs{b}^{\top}\bs{y} \mid \bs{A}^{\top}\bs{y} \ge \bs{c}, \bs{y} \ge \bs{0}\}\)，这正是原问题的对偶规划. 
+
+从经济学角度看，对偶规划对应于同一生产系统下的资源估值问题. 回顾第 1.1 节的例题：
+
+设某工厂有 A、B、C 三种类型的设备，生产甲、乙两种产品. 每件产品在生产中需要占用的设备机时数、每件产品可以获得的利润以及三种设备可利用的机时数如下表所示：
 
 \begin{longtblr}[
     label = none,
@@ -88,12 +95,25 @@
     \item 两个规划模型中的变量皆非负. 
 \end{itemize}
 
-对于不满足上述定义形式的线性规划问题，其对偶规划可按如下规则直接给出：
-\begin{itemize}
-    \item 将模型统一为“\( \max, \le \)”或“\( \min, \ge \)”的形式；
-    \item 若原规划的某个约束条件为等式约束，则在对偶规划中与此约束对应的变量取值没有非负限制；
-    \item 若原规划的某个变量的值没有非负限制，则在对偶问题中与此变量对应的约束为等式. 
-\end{itemize}
+对于不具有对称形式的一般线性规划问题（称为非对称形式的对偶规划），可以按照下面的对应关系直接写出其对偶规划模型：
+
+\begin{center}
+\begin{tblr}{
+    colspec = {Q[c,m,13em]Q[c,m,13em]},
+    hline{1,9} = {1pt},
+    hline{2} = {0.5pt},
+    vline{2} = {1-8}{0.5pt},
+}
+    \textbf{原规划（\( \max \) 目标）} & \textbf{对偶规划（\( \min \) 目标）} \\
+    第 \( i \) 个约束为 \( \le \) & 第 \( i \) 个对偶变量 \( y_i \ge 0 \) \\
+    第 \( i \) 个约束为 \( \ge \) & 第 \( i \) 个对偶变量 \( y_i \le 0 \) \\
+    第 \( i \) 个约束为 \( = \) & 第 \( i \) 个对偶变量 \( y_i \) 无符号限制 \\
+    第 \( j \) 个变量 \( x_j \ge 0 \) & 第 \( j \) 个约束为 \( \ge \) \\
+    第 \( j \) 个变量 \( x_j \le 0 \) & 第 \( j \) 个约束为 \( \le \) \\
+    第 \( j \) 个变量 \( x_j \) 无符号限制 & 第 \( j \) 个约束为 \( = \) \\
+    价值系数向量 \( \bs{c} \) & 约束右端常数向量 \( \bs{b} \) \\
+\end{tblr}
+\end{center}
 
 \eg
 写出下面线性规划的对偶规划模型. 
@@ -106,7 +126,36 @@
 \end{align*}
 
 \begin{solution}
-    
+    先将原规划的约束条件统一变形为标准要求的“\( \le \)”形式：
+    第 2 个约束两端乘以 \( -1 \) 得到 \( -2x_1 - 7x_2 - 2x_4 \le 60 \)；
+    将区间约束 \( -5 \le x_4 \le 10 \) 拆分为两个不等式约束：\( x_4 \le 10 \) 与 \( -x_4 \le 5 \). 
+    整理后原规划形式为：
+    \begin{align*}
+        \max \quad & z = x_1 - x_2 + 5x_3 - 7x_4 \\
+        \text{s.t.} \quad & x_1 + 3x_2 - 2x_3 + x_4 = 25 & (\text{对应对偶变量 } y_1) \\
+        & -2x_1 - 7x_2 - 2x_4 \le 60 & (\text{对应对偶变量 } y_2 \ge 0) \\
+        & 2x_1 + 2x_2 - 4x_3 \le 30 & (\text{对应对偶变量 } y_3 \ge 0) \\
+        & x_4 \le 10 & (\text{对应对偶变量 } y_4 \ge 0) \\
+        & -x_4 \le 5 & (\text{对应对偶变量 } y_5 \ge 0) \\
+        & x_1 \ge 0, \quad x_2 \ge 0, \quad x_3 \text{ 无符号限制}, \quad x_4 \text{ 无符号限制}
+    \end{align*}
+    根据非对称对偶规则对照表：
+    \begin{itemize}
+        \item 第 1 个等式约束对应变量 \( y_1 \) 无符号限制；第 2 至第 5 个“\( \le \)”约束对应非负变量 \( y_2, y_3, y_4, y_5 \ge 0 \)；
+        \item 变量 \( x_1 \ge 0 \implies \) 对偶第 1 个约束为“\( \ge \)”：\( y_1 - 2y_2 + 2y_3 \ge 1 \)；
+        \item 变量 \( x_2 \ge 0 \implies \) 对偶第 2 个约束为“\( \ge \)”：\( 3y_1 - 7y_2 + 2y_3 \ge -1 \)；
+        \item 变量 \( x_3 \) 无符号限制 \( \implies \) 对偶第 3 个约束为等式“\( = \)”：\( -2y_1 - 4y_3 = 5 \)；
+        \item 变量 \( x_4 \) 无符号限制 \( \implies \) 对偶第 4 个约束为等式“\( = \)”：\( y_1 - 2y_2 + y_4 - y_5 = -7 \). 
+    \end{itemize}
+    综上，写出对偶规划模型为：
+    \begin{align*}
+        \min \quad & f = 25y_1 + 60y_2 + 30y_3 + 10y_4 + 5y_5 \\
+        \text{s.t.} \quad & y_1 - 2y_2 + 2y_3 \ge 1 \\
+        & 3y_1 - 7y_2 + 2y_3 \ge -1 \\
+        & -2y_1 - 4y_3 = 5 \\
+        & y_1 - 2y_2 + y_4 - y_5 = -7 \\
+        & y_1 \text{ 无符号限制}, \quad y_2, y_3, y_4, y_5 \ge 0
+    \end{align*}
 \end{solution}
 
 \subsection{对偶定理}
@@ -116,7 +165,20 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \bs{x} \) 为 (LP) 的可行解，即 \( \bs{Ax} \le \bs{b}, \bs{x} \ge \bs{0} \)；\( \bs{y} \) 为 (DP) 的可行解，即 \( \bs{A}^{\top} \bs{y} \ge \bs{c}, \bs{y} \ge \bs{0} \). 
+    由于 \( \bs{y} \ge \bs{0} \) 且 \( \bs{Ax} \le \bs{b} \)，两端左乘 \( \bs{y}^{\top} \) 保持不等号方向：
+    \[
+        \bs{y}^{\top} (\bs{Ax}) \le \bs{y}^{\top} \bs{b} = \bs{b}^{\top} \bs{y}
+    \]
+    同理，由于 \( \bs{x} \ge \bs{0} \) 且 \( \bs{A}^{\top}\bs{y} \ge \bs{c} \)，两端右乘 \( \bs{x} \)：
+    \[
+        \bs{c}^{\top}\bs{x} \le (\bs{A}^{\top}\bs{y})^{\top} \bs{x} = \bs{y}^{\top}\bs{Ax}
+    \]
+    连接两式即得：
+    \[
+        \bs{c}^{\top}\bs{x} \le \bs{y}^{\top}\bs{Ax} \le \bs{b}^{\top}\bs{y}
+    \]
+    命题得证. 
 \end{proof}
 
 \begin{corollary*}{}{}
@@ -124,7 +186,13 @@
 \end{corollary*}
 
 \begin{proof}
-    
+    反证法. 假设 (DP) 存在可行解 \( \bar{\bs{y}} \). 
+    由弱对偶定理，对 (LP) 的任意可行解 \( \bs{x} \)，恒有
+    \[
+        \bs{c}^{\top} \bs{x} \le \bs{b}^{\top} \bar{\bs{y}}
+    \]
+    这意味着 (LP) 的目标函数在可行域上有上界 \( \bs{b}^{\top}\bar{\bs{y}} < +\infty \)，这与 (LP) 无有界最优解（目标函数值可趋于 \( +\infty \)）产生矛盾.
+    因此假设不成立，(DP) 必无可行解. 
 \end{proof}
 
 \begin{theorem}{最优性准则}{}
@@ -132,7 +200,13 @@
 \end{theorem}
 
 \begin{proof}
-    
+    由弱对偶定理，对 (LP) 的任意可行解 \( \bs{x}' \)，均有 \( \bs{c}^{\top}\bs{x}' \le \bs{b}^{\top}\bs{y} \). 
+    若已知 \( \bs{c}^{\top}\bs{x} = \bs{b}^{\top}\bs{y} \)，则对任意可行解 \( \bs{x}' \)，均有
+    \[
+        \bs{c}^{\top}\bs{x}' \le \bs{c}^{\top}\bs{x}
+    \]
+    这表明 \( \bs{x} \) 使得 (LP) 达到目标函数极大值，故 \( \bs{x} \) 为 (LP) 的最优解. 
+    同理，对 (DP) 的任意可行解 \( \bs{y}' \)，由弱对偶定理知 \( \bs{b}^{\top}\bs{y}' \ge \bs{c}^{\top}\bs{x} = \bs{b}^{\top}\bs{y} \)，表明 \( \bs{y} \) 使得 (DP) 达到目标函数极小值，故 \( \bs{y} \) 为 (DP) 的最优解. 
 \end{proof}
 
 \begin{theorem}{主对偶定理}{}
@@ -141,8 +215,150 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 (LP) 存在最优解 \( \bs{x}^* \). 
+    根据线性规划基本定理，最优解可在某个极点（基本可行解）达到. 
+    设对应的最优基矩阵为 \( \bs{B} \)，非基矩阵为 \( \bs{N} \). 
+    由于该基为最优基，检验数向量全非正，即
+    \[
+        \bs{\sigma}_{\bs{N}}^{\top} = \bs{c}_{\bs{N}}^{\top} - \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}\bs{N} \le \bs{0}^{\top} \implies \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}\bs{N} \ge \bs{c}_{\bs{N}}^{\top}
+    \]
+    又因基变量自身的检验数恒为 0，即 \( \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}\bs{B} = \bs{c}_{\bs{B}}^{\top} \ge \bs{c}_{\bs{B}}^{\top} \). 
+    将两部分合并，可知向量 \( \bs{y}^{*\top} = \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1} \) 满足
+    \[
+        \bs{y}^{*\top} \bs{A} = \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}(\bs{B}, \bs{N}) \ge (\bs{c}_{\bs{B}}^{\top}, \bs{c}_{\bs{N}}^{\top}) = \bs{c}^{\top} \implies \bs{A}^{\top} \bs{y}^* \ge \bs{c}
+    \]
+    对于标准型引入的松弛变量列 \( \bs{I} \)，其价值系数为 \( \bs{0} \)，由检验数非正有 \( \bs{0} - \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}\bs{I} \le \bs{0} \implies \bs{y}^* \ge \bs{0} \). 
+    因此 \( \bs{y}^* = (\bs{B}^{-1})^{\top} \bs{c}_{\bs{B}} \) 满足 (DP) 的所有约束，是 (DP) 的一个可行解. 
+    计算此时 (DP) 的目标函数值：
+    \[
+        \bs{b}^{\top} \bs{y}^* = \bs{y}^{*\top}\bs{b} = \bs{c}_{\bs{B}}^{\top}\bs{B}^{-1}\bs{b} = \bs{c}_{\bs{B}}^{\top}\bs{x}_{\bs{B}}^* = \bs{c}^{\top}\bs{x}^*
+    \]
+    即对偶目标值等于原问题最优目标值. 
+    由最优性准则定理，\( \bs{y}^* \) 必为 (DP) 的最优解，且两者的最优值严格相等. 
+    由对偶问题的对称性，反之亦成立. 
 \end{proof}
+
+\begin{theorem}{互补松弛定理}{}
+    设 \( \bs{x}^*, \bs{y}^* \) 分别为(LP)和(DP)的可行解，则 \( \bs{x}^*, \bs{y}^* \) 分别为对应最优解的充要条件是它们满足互补松弛条件：
+    \[
+        \bs{y}^{*\top} (\bs{b} - \bs{Ax}^*) = 0 \quad \text{且} \quad (\bs{A}^{\top} \bs{y}^* - \bs{c})^{\top} \bs{x}^* = 0
+    \]
+    用分量形式表示即为：
+    \begin{indenu}
+        \item 若 \( y_i^* > 0 \)，则原问题第 \( i \) 个约束必严格取等号，即 \( \bs{a}_i^{\top} \bs{x}^* = b_i \)；
+        \item 若原问题第 \( i \) 个约束严格不等（\( \bs{a}_i^{\top} \bs{x}^* < b_i \)），则必有对偶变量 \( y_i^* = 0 \)；
+        \item 若 \( x_j^* > 0 \)，则对偶问题第 \( j \) 个约束必严格取等号；
+        \item 若对偶问题第 \( j \) 个约束严格不等，则必有原变量 \( x_j^* = 0 \). 
+    \end{indenu}
+\end{theorem}
+
+\begin{proof}
+    由弱对偶定理，对任意可行解 \( \bs{x}, \bs{y} \)，恒有
+    \[
+        \bs{c}^{\top} \bs{x} \le \bs{y}^{\top} \bs{Ax} \le \bs{y}^{\top} \bs{b} = \bs{b}^{\top} \bs{y}
+    \]
+    若 \( \bs{x}^*, \bs{y}^* \) 为最优解，由主对偶定理可知两端相等，即
+    \[
+        \bs{b}^{\top} \bs{y}^* - \bs{c}^{\top} \bs{x}^* = \bs{y}^{*\top}(\bs{b} - \bs{Ax}^*) + (\bs{A}^{\top}\bs{y}^* - \bs{c})^{\top}\bs{x}^* = 0
+    \]
+    注意到 \( \bs{y}^* \ge \bs{0}, \bs{b} - \bs{Ax}^* \ge \bs{0} \) 以及 \( \bs{A}^{\top}\bs{y}^* - \bs{c} \ge \bs{0}, \bs{x}^* \ge \bs{0} \)，上述两项均为非负向量的内积，从而非负项之和为 0 当且仅当每一项分别等于 0，命题得证. 
+\end{proof}
+
+\subsection{影子价格与对偶最优解的读取}
+
+\begin{definition}{影子价格}{}
+    称线性规划对偶问题的最优解向量 \( \bs{y}^* = \bs{c}_{\bs{B}}^{\top} \bs{B}^{-1} \) 为原规划资源常数 \( \bs{b} \) 的\textbf{影子价格}（Shadow Price）. 
+\end{definition}
+
+影子价格具有明确的经济学含义：
+\begin{itemize}
+    \item 影子价格是一个向量，其分量 \( y_i^* = \frac{\partial z^*}{\partial b_i} \) 表示在最优状态下，第 \( i \) 种资源数量增加一个单位时，最优目标利润 \( z^* \) 的增量（即资源的边际价值）；
+    \item 影子价格反映了资源的紧缺程度：若某项资源在最优解下未耗尽（即约束严格取小于号），由互补松弛定理，其影子价格必为 0，说明该资源相对过剩，额外增加它不会带来总利润的提高；反之，若影子价格 \( y_i^* > 0 \)，则该资源已全部耗尽，增加该资源能带来显著的经济效益. 
+\end{itemize}
+
+\subsubsection{由最优单纯形表直接求对偶解}
+
+考虑标准形式 (LP) 引入松弛变量（或人工变量）构成初始单位矩阵 \( \bs{I} \) 的情况：
+设对应初始松弛变量的列矩阵为 \( \bs{I} \)，在最终的最优单纯形表中，该松弛变量列对应的基阵变换即为 \( \bs{B}^{-1} \). 
+而在最优检验数行中，松弛变量 \( x_{n+i} \) 对应的检验数为
+\[
+    \sigma_{n+i} = c_{n+i} - \bs{c}_{\bs{B}}^{\top} \bs{B}^{-1} \bs{e}_i = 0 - (\bs{c}_{\bs{B}}^{\top} \bs{B}^{-1})_i = - y_i^*
+\]
+因此，\textbf{在最终最优单纯形表中，初始单位阵所在的松弛变量列下方对应的检验数的相反数，即为对偶规划的最优解} \( \bs{y}^* = \bs{c}_{\bs{B}}^{\top} \bs{B}^{-1} \). 
+
+\subsection{对偶单纯形法}
+
+传统的单纯形法是从原问题的一个\textbf{基本可行解}（满足约束条件，但检验数未全非正）出发，在保持原可行性的前提下逐步改善目标值，直到所有检验数非正（达到对偶可行）为止. 
+
+然而在实际中，常常会遇到这样一种情况：我们已经拥有一个基 \( \bs{B} \)，它的所有检验数均满足 \( \sigma_j \le 0 \)（即满足\textbf{对偶可行性}），但右端常数项存在负数分量 \( b_i < 0 \)（即\textbf{不满足原问题可行性}）. 此时使用传统单纯形法无法启动，而\textbf{对偶单纯形法}（Dual Simplex Method）正是解决此类问题的有效工具. 
+
+\subsubsection{对偶单纯形法的基本思想与适用条件}
+
+\begin{itemize}
+    \item {\bf 基本思想}：从原规划的一个满足对偶可行性的基本解（检验数全非正）出发，在迭代过程中始终保持对偶可行性，通过初等行变换逐步消除右端常数项的负值（使得基本解向满足原问题非负可行性的方向转化），直到所有 \( b_i \ge 0 \) 为止，此时便得到了原问题的最优解. 
+    \item {\bf 适用前提}：
+    \begin{indenu}
+        \item 单纯形表的检验数行全部满足 \( \sigma_j \le 0 \)（对偶可行）；
+        \item 基本解中至少有一个分量 \( b_i < 0 \)（原问题不可行）. 
+    \end{indenu}
+\end{itemize}
+
+\subsubsection{对偶单纯形法的算法步骤}
+
+算法\ref{alg:dual_simplex_method} 给出了对偶单纯形法的完整过程：
+
+\begin{algorithm}[h]
+    \caption{对偶单纯形法（Dual Simplex Method）}
+    \label{alg:dual_simplex_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{满足 \( \sigma_j \le 0 \) 的初始单纯形表；}
+    \Output{最优解 \( \bs{x}^* \) 或无可行解结论；}
+    
+    \While{True}{
+        \tcp*[l]{可行性检验}
+        \If{\(\forall i, \; b_i \ge 0\)}{
+            \Return 当前基本解即为原问题的最优解 \( \bs{x}^* \) ； \tcp*[r]{达到原可行性与对偶可行性}
+        }
+        
+        \tcp*[l]{确定出基变量（按最小负分量选取）}
+        选取满足 \( b_k = \min \{b_i \mid b_i < 0\} < 0 \) 的第 \( k \) 行，确定基变量 \( x_{B_k} \) 为出基变量 ； \;
+        
+        \tcp*[l]{确定入基变量（\( \theta \) 规则保持检验数非正）}
+        检查第 \( k \) 行中所有非基变量系数 \( a_{kj} \) ； \;
+        \If{\(\forall j, \; a_{kj} \ge 0\)}{
+            \Return 原规划无可行解（对偶规划无界） ； \tcp*[r]{无法消除负常数}
+        }
+        计算比值确定入基列 \( r \)：
+        \[
+            \theta = \frac{\sigma_r}{a_{kr}} = \min_{j} \left\{ \frac{\sigma_j}{a_{kj}} \;\middle|\; a_{kj} < 0 \right\}
+        \]
+        确定 \( x_r \) 为入基变量 ； \;
+        
+        \tcp*[l]{以 \( a_{kr} < 0 \) 为主元进行初等行变换}
+        主元消去后，右端项第 \( k \) 个分量变为 \( \frac{b_k}{a_{kr}} > 0 \)，更新单纯形表 ； \;
+    }
+\end{algorithm}
+
+\subsubsection{单纯形法与对偶单纯形法的对比}
+
+为了加深理解，我们将单纯形法与对偶单纯形法的对应特征总结如下表：
+
+\begin{center}
+\begin{tblr}{
+    colspec = {Q[c,m,7em]Q[c,m,12em]Q[c,m,12em]},
+    hline{1,6} = {1pt},
+    hline{2} = {0.5pt},
+    vline{2,3} = {1-5}{0.5pt},
+}
+    \textbf{对比维度} & \textbf{单纯形法} & \textbf{对偶单纯形法} \\
+    初始前提 & \( \bs{b} \ge \bs{0} \)（原可行），\( \sigma \) 未全非正 & \( \bs{\sigma} \le \bs{0} \)（对偶可行），\( \bs{b} \) 有负数 \\
+    迭代方向 & 保持原可行，追求对偶可行 & 保持对偶可行，追求原可行 \\
+    确定入基 & 按 \( \max \{ \sigma_j > 0 \} \) 确定入基列 & 按 \( \min \{ \sigma_j / a_{kj} \mid a_{kj} < 0 \} \) 确定入基列 \\
+    确定出基 & 按 \( \theta = \min \{ b_i / a_{ir} \mid a_{ir} > 0 \} \) 确定出基行 & 按 \( \min \{ b_i < 0 \} \) 确定出基行 \\
+\end{tblr}
+\end{center}
 
 \eg
 观察下列单纯形表，回答问题. 
@@ -183,7 +399,54 @@
 \end{enumerate}
 
 \begin{solution}
-    
+    （1）{\bf 现可行解最优且唯一}：
+    要求当前基本解可行（常数项非负）且满足最优性判别条件（非基检验数全非正）：
+    \[
+        b \ge 0, \quad \sigma_1 \le 0, \quad \sigma_2 \le 0
+    \]
+    若要最优解唯一，非基变量的检验数必须严格为负，即
+    \[
+        b \ge 0, \quad \sigma_1 < 0, \quad \sigma_2 < 0, \quad a_1, a_2, a_3 \in \R \text{（任意）}
+    \]
+    当 \( b \ge 0, \sigma_1 \le 0, \sigma_2 \le 0 \) 且至少有一个非基变量检验数取 0（即 \( \sigma_1 = 0 \) 或 \( \sigma_2 = 0 \)）时，存在无穷多最优解（不唯一）. 
+
+    （2）{\bf 现基本解不可行}：
+    基本解包含负分量，即常数项列中对应的基变量取负值：
+    \[
+        b < 0, \quad a_1, a_2, a_3, \sigma_1, \sigma_2 \in \R \text{（任意）}
+    \]
+
+    （3）{\bf 问题无可行解}：
+    当现基本解不可行（\( b < 0 \)），所有检验数全非正（\( \sigma_1 \le 0, \sigma_2 \le 0 \)），且在包含负常数的第 1 行中，所有技术系数均非负（即 \( 4 \ge 0, a_1 \ge 0, a_2 \ge 0 \)）时，由于无法按对偶单纯形法选出负的主元消去负常数，原问题无可行解（此时对偶规划无界）：
+    \[
+        b < 0, \quad a_1 \ge 0, \quad a_2 \ge 0, \quad \sigma_1 \le 0, \quad \sigma_2 \le 0, \quad a_3 \in \R
+    \]
+
+    （4）{\bf 无有界最优解}：
+    要求当前基本解可行（\( b \ge 0 \)），且存在某非基变量的检验数严格为正，而该变量所在列向量的所有系数均非正（\( \le 0 \)）：
+    观察表中非基变量：
+    \begin{itemize}
+        \item 第 1 列 \( x_1 \) 对应的系数为 \( (4, -1, a_3)^{\top} \)，由于第 1 个分量为 \( 4 > 0 \)，不可能全非正；
+        \item 第 2 列 \( x_2 \) 对应的系数为 \( (a_1, -5, -3)^{\top} \)，其后两个分量已为负数. 
+    \end{itemize}
+    因此，当 \( x_2 \) 的检验数 \( \sigma_2 > 0 \) 且 \( a_1 \le 0 \) 时，目标函数值可沿 \( x_2 \) 方向无限增大至 \( +\infty \). 
+    即条件为：
+    \[
+        b \ge 0, \quad \sigma_2 > 0, \quad a_1 \le 0, \quad a_2, a_3, \sigma_1 \in \R \text{（任意）}
+    \]
+
+    （5）{\bf 现基本解可行，由 \( x_1 \) 取代 \( x_6 \) 目标函数可改善}：
+    \begin{itemize}
+        \item 现基本解可行：\( b \ge 0 \)；
+        \item 由 \( x_1 \) 入基且目标函数可改善：要求 \( x_1 \) 的检验数严格为正，即 \( \sigma_1 > 0 \)；
+        \item 由 \( x_1 \) 取代基变量 \( x_6 \)：要求根据出基比值原则 \( \theta = \min_i \{ b_i / a_{i1} \mid a_{i1} > 0 \} \)，最小比值严格在第 3 行（\( x_6 \) 所在行）取得. 
+        由于第 1 行正系数为 4，比值为 \( \frac{b}{4} \)；第 2 行系数为 \( -1 \le 0 \) 不参与比值；
+        第 3 行系数必须为严格正数：\( a_3 > 0 \)，且比值 \( \frac{3}{a_3} < \frac{b}{4} \). 
+    \end{itemize}
+    综上，参数取值范围为：
+    \[
+        b > 0, \quad \sigma_1 > 0, \quad a_3 > \frac{12}{b}, \quad a_1, a_2, \sigma_2 \in \R \text{（任意）}
+    \]
 \end{solution}
 
 

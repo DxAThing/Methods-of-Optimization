@@ -1,13 +1,17 @@
 \section{Kuhn-Tucker条件}
 
+在微积分课程中，求解带等式约束极值问题 \(\min \{f(\bs{x}) \mid h_j(\bs{x}) = 0, j = 1, \dots, m\}\) 的基本工具是 Lagrange 乘数法. 从第 1.4 节的子空间正交性角度可以直观理解其几何意义：若 \(\bs{x}^*\) 为约束曲面上的局部极小点，则沿约束曲面在 \(\bs{x}^*\) 处的任意切向量 \(\bs{d}\)（满足 \(\nabla h_j(\bs{x}^*)^{\top}\bs{d} = 0, \forall j\)），目标函数的方向导数必为零，即 \(\nabla f(\bs{x}^*)^{\top}\bs{d} = 0\). 这说明 \(\nabla f(\bs{x}^*)\) 正交于切子空间，从而必属于其正交补空间 \(\operatorname{span}\{\nabla h_1(\bs{x}^*), \dots, \nabla h_m(\bs{x}^*)\}\)，即存在乘子 \(\lambda_j^* \in \R\) 使得 \(\nabla f(\bs{x}^*) + \sum_{j=1}^m \lambda_j^* \nabla h_j(\bs{x}^*) = \bs{0}\). 
+
+本节首先复习等式约束的古典 Lagrange 乘数法，进而将其推广至含不等式约束 \(g_i(\bs{x}) \le 0\) 的情形，建立非线性约束优化的一阶必要条件（Kuhn-Tucker 条件，简称 K-T 条件）、凸规划下的一阶充分条件以及二阶条件. 
+
 \subsection{等式约束性问题的最优性条件}
 
-考虑如下的有约束最优化问题 \( (f, \bs{h}) \) 
+考虑等式约束最优化问题 \( (f, \bs{h}) \)：
 \begin{align*}
     \min &\quad f(\bs{x}) \\
     \text{s.t.} &\quad \bs{h} (\bs{x}) = \bs{0}
 \end{align*}
-其中 \( f: \R^n \to \R \) 和 \( \bs{h}: \R^n \to \R^m \) 均为可微函数. 
+其中 \( f: \R^n \to \R \) 和 \( \bs{h} = (h_1, h_2, \dots, h_m)^{\top}: \R^n \to \R^m \) 均为连续可微函数（\( m < n \)）. 
 
 回顾高等数学中所学的条件极值：
 若要求以下有约束二元最优化问题
@@ -30,7 +34,7 @@
     \min &\quad f(\bs{x}) \\
     \text{s.t.} &\quad h_j (\bs{x}) = 0, \quad j = 1, 2, \cdots, m
 \end{align*}
-若 \( \bs{x}^* \) 是 \( (f, \bs{h}) \) 的l.pot.，则存在 \( {\bs\lambda}^* \in \R^m \)，使得
+若 \( \bs{x}^* \) 是 \( (f, \bs{h}) \) 的 l.opt.，且约束梯度向量组 \(\{\nabla h_1(\bs{x}^*), \dots, \nabla h_m(\bs{x}^*)\}\) 线性无关，则存在 \( {\bs\lambda}^* \in \R^m \)，使得
 \begin{align*}
     \nabla f(\bs{x}^*) + \sum_{j=1}^m \lambda_j^* \nabla h_j (\bs{x}^*) &= \bs{0} \\
     h_j (\bs{x}^*) &= 0, \quad j = 1, 2, \cdots, m
@@ -41,12 +45,19 @@
     \bs{h} (\bs{x}^*) &= \bs{0}
 \end{align*}
 
-\subsection{不等式约束问题的Khun-Tucker条件}
+\subsection{不等式约束问题的Kuhn-Tucker条件}
 
-考虑如下的有约束最优化问题：
+与等式约束要求可行点始终留在曲面上不同，不等式约束 \(g_i(\bs{x}) \le 0\) 允许可行点位于边界或内部. 在可行点 \(\bs{x}^*\) 处，不等式约束可分为两类：
+\begin{enumerate}
+    \item \textbf{不起作用约束（松约束）}：满足 \(g_i(\bs{x}^*) < 0\). 由函数连续性，在 \(\bs{x}^*\) 的充分小邻域内恒有 \(g_i(\bs{x}) < 0\)，该约束对 \(\bs{x}^*\) 附近的局部移动不构成任何限制，对应乘子 \(u_i = 0\)；
+    \item \textbf{起作用约束（紧约束）}：满足 \(g_i(\bs{x}^*) = 0\)，即点 \(\bs{x}^*\) 落在该约束边界上. 此时只允许向可行域内部或切向移动（一阶方向需满足 \(\nabla g_i(\bs{x}^*)^{\top}\bs{d} \le 0\)）. 若 \(\bs{x}^*\) 为局部极小点，目标函数的负梯度 \(-\nabla f(\bs{x}^*)\) 不能指向可行域内部，而必须由起作用约束的外法向梯度 \(\nabla g_i(\bs{x}^*)\) 以\textbf{非负系数} \(u_i \ge 0\) 线性表出. 
+\end{enumerate}
+将上述两类情形合并，即可用互补松弛条件 \(u_i g_i(\bs{x}^*) = 0\)（\(u_i \ge 0, g_i(\bs{x}^*) \le 0\)）统一表述. 
+
+考虑如下纯不等式约束最优化问题：
 \begin{align*}
     \min &\quad f(\bs{x}) \\
-    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0}
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \le \bs{0}
 \end{align*}
 其中 \( f: \R^n \to \R \) 和 \( \bs{g}: \R^n \to \R^m \) 均为可微函数.
 
@@ -81,14 +92,33 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \bs{x}^* \) 是局部最优解，\( I = \{ i \mid g_i(\bs{x}^*) = 0 \} \) 为起作用约束集. 
+    根据局部极小值的性质，在 \( \bs{x}^* \) 处不存在同时使目标函数下降且保持可行性的方向 \( \bs{d} \). 
+    即线性化方程组：
+    \[
+        \begin{cases}
+            \nabla^{\top} f(\bs{x}^*) \bs{d} < 0 \\
+            \nabla^{\top} g_i(\bs{x}^*) \bs{d} \le 0, \quad i \in I
+        \end{cases}
+    \]
+    无解. 
+    根据凸分析中的 Farkas 引理（或超平面分离定理）：
+    线性不等式系统无解的充要条件是存在一组非负乘子 \( u_i \ge 0 \)（\( i \in I \)），使得
+    \[
+        \nabla f(\bs{x}^*) + \sum_{i \in I} u_i \nabla g_i(\bs{x}^*) = \bs{0}
+    \]
+    若对不起作用约束 \( i \notin I \)，定义 \( u_i = 0 \)，则显然满足 \( u_i \ge 0 \) 且满足互补松弛条件 \( u_i g_i(\bs{x}^*) = 0 \)，即
+    \[
+        \nabla f(\bs{x}^*) + \sum_{i=1}^m u_i \nabla g_i(\bs{x}^*) = \bs{0}, \quad u_i \ge 0, \quad u_i g_i(\bs{x}^*) = 0, \quad i = 1, \dots, m
+    \]
+    定理得证. 
 \end{proof}
 
-\begin{note}{}{}
-    可能的K-T点出现在下列情况：
+\begin{note}{边界 K-T 点的常见几何位置}{}
+    在二维或低维几何图景中，边界上的 K-T 点通常出现在下列两类位置：
     \begin{indenu}
-        \item 两约束曲线的交点：\(g_i\) 与 \(g_j\)，\(i \neq j\)；
-        \item 目标函数与一条约束曲线 \(g_i\) 相切的情况. 
+        \item 两条或多条起作用约束边界的交点（角点）：\(g_i(\bs{x}^*) = g_j(\bs{x}^*) = 0\)（\(i \neq j\)），此时 \(-\nabla f(\bs{x}^*)\) 位于由 \(\nabla g_i(\bs{x}^*)\) 与 \(\nabla g_j(\bs{x}^*)\) 张成的非负凸锥内；
+        \item 目标函数等值线与某一条约束边界曲线 \(g_i(\bs{x}) = 0\) 相切的点，此时 \(-\nabla f(\bs{x}^*)\) 与外法向 \(\nabla g_i(\bs{x}^*)\) 同向共线（\(u_i > 0\)）. 
     \end{indenu}
 \end{note}
 
@@ -116,6 +146,30 @@
 \end{align*}
 \end{theorem}
 
+\begin{proof}
+    设 \( \bs{x}^* \) 为局部最优解，起作用不等式约束集为 \( I = \{ i \mid g_i(\bs{x}^*) = 0 \} \). 
+    在 \( \bs{x}^* \) 处，任何既能使目标函数下降、又能保持起作用约束与等式约束可行的变动方向必须满足：
+    \[
+    \begin{cases}
+        \nabla f(\bs{x}^*)^\top \bs{d} < 0 \\
+        \nabla g_i(\bs{x}^*)^\top \bs{d} \le 0, \quad i \in I \\
+        \nabla h_j(\bs{x}^*)^\top \bs{d} = 0, \quad j = 1, \dots, p
+    \end{cases}
+    \]
+    根据局部极小值的定义，满足上述方程组的方向 \( \bs{d} \) 必不存在. 
+    将等式约束 \( \nabla h_j(\bs{x}^*)^\top \bs{d} = 0 \) 分解为两个相反方向的不等式：
+    \( \nabla h_j(\bs{x}^*)^\top \bs{d} \le 0 \) 且 \( -\nabla h_j(\bs{x}^*)^\top \bs{d} \le 0 \). 
+    由 Farkas 引理的推广形式（Motzkin 转置定理）：
+    线性不等式系统无解的充要条件是存在非负乘子 \( u_i^* \ge 0 \)（\( i \in I \)）以及非负乘子 \( v_j^{+*}, v_j^{-*} \ge 0 \)（\( j = 1, \dots, p \)），使得
+    \[
+        \nabla f(\bs{x}^*) + \sum_{i \in I} u_i^* \nabla g_i(\bs{x}^*) + \sum_{j=1}^p (v_j^{+*} - v_j^{-*}) \nabla h_j(\bs{x}^*) = \bs{0}
+    \]
+    记 \( v_j^* = v_j^{+*} - v_j^{-*} \in \R \)，由于两非负数之差可取遍全实数集 \( \R \)，故等式约束的 Lagrange 乘子符号不受限制. 
+    若对所有不起作用约束 \( i \notin I \) 令 \( u_i^* = 0 \)，则显然满足 \( u_i^* \ge 0 \) 且 \( u_i^* g_i(\bs{x}^*) = 0 \). 
+    这就证明了完整的一般约束 K-T 条件. 
+\end{proof}
+
+
 \subsection{凸优化的一阶充分性条件}
 
 \begin{theorem}{凸优化的一阶充分性条件}{}
@@ -131,7 +185,31 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \bs{x} \in S \) 为可行域内的任意一点，即满足 \( g_i(\bs{x}) \le 0 \)（\( i = 1, \dots, m \)）以及 \( \bs{Ax} = \bs{b} \). 
+    由于 \( f \) 和 \( g_i \) 均为可微凸函数，由凸函数的一阶特征不等式：
+    \[
+        f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    \[
+        g_i(\bs{x}) \ge g_i(\bs{x}^*) + \nabla^{\top} g_i(\bs{x}^*) (\bs{x} - \bs{x}^*), \quad i \in I
+    \]
+    由于 \( \bs{x}^* \) 满足 K-T 条件，有 \( \nabla f(\bs{x}^*) = -\sum_{i \in I} u_i \nabla g_i(\bs{x}^*) - \bs{A}^{\top} \bs{v} \). 
+    代入目标函数差值式中：
+    \begin{align*}
+        f(\bs{x}) - f(\bs{x}^*) &\ge \left( -\sum_{i \in I} u_i \nabla g_i(\bs{x}^*) - \bs{A}^{\top} \bs{v} \right)^{\top} (\bs{x} - \bs{x}^*) \\
+        &= -\sum_{i \in I} u_i \nabla^{\top} g_i(\bs{x}^*) (\bs{x} - \bs{x}^*) - \bs{v}^{\top} \bs{A}(\bs{x} - \bs{x}^*)
+    \end{align*}
+    注意到 \( \bs{x}, \bs{x}^* \) 均满足等式约束 \( \bs{Ax} = \bs{b}, \bs{Ax}^* = \bs{b} \)，故 \( \bs{A}(\bs{x} - \bs{x}^*) = \bs{0} \)，第二项为 0. 
+    对于第一项，因为对 \( i \in I \) 有 \( g_i(\bs{x}^*) = 0 \)，且 \( g_i(\bs{x}) \le 0 \)，结合凸性不等式可知
+    \[
+        \nabla^{\top} g_i(\bs{x}^*) (\bs{x} - \bs{x}^*) \le g_i(\bs{x}) - g_i(\bs{x}^*) = g_i(\bs{x}) \le 0
+    \]
+    又因乘子 \( u_i \ge 0 \)，故 \( -u_i \nabla^{\top} g_i(\bs{x}^*) (\bs{x} - \bs{x}^*) \ge 0 \). 
+    综合上述各项，即得
+    \[
+        f(\bs{x}) - f(\bs{x}^*) \ge 0 \implies f(\bs{x}) \ge f(\bs{x}^*)
+    \]
+    由于 \( \bs{x} \in S \) 是任意选取的，因此 \( \bs{x}^* \) 必为原规划的全局最优解. 
 \end{proof}
 
 \eg
@@ -145,10 +223,57 @@
 则（LP）的K-T点是否为最优解？
 
 \begin{solution}
-    
+    {\bf 结论：是的，线性规划标准形式的任何 K-T 点必定是全局最优解.} 
+
+    {\bf 理由如下}：
+    在标准线性规划问题 (LP) 中：
+    \begin{itemize}
+        \item 目标函数 \( z = \bs{c}^{\top}\bs{x} \) 是线性函数，因而必然是凸函数；
+        \item 等式约束 \( \bs{h}(\bs{x}) = \bs{Ax} - \bs{b} = \bs{0} \) 为线性函数；
+        \item 不等式非负约束 \( \bs{g}(\bs{x}) = -\bs{x} \le \bs{0} \) 亦为线性凸函数. 
+    \end{itemize}
+    因此，线性规划是典型的可微凸规划. 
+    根据本节建立的“凸优化的一阶充分性定理”，对于任何可微凸规划，K-T 条件不仅是局部最优解的必要条件，而且构成了全局最优解的{\bf 充分条件}. 
+    所以，只要一个点 \( \bs{x}^* \) 满足 (LP) 的 K-T 条件，它就必然是 (LP) 的全局最优解. 
 \end{solution}
 
 \subsection{约束优化问题的二阶条件}
+
+一阶 K-T 条件仅给出了约束极小值点的一阶导数必要条件. 
+在无约束优化中，驻点是否为极小点由 Hessian 阵的正定性决定；而在有约束优化中，极小值的判定不仅取决于目标函数的曲率，还深刻受制于约束曲面的弯曲程度（曲率）. 
+为了直观理解这一点，我们先考察下面的经典启发性算例. 
+
+\eg \textbf{（约束曲率对最优性的影响）}
+    考虑如下等式约束问题：
+    \begin{align*}
+        \min & \quad f(x_1, x_2) = \frac{1}{2}(x_1 - 1)^2 + \frac{1}{2} x_2^2 \\
+        \text{s.t.} & \quad h(x_1, x_2) = -x_1 + \beta x_2^2 = 0
+    \end{align*}
+    其中 \( \beta \in \R \) 为决定抛物线约束弯曲方向和曲率大小的参数. 
+    
+    在点 \( \bs{x}^* = (0, 0)^{\top} \) 处，目标函数与约束函数的梯度分别为：
+    \[
+        \nabla f(\bs{x}^*) = \begin{pmatrix} -1 \\ 0 \end{pmatrix}, \quad \nabla h(\bs{x}^*) = \begin{pmatrix} -1 \\ 0 \end{pmatrix}
+    \]
+    显然取 Lagrange 乘子 \( v = -1 \)，满足 K-T 条件：\( \nabla f(\bs{x}^*) + v \nabla h(\bs{x}^*) = \bs{0} \)，故无论 \( \beta \) 取何值，原点 \( \bs{x}^* \) 都是一个 K-T 点. 
+    
+    构造 Lagrange 函数 \( L(\bs{x}, v) = f(\bs{x}) + v h(\bs{x}) \)，计算其二阶偏导数矩阵（Hessian 阵）：
+    \[
+        \nabla_{\bs{x}}^2 L(\bs{x}^*, v) = \nabla^2 f(\bs{x}^*) + v \nabla^2 h(\bs{x}^*) = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} + (-1) \begin{pmatrix} 0 & 0 \\ 0 & 2\beta \end{pmatrix} = \begin{pmatrix} 1 & 0 \\ 0 & 1 - 2\beta \end{pmatrix}
+    \]
+    约束曲线在 \( \bs{x}^* \) 处的切空间为 \( S_h = \{ \bs{d} \mid \nabla h(\bs{x}^*)^{\top} \bs{d} = 0 \} = \{ (0, d_2)^{\top} \mid d_2 \in \R \} \). 
+    对于切向量 \( \bs{d} = (0, d_2)^{\top} \ne \bs{0} \)，有：
+    \[
+        \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, v) \bs{d} = (1 - 2\beta) d_2^2
+    \]
+    由此可见：
+    \begin{indenu}
+        \item 当 \( \beta < \frac{1}{2} \) 时，\( 1 - 2\beta > 0 \)，二次型在切空间上严格正定，\( \bs{x}^* \) 是局部极小值点；
+        \item 当 \( \beta > \frac{1}{2} \) 时，\( 1 - 2\beta < 0 \)，二次型在切空间上负定，此时沿抛物线约束向两侧移动时目标函数值反而严格减小，因此 \( \bs{x}^* \) 实际上是严格局部极大值点而非极小点；
+        \item 当 \( \beta = \frac{1}{2} \) 时，二次型退化为 0，需借助高阶导数才能判定. 
+    \end{indenu}
+    此例充分说明：在约束优化中，二阶条件必须通过约束切空间上的 Lagrange 函数 Hessian 矩阵进行刻画. 
+
 
 \begin{theorem}{二阶必要条件}{}
     设有约束最优化问题 \((f, \bs{g}, \bs{h})\)，设 \(\bs{x}^* \in S\)，\(f(\bs{x})\)，\(g_i(\bs{x})\) （\(i \in I\)），\(h_j(\bs{x})\) （\(j = 1, \cdots, p\)） 在 \(\bs{x}^*\) 处二次可微，\(g_i(\bs{x})\) （\(i \notin I\)） 在 \(\bs{x}^*\) 处连续. 
@@ -164,7 +289,20 @@
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \bs{x}^* \) 为局部最优解，由一阶必要条件可知存在乘子使得 \( \nabla_{\bs{x}} L(\bs{x}^*, \bs{u}, \bs{v}) = \bs{0} \). 
+    任取切空间向量 \( \bs{d} \in S_{g_0} \cap S_h \)，其中 \( \nabla h_j(\bs{x}^*)^{\top} \bs{d} = 0 \)（\( j = 1, \dots, p \)）且 \( \nabla g_i(\bs{x}^*)^{\top} \bs{d} = 0 \)（\( i \in I \)）. 
+    由隐函数定理与约束正则性条件（LICQ），存在一条过 \( \bs{x}^* \) 且严格位于可行约束曲面内的充分光滑曲线 \( \bs{x}(t) \)（\( t \ge 0 \)，\( \bs{x}(0) = \bs{x}^* \)，\( \bs{x}'(0) = \bs{d} \)）. 
+    将 Lagrange 函数沿曲线进行 Taylor 展开：
+    \[
+        L(\bs{x}(t), \bs{u}, \bs{v}) = L(\bs{x}^*, \bs{u}, \bs{v}) + t \nabla_{\bs{x}}^{\top} L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} + \frac{1}{2} t^2 \left( \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} + \nabla_{\bs{x}}^{\top} L \bs{x}''(0) \right) + o(t^2)
+    \]
+    由于一阶导数项为 0，且曲线保持可行使得在起作用集上约束取等号，\( L(\bs{x}(t), \bs{u}, \bs{v}) = f(\bs{x}(t)) \). 
+    由 \( \bs{x}^* \) 为局部极小点，当 \( t > 0 \) 充分小时必有 \( f(\bs{x}(t)) \ge f(\bs{x}^*) \). 
+    两端除以 \( t^2 > 0 \) 并令 \( t \to 0^+ \)，即推得
+    \[
+        \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} \ge 0
+    \]
+    命题得证. 
 \end{proof}
 
 \begin{theorem}{二阶充分条件}{}
@@ -176,5 +314,15 @@
 \end{theorem}
 
 \begin{proof}
-    
+    反证法. 假设 \( \bs{x}^* \) 不是严格局部极小点，则存在可行点列 \( \{ \bs{x}^{(k)} \} \subset S \backslash \{\bs{x}^*\} \) 满足 \( \bs{x}^{(k)} \to \bs{x}^* \) 且 \( f(\bs{x}^{(k)}) \le f(\bs{x}^*) \). 
+    记步长 \( \delta_k = \|\bs{x}^{(k)} - \bs{x}^*\| > 0 \)，单位方向向量 \( \bs{d}^{(k)} = \frac{\bs{x}^{(k)} - \bs{x}^*}{\delta_k} \). 
+    根据单位球面的紧致性，必存在收敛子列，设其极限方向为 \( \bs{d} \)（\( \|\bs{d}\| = 1 \)）. 
+    由可行性条件与一阶 Taylor 展开易推知 \( \bs{d} \) 必属于切空间临界锥 \( S_h \cap S_{g_0} \). 
+    再对 Lagrange 函数作二阶展开：
+    \[
+        f(\bs{x}^{(k)}) - f(\bs{x}^*) \ge L(\bs{x}^{(k)}, \bs{u}, \bs{v}) - L(\bs{x}^*, \bs{u}, \bs{v}) = \frac{1}{2} \delta_k^2 \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} + o(\delta_k^2)
+    \]
+    两端除以 \( \delta_k^2 \) 并令 \( k \to \infty \)，由假设左端非正，得到 \( \bs{d}^{\top} \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{u}, \bs{v}) \bs{d} \le 0 \). 
+    但这与定理假设严格正定 \( \bs{d}^{\top} \nabla_{\bs{x}}^2 L \bs{d} > 0 \) 矛盾.
+    因此假设不成立，\( \bs{x}^* \) 必为严格局部极小值点. 
 \end{proof}

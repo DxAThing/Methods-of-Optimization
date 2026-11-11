@@ -1,16 +1,16 @@
 \section{最速下降法}
 
-为了在迭代点 \( \bs{x}^{(k)} \) 处寻找下一个迭代点，我们需要选取迭代的方向和步长以更新迭代点. 
-对于迭代方向，我们可以选取负梯度方向 \( -\nabla f(\bs{x}^{(k)}) \) 作为搜索方向. 
-对于迭代步长，我们可以采用精确一维搜索，即求 \( \lambda_k \) ，使得
+在线性搜索算法 \(\bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}\) 中，若仅计算目标函数在当前点 \(\bs{x}^{(k)}\) 处的一阶梯度 \(\nabla f(\bs{x}^{(k)})\)，最自然的思路是选取使函数值局部下降最快的方向作为搜索方向 \(\bs{d}^{(k)}\). 这一方法由 Cauchy 于 1847 年提出，称为\textbf{最速下降法}（Steepest Descent Method，亦称梯度下降法）. 
+
+具体而言，当 \(\nabla f(\bs{x}^{(k)}) \neq \bs{0}\) 时，算法选取负梯度方向 \(\bs{d}^{(k)} = -\nabla f(\bs{x}^{(k)})\) 作为搜索方向，并通过精确一维搜索确定步长 \(\lambda_k\)：
 \[
     f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) = \min_{\lambda \ge 0} \  f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})
 \]
-故更新公式可写为
+进而由更新公式
 \[
     \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}
 \]
-为什么我们选取迭代点处的负梯度方向 \( -\nabla f(\bs{x}^{(k)}) \) 作为搜索方向呢？这由下边的定理保证. 
+产生下一迭代点. 选取负梯度方向 \(\bs{d}^{(k)} = -\nabla f(\bs{x}^{(k)})\) 的理论依据由以下定理给出：
 
 \begin{theorem}{最速下降方向}{}
     设函数 \( f: \R^n \to \R \) 在点 \( \bs{x} \in \R^n \) 处可微，且 \( \nabla f(\bs{x}^{(k)}) \ne 0 \) ，则
@@ -24,7 +24,24 @@
 \end{theorem}
 
 \begin{proof}
-    
+    由方向导数与梯度的关系，目标函数沿单位方向 \( \bs{d} \)（\( \|\bs{d}\| = 1 \)）的方向导数为
+    \[
+        f'(\bs{x}^{(k)}; \bs{d}) = \nabla^{\top} f(\bs{x}^{(k)}) \bs{d}
+    \]
+    由 Cauchy-Schwarz 不等式，恒有
+    \[
+        |\nabla^{\top} f(\bs{x}^{(k)}) \bs{d}| \le \|\nabla f(\bs{x}^{(k)})\| \cdot \|\bs{d}\| = \|\nabla f(\bs{x}^{(k)})\|
+    \]
+    从而
+    \[
+        f'(\bs{x}^{(k)}; \bs{d}) = \nabla^{\top} f(\bs{x}^{(k)}) \bs{d} \ge -\|\nabla f(\bs{x}^{(k)})\|
+    \]
+    当且仅当向量 \( \bs{d} \) 与 \( \nabla f(\bs{x}^{(k)}) \) 反向共线，即取
+    \[
+        \bs{d}^{(k)} = -\frac{\nabla f(\bs{x}^{(k)})}{\|\nabla f(\bs{x}^{(k)})\|}
+    \]
+    时，不等式取等号，达到方向导数的最小值 \( -\|\nabla f(\bs{x}^{(k)})\| \). 
+    这表明沿负梯度方向移动时函数值瞬时下降最快，故负梯度方向为最速下降方向. 
 \end{proof}
 
 算法\ref{alg:steepest_descent_method}给出了最速下降法的完整过程：
@@ -55,18 +72,35 @@
     \Return \(\bs{x}^{(k)}\) ； \tcp*[r]{满足精度要求，停止迭代}
 \end{algorithm}
 
-\begin{note}{}{}
-    最速下降法是
-    \begin{indenu}
-        \item 全局收敛的；
-        \item 线性收敛的；
-        \item 容易产生扭摆现象（锯齿现象），即当 \( \bs{x}^{(k)} \) 距离最优点较远时，速度快，而接近最优点时，速度下降. 
-    \end{indenu}
-\end{note}
+\begin{theorem}{相邻搜索方向的正交性}{}
+    在最速下降法中，若步长 \( \lambda_k \) 采用精确一维搜索确定，即
+    \[
+        \lambda_k = \argmin_{\lambda > 0} f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)})
+    \]
+    则相邻两次的搜索方向必相互垂直（正交），即
+    \[
+        \bs{d}^{(k+1)\top} \bs{d}^{(k)} = 0 \quad \Longleftrightarrow \quad \nabla^{\top} f(\bs{x}^{(k+1)}) \nabla f(\bs{x}^{(k)}) = 0
+    \]
+\end{theorem}
 
 \begin{proof}
-    
+    记一元函数 \( \varphi(\lambda) = f(\bs{x}^{(k)} + \lambda \bs{d}^{(k)}) \). 
+    由精确一维搜索的最优性条件，在极小值点 \( \lambda_k \) 处，其一阶导数必等于 0：
+    \[
+        \varphi'(\lambda_k) = \nabla^{\top} f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) \bs{d}^{(k)} = \nabla^{\top} f(\bs{x}^{(k+1)}) \bs{d}^{(k)} = 0
+    \]
+    注意到最速下降法中 \( \bs{d}^{(k+1)} = -\nabla f(\bs{x}^{(k+1)}) \)，直接代入上式即得：
+    \[
+        \bs{d}^{(k+1)\top} \bs{d}^{(k)} = 0
+    \]
+    命题得证. 
 \end{proof}
 
-
-
+\begin{note}{最速下降法的收敛性质与锯齿现象}{}
+    最速下降法具有以下特点：
+    \begin{indenu}
+        \item {\bf 全局收敛性}：对一般的连续可微且水平集有界的目标函数，从任意初始点 \(\bs{x}^{(1)}\) 出发均可收敛到驻点；
+        \item {\bf 线性收敛速度}：算法仅为线性收敛，对于正定二次函数，其单步误差缩减比上界为 \(\frac{\kappa - 1}{\kappa + 1}\)（其中 \(\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}\) 为 Hesse 矩阵的最大特征值与最小特征值之比，即条件数），当 \(\kappa \gg 1\) 时收敛极为缓慢；
+        \item {\bf 锯齿现象}：由定理 4.6 可知，在精确一维搜索下，相邻两步的搜索方向严格正交（\(\bs{d}^{(k+1)\top}\bs{d}^{(k)} = 0\)）. 从几何上看，每一步一维搜索的终点 \(\bs{x}^{(k+1)}\) 恰好是搜索射线与目标函数某条等值线的切点，而切点处的负梯度方向垂直于等值线切向. 当目标函数的等值面为狭长椭球面（\(\kappa \gg 1\)）时，垂直于等值线的方向并不指向椭球中心，导致点列在山谷两侧以直角折线往复摆动，越接近极小点步长越小、进展越慢. 
+    \end{indenu}
+\end{note}

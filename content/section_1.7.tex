@@ -1,0 +1,303 @@
+\section{多面体、极点、极方向}
+
+在线性规划中，所有约束条件均为线性等式或线性不等式. 从几何上看，每个线性不等式 \(\bs{\alpha}^{\top}\bs{x} \le \beta\) 定义了由超平面划分出的一个闭半空间，因此线性规划的可行域是有限个闭半空间的交集，这类特殊的凸集称为\textbf{多面体}. 
+
+研究多面体的核心目的是将无穷多个可行点的集合用有限个特征元素表示出来. 在几何上，多面体的“角点”（不能表示为集合内另外两个不同点的严格凸组合的点）称为\textbf{极点}（或顶点）；当多面体无界时，其向无穷远处延伸的边界棱线方向称为\textbf{极方向}. 在代数上，对于标准型多面体 \(S = \{\bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0}\}\)（其中 \(\bs{A} \in \R^{m \times n}\) 行满秩，\(m < n\)），欠定线性方程组 \(\bs{Ax} = \bs{b}\) 含有 \(n - m\) 个自由未知量；极点恰好对应于将 \(n - m\) 个非基变量置零后，由矩阵 \(\bs{A}\) 的 \(m\) 个线性无关列（基矩阵 \(\bs{B}\)）唯一解出的非负基本解 \(\bs{x}_{\bs{B}} = \bs{B}^{-1}\bs{b} \ge \bs{0}\). 本节建立极点与极方向的代数判据，并证明多面体的表示定理（Minkowski-Weyl 定理）. 
+
+\begin{definition}{半空间}{}
+    设超平面\(H: \bs{\alpha}^{\top} \bs{x} = \beta \subseteq \R^n\)，则这个超平面把\(\R^n\)分成两部分\(\{\bs{x} \in \R^n \mid \bs{\alpha}^{\top} \bs{x} \ge \beta \}\)和\(\{\bs{x} \in \R^n \mid \bs{\alpha}^{\top} \bs{x} \le \beta \}\)，这样的两部分称为{\bf 闭半空间}，若有严格不等式成立，则称其为{\bf 开半空间}. 
+\end{definition}
+
+\begin{definition}{多面体}{}
+    有限个闭半空间的交称为{\bf 多面体}. 
+\end{definition}
+
+由定义看出，多面体实际上由一系列线性不等式组定义，故一般可以将其写作\(\{ \bs{x} \in \R^n \mid \bs{Ax} \le \bs{b} \}\)，其中\(\bs{A} \in \R^{m \times n}\)，\(\bs{b} \in \R^m\). 
+其中我们选取一种特殊的多面体\(\{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b} , \bs{x} \ge \bs{0} \}\)，称其为{\bf 标准型多面体}. 
+
+\begin{definition}{极点}{}
+    设\(S \subseteq \R^n\)，\(\bs{x} \in S\)，若不存在\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\bs{x}^{(1)} \neq \bs{x}^{(2)}\)，使得\(\bs{x} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}\)，则称\(x\)是\(S\)的{\bf 极点}（或{\bf 顶点}）. 
+\end{definition}
+
+\begin{definition}{极方向}{}
+    
+    设\(S \subseteq \R^n\)，\(\bs{d} \in \R^n\)，若\(\bs{d}\)是\(S\)的可行方向（见{\bf 方向导数}的定义），且不能被表示为\(S\)的两个不同可行方向的非负组合，则称\(\bs{d}\)是\(S\)的{\bf 极方向}. 
+\end{definition}
+
+\begin{theorem}{极点特征}{}
+    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，则\(\bs{x}\)是多面体\(S\)的极点的充要条件是存在分解\(\bs{A} = (\bs{B}, \bs{N})\)，使得
+    \begin{romlist}
+        \item \(B\)为\(m\)阶可逆阵；
+        \item \(\bs{x} = (\bs{x_B}^{\top}, \bs{x_N}^{\top})^{\top}\)（分解方式与\(\bs{A}\)相同），其中\(\bs{x_B} = \bs{B}^{-1} \bs{b} \ge \bs{0}\)，\(\bs{x_N} = \bs{0}\). 
+    \end{romlist}
+\end{theorem}
+
+\begin{proof}
+    先证充分性（\( \Leftarrow \)）：
+    设存在分解 \( \bs{A} = (\bs{B}, \bs{N}) \)，使得 \( \bs{x}_{\bs{B}} = \bs{B}^{-1} \bs{b} \ge \bs{0} \)，\( \bs{x}_{\bs{N}} = \bs{0} \). 
+    显然 \( \bs{x} \in S \). 
+    下证 \( \bs{x} \) 不能表示为 \( S \) 中两个不同点的严格凸组合. 
+    反证法：假设存在 \( \bs{x}^{(1)}, \bs{x}^{(2)} \in S \)，\( \bs{x}^{(1)} \neq \bs{x}^{(2)} \)，及 \( \lambda \in (0, 1) \)，使得
+    \[
+        \bs{x} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}
+    \]
+    由于 \( \bs{x} \ge \bs{0}, \bs{x}^{(1)} \ge \bs{0}, \bs{x}^{(2)} \ge \bs{0} \)，且对所有非基指标 \( j \in N \)，有 \( x_j = 0 \). 
+    由 \( 0 = x_j = \lambda x_j^{(1)} + (1 - \lambda) x_j^{(2)} \) 以及 \( \lambda \in (0, 1) \)，必有
+    \[
+        x_j^{(1)} = 0, \quad x_j^{(2)} = 0, \quad \forall j \in N
+    \]
+    即 \( \bs{x}_{\bs{N}}^{(1)} = \bs{0}, \bs{x}_{\bs{N}}^{(2)} = \bs{0} \). 
+    又因 \( \bs{x}^{(1)}, \bs{x}^{(2)} \in S \)，有 \( \bs{A}\bs{x}^{(1)} = \bs{b} \) 与 \( \bs{A}\bs{x}^{(2)} = \bs{b} \)，即
+    \[
+        \bs{B}\bs{x}_{\bs{B}}^{(1)} + \bs{N}\bs{x}_{\bs{N}}^{(1)} = \bs{B}\bs{x}_{\bs{B}}^{(1)} = \bs{b} \implies \bs{x}_{\bs{B}}^{(1)} = \bs{B}^{-1}\bs{b}
+    \]
+    同理 \( \bs{x}_{\bs{B}}^{(2)} = \bs{B}^{-1}\bs{b} \). 
+    从而 \( \bs{x}^{(1)} = \bs{x}^{(2)} = \bs{x} \)，与 \( \bs{x}^{(1)} \neq \bs{x}^{(2)} \) 矛盾.
+    故 \( \bs{x} \) 必为 \( S \) 的极点. 
+
+    再证必要性（\( \Rightarrow \)）：
+    设 \( \bs{x} \) 是 \( S \) 的极点. 
+    记 \( \bs{x} \) 的正分量对应的指标集为 \( J = \{ j \mid x_j > 0 \} \). 
+    我们断言：\( \bs{A} \) 中对应 \( J \) 的列向量组 \( \{ \bs{a}_j \mid j \in J \} \) 必线性无关. 
+    若不然，存在不全为 0 的实数 \( \{ d_j \mid j \in J \} \)，使得 \( \sum_{j \in J} d_j \bs{a}_j = \bs{0} \). 
+    构造向量 \( \bs{d} \in \R^n \)：当 \( j \in J \) 时取 \( d_j \)，当 \( j \notin J \) 时取 0. 
+    则 \( \bs{Ad} = \bs{0} \)，且 \( \bs{d} \neq \bs{0} \). 
+    因为对 \( j \in J \) 有 \( x_j > 0 \)，故可选取充分小的 \( \varepsilon > 0 \)，使得 \( \bs{x}^{(1)} = \bs{x} + \varepsilon \bs{d} \ge \bs{0} \) 且 \( \bs{x}^{(2)} = \bs{x} - \varepsilon \bs{d} \ge \bs{0} \). 
+    此时容易验证 \( \bs{A}\bs{x}^{(1)} = \bs{Ax} + \varepsilon \bs{Ad} = \bs{b} \)，同理 \( \bs{A}\bs{x}^{(2)} = \bs{b} \)，即 \( \bs{x}^{(1)}, \bs{x}^{(2)} \in S \). 
+    但 \( \bs{x} = \frac{1}{2} \bs{x}^{(1)} + \frac{1}{2} \bs{x}^{(2)} \) 且 \( \bs{x}^{(1)} \neq \bs{x}^{(2)} \)，与 \( \bs{x} \) 是极点矛盾.
+    因此列向量组 \( \{ \bs{a}_j \mid j \in J \} \) 必然线性无关. 
+    由于 \( \bs{A} \) 行满秩（秩为 \( m \)），故 \( |J| \le m \). 
+    根据线性代数知识，我们可以从 \( \bs{A} \) 的其余列中选出 \( m - |J| \) 列，与 \( \{ \bs{a}_j \mid j \in J \} \) 拼成一个 \( m \) 阶可逆方阵 \( \bs{B} \)，令其余列构成 \( \bs{N} \). 
+    此时对应的分解满足 \( \bs{x}_{\bs{N}} = \bs{0} \)，从而 \( \bs{x}_{\bs{B}} = \bs{B}^{-1}\bs{b} \ge \bs{0} \). 
+\end{proof}
+
+\begin{note}{极点特征定理的几何与代数对应}{}
+    在标准型多面体 \(S = \{\bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0}\}\) 中，\(m\) 个独立等式约束将可行域限制在 \(n - m\) 维仿射子空间内. 要在该子空间中唯一确定一个“角点”（极点），需要再使至少 \(n - m\) 个坐标非负约束 \(x_j \ge 0\) 取等号（即令非基变量 \(\bs{x}_{\bs{N}} = \bs{0}\)），且剩余 \(m\) 个变量对应的列向量组构成可逆基矩阵 \(\bs{B}\). 
+    当 \(\bs{x}_{\bs{B}} = \bs{B}^{-1}\bs{b} > \bs{0}\)（恰有 \(m\) 个正分量）时，该极点唯一对应一个基矩阵 \(\bs{B}\)，称为非退化极点；当 \(\bs{x}_{\bs{B}}\) 中含有零分量（正分量个数严格少于 \(m\)）时，在证明中补充选取 \(m - |J|\) 列的方式可能不唯一，即多个不同的基矩阵可能对应几何上的同一个退化极点. 
+\end{note}
+
+\eg
+证明：多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)中必存在有限多的极点. 
+
+\begin{proof}
+    多面体 \( S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \} \) 中，矩阵 \( \bs{A} \in \R^{m \times n} \). 
+    由极点特征定理，每一个极点必对应于 \( \bs{A} \) 的某一个 \( m \) 阶非奇异子矩阵（基矩阵）\( \bs{B} \). 
+    从 \( \bs{A} \) 的 \( n \) 个列向量中选取 \( m \) 列构成的子矩阵总数至多为组合数 \( C_n^m = \binom{n}{m} \). 
+    对于每一个确定的基矩阵 \( \bs{B} \)，其对应的基本解 \( \bs{x}_{\bs{B}} = \bs{B}^{-1}\bs{b}, \bs{x}_{\bs{N}} = \bs{0} \) 是唯一确定的. 
+    因此，\( S \) 的极点个数必定是有限的，且极点个数不超过 \( C_n^m \). 
+\end{proof}
+
+\eg 
+设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)，在以下条件下，求该多面体的极点：
+
+（1）$A = \begin{pmatrix}
+    3 & 1 & 2 & 0 \\
+    0 & 4 & 5 & 1
+\end{pmatrix}
+, b = \begin{pmatrix}
+    3 \\
+    6
+\end{pmatrix}
+$；
+
+（2）$A = \begin{pmatrix}
+    3 & 2 & 1 & 0 & 0 \\
+    2 & 1 & 0 & 1 & 0 \\
+    0 & 3 & 0 & 0 & 1
+\end{pmatrix}
+, b = \begin{pmatrix}
+    65 \\
+    40 \\
+    75
+\end{pmatrix}
+$. 
+
+\begin{solution}
+    （1）矩阵 \( \bs{A} = \begin{pmatrix} 3 & 1 & 2 & 0 \\ 0 & 4 & 5 & 1 \end{pmatrix} \) 的列向量为 \( \bs{p}_1, \bs{p}_2, \bs{p}_3, \bs{p}_4 \)，从 4 列中取 2 列构成 \( C_4^2 = 6 \) 个子矩阵：
+    \begin{itemize}
+        \item \( \bs{B}_1 = (\bs{p}_1, \bs{p}_2) = \begin{pmatrix} 3 & 1 \\ 0 & 4 \end{pmatrix} \)，\( \det(\bs{B}_1) = 12 \ne 0 \). 解 \( \bs{B}_1 \bs{x}_{\bs{B}} = \bs{b} \implies \begin{pmatrix} 3x_1 + x_2 = 3 \\ 4x_2 = 6 \end{pmatrix} \implies x_2 = \frac{3}{2}, x_1 = \frac{1}{2} \ge 0 \). 得到极点 \( \bs{x}^{(1)} = \left(\frac{1}{2}, \frac{3}{2}, 0, 0\right)^{\top} \)；
+        \item \( \bs{B}_2 = (\bs{p}_1, \bs{p}_3) = \begin{pmatrix} 3 & 2 \\ 0 & 5 \end{pmatrix} \)，\( \det(\bs{B}_2) = 15 \ne 0 \). 解得 \( x_3 = \frac{6}{5}, x_1 = \frac{1}{5} \ge 0 \). 得到极点 \( \bs{x}^{(2)} = \left(\frac{1}{5}, 0, \frac{6}{5}, 0\right)^{\top} \)；
+        \item \( \bs{B}_3 = (\bs{p}_1, \bs{p}_4) = \begin{pmatrix} 3 & 0 \\ 0 & 1 \end{pmatrix} \)，\( \det(\bs{B}_3) = 3 \ne 0 \). 解得 \( x_1 = 1, x_4 = 6 \ge 0 \). 得到极点 \( \bs{x}^{(3)} = (1, 0, 0, 6)^{\top} \)；
+        \item \( \bs{B}_4 = (\bs{p}_2, \bs{p}_3) = \begin{pmatrix} 1 & 2 \\ 4 & 5 \end{pmatrix} \)，\( \det(\bs{B}_4) = -3 \ne 0 \). 解得 \( x_2 = -1 < 0 \)，不可行；
+        \item \( \bs{B}_5 = (\bs{p}_2, \bs{p}_4) = \begin{pmatrix} 1 & 0 \\ 4 & 1 \end{pmatrix} \)，\( \det(\bs{B}_5) = 1 \ne 0 \). 解得 \( x_2 = 3, x_4 = -6 < 0 \)，不可行；
+        \item \( \bs{B}_6 = (\bs{p}_3, \bs{p}_4) = \begin{pmatrix} 2 & 0 \\ 5 & 1 \end{pmatrix} \)，\( \det(\bs{B}_6) = 2 \ne 0 \). 解得 \( x_3 = \frac{3}{2}, x_4 = -\frac{3}{2} < 0 \)，不可行. 
+    \end{itemize}
+    综上，多面体（1）共有 3 个极点：\( \bs{x}^{(1)} = \left(\frac{1}{2}, \frac{3}{2}, 0, 0\right)^{\top} \)，\( \bs{x}^{(2)} = \left(\frac{1}{5}, 0, \frac{6}{5}, 0\right)^{\top} \)，\( \bs{x}^{(3)} = (1, 0, 0, 6)^{\top} \). 
+
+    （2）矩阵 \( \bs{A} = (\bs{p}_1, \bs{p}_2, \bs{p}_3, \bs{p}_4, \bs{p}_5) = \begin{pmatrix} 3 & 2 & 1 & 0 & 0 \\ 2 & 1 & 0 & 1 & 0 \\ 0 & 3 & 0 & 0 & 1 \end{pmatrix} \)，\( \bs{b} = (65, 40, 75)^{\top} \). 
+    共有 \( C_5^3 = 10 \) 个 \( 3 \times 3 \) 子矩阵. 计算可知子矩阵 \( \bs{B}_4 = (\bs{p}_1, \bs{p}_3, \bs{p}_4) \) 的行列式为 0，不能构成基. 其余 9 个子矩阵可逆. 分别求解其对应的基本解并检验非负性：
+    \begin{itemize}
+        \item 取基 \( \bs{B}_3 = (\bs{p}_1, \bs{p}_2, \bs{p}_5) \)，令 \( x_3 = x_4 = 0 \)，解得 \( x_1 = 15, x_2 = 10, x_5 = 45 \ge 0 \)，对应极点 \( \bs{x}^{(1)} = (15, 10, 0, 0, 45)^{\top} \)；
+        \item 取基 \( \bs{B}_2 = (\bs{p}_1, \bs{p}_2, \bs{p}_4) \)，令 \( x_3 = x_5 = 0 \)，解得 \( x_1 = 5, x_2 = 25, x_4 = 5 \ge 0 \)，对应极点 \( \bs{x}^{(2)} = (5, 25, 0, 5, 0)^{\top} \)；
+        \item 取基 \( \bs{B}_5 = (\bs{p}_1, \bs{p}_3, \bs{p}_5) \)，令 \( x_2 = x_4 = 0 \)，解得 \( x_1 = 20, x_3 = 5, x_5 = 75 \ge 0 \)，对应极点 \( \bs{x}^{(3)} = (20, 0, 5, 0, 75)^{\top} \)；
+        \item 取基 \( \bs{B}_7 = (\bs{p}_2, \bs{p}_3, \bs{p}_4) \)，令 \( x_1 = x_5 = 0 \)，解得 \( x_2 = 25, x_3 = 15, x_4 = 15 \ge 0 \)，对应极点 \( \bs{x}^{(4)} = (0, 25, 15, 15, 0)^{\top} \)；
+        \item 取基 \( \bs{B}_{10} = (\bs{p}_3, \bs{p}_4, \bs{p}_5) \)，令 \( x_1 = x_2 = 0 \)，解得 \( x_3 = 65, x_4 = 40, x_5 = 75 \ge 0 \)，对应极点 \( \bs{x}^{(5)} = (0, 0, 65, 40, 75)^{\top} \)；
+        \item 其余 4 个基（如 \( \bs{B}_1, \bs{B}_6, \bs{B}_8, \bs{B}_9 \)）解出的基本解均含负分量，不满足非负可行性. 
+    \end{itemize}
+    综上，多面体（2）共有 5 个极点. 
+\end{solution}
+
+\begin{theorem}{极方向特征}{}
+    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，则
+    \begin{indenu}
+        \item \(\bs{d}\)是\(S\)的方向的充要条件是\(\bs{Ad} = \bs{0}\)且\(\bs{d} \ge 0\)；
+        \item \(\bs{d}\)是\(S\)的极方向的充要条件是存在分解\(\bs{A} = (\bs{B}, \bs{N})\)，使得
+        \begin{indromlist}
+            \item \(\bs{B}\)为\(m\)阶可逆阵；
+            \item \(\bs{d} = (\bs{d_B}^{\top}, \bs{d_N}^{\top})^{\top}\)（分解方式与\(\bs{A}\)相同），其中\(\bs{d_B} = - \bs{B}^{-1} \bs{a}_j \ge \bs{0}\)，\(\bs{d_N} = \bs{e}_j\). 
+            这里\(\bs{e}_j\)是第\(j\)个元素为1，其余元素为0的单位向量. 
+            \(j\)是使得\(\bs{N}\)中的列向量\(\bs{a}_j\)满足\(\bs{B}^{-1} \bs{a}_j \le \bs{0}\)的下标.
+        \end{indromlist}
+    \end{indenu}  
+\end{theorem}
+
+\begin{proof}
+    先证（1）：
+    根据方向的定义，\( \bs{d} \) 为 \( S \) 的可行方向当且仅当存在 \( \bs{x} \in S \)，使得对任意 \( \lambda > 0 \)，恒有 \( \bs{x} + \lambda \bs{d} \in S \). 
+    即 \( \bs{A}(\bs{x} + \lambda \bs{d}) = \bs{b} \) 且 \( \bs{x} + \lambda \bs{d} \ge \bs{0} \). 
+    由 \( \bs{Ax} = \bs{b} \)，上式等价于 \( \lambda \bs{Ad} = \bs{0} \iff \bs{Ad} = \bs{0} \). 
+    而若存在某分量 \( d_i < 0 \)，当 \( \lambda \to +\infty \) 时 \( x_i + \lambda d_i \to -\infty \)，必违背非负约束. 故必须有 \( \bs{d} \ge \bs{0} \). 
+
+    再证（2）：
+    设存在基 \( \bs{B} \) 及 \( j \in N \) 满足 \( \bs{B}^{-1}\bs{a}_j \le \bs{0} \). 
+    定义 \( \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{a}_j \ge \bs{0} \)，\( d_j = 1 \)，其余非基分量为 0. 
+    显然 \( \bs{d} \ge \bs{0} \) 且 \( \bs{Ad} = \bs{Bd}_{\bs{B}} + \bs{a}_j = -\bs{a}_j + \bs{a}_j = \bs{0} \)，故 \( \bs{d} \) 是 \( S \) 的方向. 
+    假设 \( \bs{d} = \bs{d}^{(1)} + \bs{d}^{(2)} \)，其中 \( \bs{d}^{(1)}, \bs{d}^{(2)} \) 为 \( S \) 的方向. 
+    由于 \( \bs{d}_{\bs{N}} \) 中仅有第 \( j \) 个分量为 1，其余全为 0，而 \( \bs{d}^{(1)} \ge \bs{0}, \bs{d}^{(2)} \ge \bs{0} \)，故对所有 \( k \notin J \cup \{j\} \) 必有 \( d_k^{(1)} = 0, d_k^{(2)} = 0 \). 
+    从而 \( d_j^{(1)} = \alpha > 0, d_j^{(2)} = 1 - \alpha > 0 \). 
+    由 \( \bs{Ad}^{(1)} = \bs{0} \)，可得 \( \bs{d}_{\bs{B}}^{(1)} = -\bs{B}^{-1}\bs{a}_j d_j^{(1)} = \alpha \bs{d}_{\bs{B}} \)，故 \( \bs{d}^{(1)} = \alpha \bs{d} \). 
+    同理 \( \bs{d}^{(2)} = (1 - \alpha)\bs{d} \). 
+    这表明 \( \bs{d}^{(1)}, \bs{d}^{(2)} \) 与 \( \bs{d} \) 同方向，因此 \( \bs{d} \) 不能表示为两个不同方向的非负组合，即 \( \bs{d} \) 为极方向. 
+
+
+    再证必要性（\( \Rightarrow \)）：
+    设 \( \bs{d} \) 是 \( S \) 的极方向. 
+    由（1）知 \( \bs{Ad} = \bs{0}, \bs{d} \ge \bs{0}, \bs{d} \ne \bs{0} \). 
+    记 \( \bs{d} \) 的正分量指标集为 \( J = \{ j \mid d_j > 0 \} \). 
+    显然 \( |J| \ge 1 \). 考虑列向量组 \( \{ \bs{a}_j \mid j \in J \} \). 
+    若其秩满足 \( \text{rank}(\{ \bs{a}_j \mid j \in J \}) < |J| - 1 \)，则齐次方程组 \( \sum_{j \in J} v_j \bs{a}_j = \bs{0} \) 的解空间维数至少为 2. 
+    这意味着存在与 \( \bs{d}_J \) 线性无关的非零解向量 \( \bs{u}_J \in \R^{|J|} \). 
+    构造向量 \( \bs{u} \in \R^n \)（非 \( J \) 分量取 0），则 \( \bs{Au} = \bs{0} \)，且由于对 \( j \in J \) 有 \( d_j > 0 \)，可选取充分小的 \( \varepsilon > 0 \)，使得 \( \bs{d}^{(1)} = \bs{d} + \varepsilon \bs{u} \ge \bs{0} \) 且 \( \bs{d}^{(2)} = \bs{d} - \varepsilon \bs{u} \ge \bs{0} \). 
+    此时 \( \bs{d}^{(1)}, \bs{d}^{(2)} \) 均为 \( S \) 的非零方向，且 \( \bs{d} = \frac{1}{2}\bs{d}^{(1)} + \frac{1}{2}\bs{d}^{(2)} \). 
+    因 \( \bs{u} \) 与 \( \bs{d} \) 线性无关，\( \bs{d}^{(1)} \) 与 \( \bs{d}^{(2)} \) 不与 \( \bs{d} \) 共线，这与 \( \bs{d} \) 是极方向矛盾. 
+    因此列向量组 \( \{ \bs{a}_j \mid j \in J \} \) 的秩必须恰好等于 \( |J| - 1 \). 
+    这意味着该列向量组中存在某列 \( \bs{a}_k \)（\( k \in J \)），使得将其剔除后的其余 \( |J| - 1 \) 列线性无关. 
+    由于 \( \bs{A} \) 行满秩（秩为 \( m \)），可将这 \( |J| - 1 \) 个线性无关的列扩充为 \( \bs{A} \) 的一个基矩阵 \( \bs{B} \)，包含指标集 \( B \)，令 \( k \) 属于非基指标集 \( N \). 
+    在基 \( \bs{B} \) 下，齐次方程 \( \bs{Ad} = \bs{Bd}_B + \bs{a}_k d_k = \bs{0} \) 具有唯一的一维解线：
+    \( \bs{d}_B = -d_k \bs{B}^{-1}\bs{a}_k \). 
+    由于 \( d_k > 0 \)，在相差正标量倍数的意义下（取 \( d_k = 1 \)），必有 \( \bs{d}_B = -\bs{B}^{-1}\bs{a}_k \). 
+    又因 \( \bs{d} \ge \bs{0} \)，必有 \( -\bs{B}^{-1}\bs{a}_k \ge \bs{0} \iff \bs{B}^{-1}\bs{a}_k \le \bs{0} \)，必要性得证. 
+\end{proof}
+
+\eg
+证明：多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)中极方向的个数不超过\((n-m)C_n^m\). 
+
+\begin{proof}
+    由极方向特征定理，每一个极方向唯一对应于一个基矩阵 \( \bs{B} \) 和一个使得 \( \bs{B}^{-1}\bs{a}_j \le \bs{0} \) 的非基列向量 \( \bs{a}_j \)（\( j \in N \)）. 
+    从 \( n \) 列中选取 \( m \) 列构成的基矩阵总数至多为 \( C_n^m \). 
+    对每一个确定的基矩阵，非基变量的个数为 \( n - m \)，因此至多有 \( n - m \) 个候选非基列向量. 
+    故极方向的总个数至多不超过 \( (n - m) C_n^m \). 
+\end{proof}
+
+\eg 
+设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)，其中$A = 
+\begin{pmatrix}
+    3 & 1 & 2 & -6 & 0 \\
+    0 & 4 & 5 & -5 & 1
+\end{pmatrix}, 
+b = \begin{pmatrix}
+    3 \\ 6
+\end{pmatrix}$，求该多面体的极方向. 
+
+\begin{solution}
+    给定多面体 \( S = \{ \bs{x} \in \R^5 \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \} \)，其中
+    \[
+        \bs{A} = (\bs{p}_1, \bs{p}_2, \bs{p}_3, \bs{p}_4, \bs{p}_5) = \begin{pmatrix} 3 & 1 & 2 & -6 & 0 \\ 0 & 4 & 5 & -5 & 1 \end{pmatrix}, \quad \bs{b} = \begin{pmatrix} 3 \\ 6 \end{pmatrix}
+    \]
+    考虑由第 1 列和第 2 列构成的基矩阵 \( \bs{B} = (\bs{p}_1, \bs{p}_2) = \begin{pmatrix} 3 & 1 \\ 0 & 4 \end{pmatrix} \)，其逆矩阵为
+    \[
+        \bs{B}^{-1} = \frac{1}{12} \begin{pmatrix} 4 & -1 \\ 0 & 3 \end{pmatrix}
+    \]
+    检验非基列 \( \bs{p}_4 = \begin{pmatrix} -6 \\ -5 \end{pmatrix} \)：
+    \[
+        \bs{B}^{-1}\bs{p}_4 = \frac{1}{12} \begin{pmatrix} 4 & -1 \\ 0 & 3 \end{pmatrix} \begin{pmatrix} -6 \\ -5 \end{pmatrix} = \frac{1}{12} \begin{pmatrix} -19 \\ -15 \end{pmatrix} \le \begin{pmatrix} 0 \\ 0 \end{pmatrix}
+    \]
+    满足极方向特征条件 \( \bs{B}^{-1}\bs{p}_4 \le \bs{0} \). 
+    因此可构造对应的极方向：
+    基分量为 \( \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{p}_4 = \left(\frac{19}{12}, \frac{15}{12}\right)^{\top} \ge \bs{0} \)，非基分量取 \( d_4 = 1 \)，其余非基变量 \( d_3 = d_5 = 0 \). 
+    化为同向的整数方向向量，得到极方向
+    \[
+        \bs{d}^{(1)} = (19, 15, 0, 12, 0)^{\top}
+    \]
+    遍历其余基矩阵与非基列，同理可求出该多面体的全部极方向. 
+\end{solution}
+
+为了清晰对比标准型多面体 \( S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \} \) 的极点与极方向的代数结构，我们将两者的特征条件总结如下表：
+
+\begin{center}
+\begin{tblr}{
+    colspec = {Q[c,m,14em]Q[c,m,14em]},
+    hline{1,4} = {1pt},
+    hline{2} = {0.5pt},
+    vline{2} = {1-3}{0.5pt},
+}
+    \textbf{极点（顶点）} & \textbf{极方向} \\
+    \( \bs{x}_{\bs{B}} = \bs{B}^{-1}\bs{b} \ge \bs{0} \) & \( \bs{d}_{\bs{B}} = -\bs{B}^{-1}\bs{a}_j \ge \bs{0} \) \\
+    \( \bs{x}_{\bs{N}} = \bs{0} \) & \( \bs{d}_{\bs{N}} = \bs{e}_j \) \\
+\end{tblr}
+\end{center}
+
+\begin{theorem}{表示定理，Minkowski-Weyl}{Minkowski-Weyl}
+    \label{Minkowski-Weyl}
+    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(k)}\)为所有极点，\(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(l)}\)为所有极方向，则\(\forall \bs{x} \in S\)，存在序列\(\{\lambda_i\}_{i=1}^k, \{\mu_j\}_{j=1}^l\)，其中：
+    \begin{indenu}
+        \item \(\lambda_i >0\)，\(i = 1, 2, \cdots, k\)，且\(\displaystyle \sum_{i=1}^k \lambda_i = 1\)；
+        \item \(\mu_j \ge 0\)，\(j = 1, 2, \cdots, l\)，使得
+        \begin{align*}
+            \bs{x} = & \lambda_1 \bs{x}^{(1)} + \lambda_2 \bs{x}^{(2)} + \cdots + \lambda_k \bs{x}^{(k)} & \text{（极点的凸组合）} \\
+            + & \mu_1 \bs{d}^{(1)} + \mu_2 \bs{d}^{(2)} + \cdots + \mu_l \bs{d}^{(l)} & \text{（极方向的半正组合）}
+        \end{align*}
+        特别地，如果上述多面体\(S\)是有界的，则有\(\mu_j = 0\). 
+    \end{indenu}
+\end{theorem}
+
+\begin{proof}
+    对向量 \( \bs{x} \in S \) 的正分量个数 \( p = |\{ j \mid x_j > 0 \}| \) 进行数学归纳法. 
+    当 \( p = 0 \) 时，\( \bs{x} = \bs{0} \)，若 \( \bs{0} \in S \)，则由 \( \bs{Ax} = \bs{0} = \bs{b} \)，列向量线性无关，\( \bs{0} \) 本身即为极点，定理显然成立. 
+
+    假设对所有正分量个数小于 \( p \) 的可行点，定理结论均成立. 
+    现设 \( \bs{x} \in S \) 具有 \( p \) 个正分量，记 \( J = \{ j \mid x_j > 0 \} \). 
+    考虑对应的列向量组 \( \{ \bs{a}_j \mid j \in J \} \)：
+    \begin{enumerate}
+        \item 若列向量组 \( \{ \bs{a}_j \mid j \in J \} \) 线性无关，则根据极点特征定理，\( \bs{x} \) 本身就是 \( S \) 的一个极点，结论直接成立（对应凸组合中该极点系数为 1，其余全为 0）. 
+        \item 若列向量组 \( \{ \bs{a}_j \mid j \in J \} \) 线性相关，则存在不全为零的数 \( \{ v_j \mid j \in J \} \) 使得 \( \sum_{j \in J} v_j \bs{a}_j = \bs{0} \). 
+        构造向量 \( \bs{v} \in \R^n \)（当 \( j \notin J \) 时令 \( v_j = 0 \)），则 \( \bs{Av} = \bs{0} \) 且 \( \bs{v} \ne \bs{0} \). 
+        不失一般性，设 \( \bs{v} \) 至少有一个正分量（若全为负则取 \( -\bs{v} \)）. 
+        考虑沿方向 \( \bs{v} \) 的变动点 \( \bs{x}(\theta) = \bs{x} - \theta \bs{v} \). 
+        为了保持非负性，考察比值：
+        \[
+            \theta_1 = \min_{j \in J, v_j > 0} \left\{ \frac{x_j}{v_j} \right\} = \frac{x_{j_1}}{v_{j_1}} > 0
+        \]
+        令 \( \bs{x}^{(1)} = \bs{x} - \theta_1 \bs{v} \). 容易验证 \( \bs{Ax}^{(1)} = \bs{Ax} - \theta_1 \bs{Av} = \bs{b} \)，且由 \( \theta_1 \) 的选取有 \( \bs{x}^{(1)} \ge \bs{0} \)，故 \( \bs{x}^{(1)} \in S \). 
+        注意到在其第 \( j_1 \) 个分量处，\( x_{j_1}^{(1)} = x_{j_1} - \theta_1 v_{j_1} = 0 \)，故 \( \bs{x}^{(1)} \) 的正分量个数至多为 \( p - 1 \). 
+        接下来考察反方向 \( \bs{x} + \theta \bs{v} \)：
+        \begin{itemize}
+            \item 情形 A：若 \( \bs{v} \le \bs{0} \)（即不存在负分量使 \( -v_j > 0 \)），则对任意 \( \theta > 0 \)，恒有 \( \bs{x} + \theta (-\bs{v}) \ge \bs{0} \). 
+            这说明 \( \bs{d} = -\bs{v} \) 是 \( S \) 的一个可行方向（满足 \( \bs{Ad} = \bs{0}, \bs{d} \ge \bs{0} \)）. 
+            由极方向特征定理，该方向可分解为有限个极方向的非负线性组合：\( \bs{d} = \sum_{j=1}^l \nu_j \bs{d}^{(j)} \)（\( \nu_j \ge 0 \)）. 
+            由于 \( \bs{x} = \bs{x}^{(1)} + \theta_1 \bs{d} \)，而 \( \bs{x}^{(1)} \) 的正分量个数少于 \( p \)，由归纳假设，\( \bs{x}^{(1)} \) 可表示为极点的凸组合与极方向的半正组合之和，代入即证得 \( \bs{x} \) 亦具有该表示形式. 
+            \item 情形 B：若 \( \bs{v} \) 亦存在负分量，记
+            \[
+                \theta_2 = \min_{j \in J, v_j < 0} \left\{ \frac{x_j}{-v_j} \right\} = \frac{x_{j_2}}{-v_{j_2}} > 0
+            \]
+            令 \( \bs{x}^{(2)} = \bs{x} + \theta_2 \bs{v} \in S \)，同理其第 \( j_2 \) 分量变为 0，正分量个数至多为 \( p - 1 \). 
+            由消元关系可得：
+            \[
+                \bs{x} = \frac{\theta_2}{\theta_1 + \theta_2} \bs{x}^{(1)} + \frac{\theta_1}{\theta_1 + \theta_2} \bs{x}^{(2)}
+            \]
+            即 \( \bs{x} \) 表示为两个正分量严格更少的可行点的凸组合. 由归纳假设，\( \bs{x}^{(1)} \) 与 \( \bs{x}^{(2)} \) 均可表示为极点的凸组合与极方向的半正组合之和，它们的凸组合自然依然保持该形式. 
+        \end{itemize}
+    \end{enumerate}
+    由数学归纳法，任何可行点 \( \bs{x} \in S \) 均可表示为极点的凸组合与极方向的半正组合之和. 
+    若 \( S \) 有界，则 \( S \) 中不可能包含沿射线无限延伸的可行方向，故所有极方向系数必须为零，定理完全得证. 
+\end{proof}

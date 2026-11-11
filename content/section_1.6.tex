@@ -1,126 +1,740 @@
-\section{多面体、极点、极方向}
+\section{凸集、凸函数和凸规划}
 
-\begin{definition}{半空间}{}
-    设超平面\(H: \bs{\alpha}^{\top} \bs{x} = \beta \subseteq \R^n\)，则这个超平面把\(\R^n\)分成两部分\(\{\bs{x} \in \R^n \mid \bs{\alpha}^{\top} \bs{x} \ge \beta \}\)和\(\{\bs{x} \in \R^n \mid \bs{\alpha}^{\top} \bs{x} \le \beta \}\)，这样的两部分称为{\bf 闭半空间}，若有严格不等式成立，则称其为{\bf 开半空间}. 
+在微积分中我们已经接触过一元函数的凹凸性：若函数 \(f(x)\) 在区间 \(I\) 上满足 \(f''(x) \ge 0\)，则其图象位于任意切线的上方，连接图象上任意两点的弦位于弧的上方，且函数的驻点必为全局最小值点. 将这一性质推广到高维空间 \(\R^n\) 中，首先需要保证定义域本身关于连接任意两点的线段封闭（即\textbf{凸集}），进而在凸集上定义满足“弦在弧上方”性质的\textbf{凸函数}. 
+
+凸性之所以在最优化理论中占据核心地位，是因为当可行域为凸集、目标函数为凸函数时（称为\textbf{凸规划}），局部性质与全局性质实现了统一：任何一个局部最优解必然是全局最优解；若目标函数严格凸，则全局最优解若有必唯一. 本节依次介绍凸集、凸函数与凸规划的定义、判别方法及基本定理. 
+
+\subsection{凸集}
+
+\subsubsection{凸集、凸组合}
+
+\begin{definition}{凸集}{}
+    设\(S \subseteq \R^n\)，若\(\forall \bs{x}^{(1)}, \bs{x}^{(2)}\in S\)，\(\lambda \in [0,1]\)，必有
+    \[
+        \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in S
+    \]
+    则称\(S\)为{\bf 凸集}. 
 \end{definition}
 
-\begin{definition}{多面体}{}
-    有限个闭半空间的交称为{\bf 多面体}. 
+规定单点集 \( \{\bs{x}\} \) 和空集 \( \varnothing \) 都是凸集. 
+需要注意的是，方程\(\bs{x} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} = \bs{x}^{(2)} + \lambda (\bs{x}^{(1)} - \bs{x}^{(2)})\)，\(\lambda \in [0,1]\)表示连接\(\bs{x}^{(1)}\)和\(\bs{x}^{(2)}\)的线段. 
+
+\eg
+设\(\bs{A} \in \R^{m \times n}\)，\(\bs{b} \in \R^n\)，证明以下命题成立：
+
+\begin{enumerate}
+    \item 集合\(S = \{ \bs{x} \mid \bs{Ax} = \bs{b} \}\)是凸集；
+    \item 集合\(S = \{ \bs{x} \mid \bs{Ax} \le \bs{b} \}\)是凸集. 
+\end{enumerate}
+
+\begin{proof}
+    （1）任取\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\lambda \in [0,1]\)，则都有
+    \begin{align*}
+        &\bs{A}(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \\
+        =& \lambda \bs{A} \bs{x}^{(1)} + (1 - \lambda) \bs{A} \bs{x}^{(2)} \\
+        =& \lambda \bs{b} + (1 - \lambda) \bs{b} \\
+        =& \bs{b}
+    \end{align*}
+    从而\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in S\)，故\(S\)是凸集. 
+
+    （2）任取\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\lambda \in [0,1]\)，则都有
+    \begin{align*}
+        &\bs{A}(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \\
+        =& \lambda \bs{A} \bs{x}^{(1)} + (1 - \lambda) \bs{A} \bs{x}^{(2)} \\
+        \le& \lambda \bs{b} + (1 - \lambda) \bs{b} \\
+        =& \bs{b}
+    \end{align*}
+    从而\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in S\)，故\(S\)是凸集. 
+\end{proof}
+
+在介绍凸集的性质之前，我们先对一些将要用到的名词进行必要的说明. 
+
+\begin{definition}{内点、内点集、开集}{}
+    设\(S \subseteq \R^n\)，\(\bs{x} \in S\)，如果存在一个开球\(B(\bs{x}, \varepsilon) = \{ \bs{y} \in \R^n \mid \Vert \bs{y} - \bs{x} \Vert < \varepsilon \}\)，使得\(B(\bs{x}, \varepsilon) \subseteq S\)，则称\(\bs{x}\)是\(S\)的{\bf 内点}，\(S\)的内点的全体称为\(S\)的{\bf 内点集}，记作\(\text{int}(S)\). 
+
+    进一步地，如果 \(\text{int}(S) = S\)，则称\(S\)是\textbf{开集}
 \end{definition}
 
-由定义看出，多面体实际上由一系列线性不等式组定义，故一般可以将其写作\(\{ \bs{x} \in \R^n \mid \bs{Ax} \le \bs{b} \}\)，其中\(\bs{A} \in \R^{m \times n}\)，\(\bs{b} \in \R^m\). 
-其中我们选取一种特殊的多面体\(\{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b} , \bs{x} \ge \bs{0} \}\)，称其为{\bf 标准型多面体}. 
+所以\(\bs{x} \in \text{int}(S) \Leftrightarrow \exists \varepsilon > 0, (\Vert \bs{y} - \bs{x} \Vert < \varepsilon \Rightarrow \bs{y} \in S)\).
 
-\begin{definition}{极点}{}
-    设\(S \subseteq \R^n\)，\(\bs{x} \in S\)，若不存在\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\bs{x}^{(1)} \neq \bs{x}^{(2)}\)，使得\(\bs{x} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}\)，则称\(x\)是\(S\)的{\bf 极点}（或{\bf 顶点}）. 
+\begin{definition}{聚点、闭包}{}
+    设\(S \subseteq \R^n\)，\(\bs{x} \in \R^n\)，如果\(\forall \varepsilon > 0\)都有\(B(\bs{x}, \varepsilon) \cap S \neq \varnothing\)，则称\(\bs{x}\)是\(S\)的{\bf 聚点}，\(S\)的聚点的全体称为\(S\)的{\bf 闭包}，记作\(\overline{S}\). 
 \end{definition}
 
-\begin{definition}{极方向}{}
-    
-    设\(S \subseteq \R^n\)，\(\bs{d} \in \R^n\)，若\(\bs{d}\)是\(S\)的可行方向（见{\bf 方向导数}的定义），且不能被表示为\(S\)的两个不同可行方向的非负组合，则称\(\bs{d}\)是\(S\)的{\bf 极方向}. 
+\begin{definition}{超平面}{}
+    设\(\bs{\alpha} \in \R^n \backslash \{ \bs{0} \}\)，\(\beta \in \R\)，称集合\(H = \{ \bs{x} \in \R^n \mid \bs{\alpha}^{\top} \bs{x} = \beta\}\)是{\bf 超平面}，简记作\(H: \bs{\alpha}^{\top} \bs{x} = \beta\). 
 \end{definition}
 
-\begin{theorem}{极点特征}{}
-    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，则\(\bs{x}\)是多面体\(S\)的极点的充要条件是存在分解\(\bs{A} = (\bs{B}, \bs{N})\)，使得
+\begin{definition}{支撑超平面}{}
+    设\(S \subseteq \R^n\)，\(\bs{x}_0 \in S\)，若超平面\(H: \bs{\alpha}^{\top} \bs{x} = \beta\)满足：
     \begin{romlist}
-        \item \(B\)为\(m\)阶可逆阵；
-        \item \(\bs{x} = (\bs{x_B}^{\top}, \bs{x_N}^{\top})^{\top}\)（分解方式与\(\bs{A}\)相同），其中\(\bs{x_B} = \bs{B}^{-1} \bs{b} \ge \bs{0}\)，\(\bs{x_N} = \bs{0}\). 
+        \item \(\exists \bs{x}^{(0)} \in S\)，使得\(\bs{x}^{(0)} \in H\)；
+        \item \(\forall \bs{x} \in S\)，\(\bs{\alpha}^{\top} \bs{x} \le \beta\)
     \end{romlist}
-\end{theorem}
+    则称\(H\)是\(S\)的{\bf 支撑超平面}. 
+\end{definition}
 
-\begin{proof}
-    
-\end{proof}
+\begin{definition}{分离超平面}{}
+    设\(S_1, S_2 \subseteq \R^n\)，且\(S_1 \cap S_2 = \varnothing\). 
+    若存在超平面\(H: \bs{\alpha}^{\top} \bs{x} = \beta\)，使得\(\forall \bs{x}^{(1)} \in S_1\)，\(\bs{\alpha}^{\top} \bs{x}^{(1)} \ge \beta\)，且\(\forall \bs{x}^{(2)} \in S_2\)，\(\bs{\alpha}^{\top} \bs{x}^{(2)} \le \beta\)，则称\(H\)是\(S_1, S_2\)的{\bf 分离超平面}. 
+\end{definition}
 
-\eg
-证明：多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)中必存在有限多的极点. 
-
-\begin{proof}
-    
-\end{proof}
-
-\eg 
-设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)，在以下条件下，求该多面体的极点：
-
-（1）$A = \begin{pmatrix}
-    3 & 1 & 2 & 0 \\
-    0 & 4 & 5 & 1
-\end{pmatrix}
-, b = \begin{pmatrix}
-    3 \\
-    6
-\end{pmatrix}
-$；
-
-（2）$A = \begin{pmatrix}
-    3 & 2 & 1 & 0 & 0 \\
-    2 & 1 & 0 & 1 & 0 \\
-    0 & 3 & 0 & 0 & 1
-\end{pmatrix}
-, b = \begin{pmatrix}
-    65 \\
-    40 \\
-    75
-\end{pmatrix}
-$. 
-
-\begin{solution}
-    
-\end{solution}
-
-\begin{theorem}{极方向特征}{}
-    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，则
+\begin{theorem}{凸集的性质}{}
+    凸集有以下性质：
     \begin{indenu}
-        \item \(\bs{d}\)是\(S\)的方向的充要条件是\(\bs{Ad} = \bs{0}\)且\(\bs{d} \ge 0\)；
-        \item \(\bs{d}\)是\(S\)的极方向的充要条件是存在分解\(\bs{A} = (\bs{B}, \bs{N})\)，使得
-        \begin{indromlist}
-            \item \(\bs{B}\)为\(m\)阶可逆阵；
-            \item \(\bs{d} = (\bs{d_B}^{\top}, \bs{d_N}^{\top})^{\top}\)（分解方式与\(\bs{A}\)相同），其中\(\bs{d_B} = - \bs{B}^{-1} \bs{a}_j \ge \bs{0}\)，\(\bs{d_N} = \bs{e}_j\). 
-            这里\(\bs{e}_j\)是第\(j\)个元素为1，其余元素为0的单位向量. 
-            \(j\)是使得\(\bs{N}\)中的列向量\(\bs{a}_j\)满足\(\bs{B}^{-1} \bs{a}_j \le \bs{0}\)的下标.
-        \end{indromlist}
-    \end{indenu}  
-\end{theorem}
-
-\begin{proof}
-    
-\end{proof}
-
-\eg
-证明：多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)中必有极点，且个数不超过\((n-m)C_n^m\). 
-
-\begin{proof}
-    
-\end{proof}
-
-\eg 
-设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\)，其中$A = 
-\begin{pmatrix}
-    3 & 1 & 2 & -6 & 0 \\
-    0 & 4 & 5 & -5 & 1
-\end{pmatrix}, 
-b = \begin{pmatrix}
-    3 \\ 6
-\end{pmatrix}$，求该多面体的极方向. 
-
-\begin{proof}
-    
-\end{proof}
-
-\begin{theorem}{表示定理，Minkowski-Weyl}{Minkowski-Weyl}
-    \label{Minkowski-Weyl}
-    设多面体\(S = \{ \bs{x} \in \R^n \mid \bs{Ax} = \bs{b}, \bs{x} \ge \bs{0} \}\) ，其中  \(\bs{A} \in \R^{m \times n}\)行满秩，\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(k)}\)为所有极点，\(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(l)}\)为所有极方向，则\(\forall \bs{x} \in S\)，存在序列\(\{\lambda_i\}_{i=1}^k, \{\mu_j\}_{j=1}^l\)，其中：
-    \begin{indenu}
-        \item \(\lambda_i >0\)，\(i = 1, 2, \cdots, k\)，且\(\displaystyle \sum_{i=1}^k \lambda_i = 1\)；
-        \item \(\mu_j \ge 0\)，\(j = 1, 2, \cdots, l\)，使得
-        \begin{align*}
-            \bs{x} = & \lambda_1 \bs{x}^{(1)} + \lambda_2 \bs{x}^{(2)} + \cdots + \lambda_k \bs{x}^{(k)} & \text{（极点的凸组合）} \\
-            + & \mu_1 \bs{d}^{(1)} + \mu_2 \bs{d}^{(2)} + \cdots + \mu_l \bs{d}^{(l)} & \text{（极方向的半正组合）}
-        \end{align*}
-        特别地，如果上述多面体\(S\)是有界的，则有\(\mu_j = 0\). 
+        \item 凸集的交是凸集；
+        \item 凸集的内点集是凸集；
+        \item 凸集的闭包是凸集；
+        \item 凸集边界上任意点存在支撑超平面；
+        \item 两个互相不交的凸集之间存在分离超平面. 
     \end{indenu}
 \end{theorem}
 
 \begin{proof}
-    
+    （1）设\(S_1, S_2\)都是凸集，即证明\(S_1 \cap S_2\)是凸集，也即证明\(\forall \bs{x}^{(1)}, \bs{x}^{(2)} \in (S_1 \cap S_2)\)，\(\forall \lambda \in [0,1]\)，都有\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in (S_1 \cap S_2)\). 
+    由于\(\bs{x}^{(1)}, \bs{x}^{(2)} \in (S_1 \cap S_2)\)，则有\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S_1\)且\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S_2\)，故\(\forall \lambda \in [0,1]\)，都有\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in S_1\)且\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in S_2\)，所以\(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in (S_1 \cap S_2)\)，原命题得证. 
+
+    （2）设\(S\)是一凸集，\(\text{int}(S)\)是其内点集，任取\(\bs{x}^{(1)}, \bs{x}^{(2)} \in \text{int}(S)\)，\(\lambda \in [0,1]\)，则\(\exists r > 0\)，使得
+    \begin{align*}
+        \Vert \bs{y}^{(1)} - \bs{x}^{(1)} \Vert \le r & \Rightarrow \bs{y}^{(1)} \in S, \\
+        \Vert \bs{y}^{(2)} - \bs{x}^{(2)} \Vert \le r & \Rightarrow \bs{y}^{(2)} \in S
+    \end{align*}
+    可以证明内点定义中使用开球和使用闭球是等价的，这里为了讨论方便，我们使用有闭球的定义. 
+    要证明\(\text{int}(S)\)是凸集，即证明\(\bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in \text{int}(S)\)，也即证明\(\exists \varepsilon > 0\)，使得
+    \[
+        \Vert \bs{z} - (\bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \Vert \le \varepsilon \Rightarrow \bs{z} \in S
+    \]
+    我们由三角不等式得到启发，于是上述逻辑式的前件的左式可以作如下放缩：
+    \begin{align*}
+        & \Vert \bs{z} - (\bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \Vert \\
+        = & \Vert \bs{z} - \lambda \bs{y}^{(1)} - (1 - \lambda) \bs{y}^{(2)} + \lambda (\bs{y}^{(1)} - \bs{x}^{(1)}) + (1 - \lambda) (\bs{y}^{(2)} - \bs{x}^{(2)}) \Vert \\
+        \le & \Vert \bs{z} - \lambda \bs{y}^{(1)} - (1 - \lambda) \bs{y}^{(2)} \Vert + \Vert \lambda (\bs{y}^{(1)} - \bs{x}^{(1)}) \Vert + \Vert (1 - \lambda) (\bs{y}^{(2)} - \bs{x}^{(2)}) \Vert \\
+        \le & \Vert \bs{z} - \lambda \bs{y}^{(1)} - (1 - \lambda) \bs{y}^{(2)} \Vert + \lambda r + (1 - \lambda) r \\
+        = & \Vert \bs{z} - \lambda \bs{y}^{(1)} - (1 - \lambda) \bs{y}^{(2)} \Vert + r
+    \end{align*}
+    其中\(\bs{y}^{(1)}, \bs{y}^{(2)}\)满足\(\Vert \bs{y}^{(i)} - \bs{x}^{(i)} \Vert \le r\)，\(i = 1, 2\)，所以\(\bs{y}^{(1)}, \bs{y}^{(2)} \in S\)，故\(\forall \lambda \in [0,1]\)，\(\bs{y}^{(1)} + (1 - \lambda) \bs{y}^{(2)} \in S\). 
+    我们要保证\(\bs{z} \in S\)，那么只需要控制\(\varepsilon = r\)，于是就有
+    \[
+        0 \le \Vert \bs{z} - \lambda \bs{y}^{(1)} - (1 - \lambda) \bs{y}^{(2)} \Vert \le r - r = 0
+    \]
+    从而\(\bs{z} = \lambda \bs{y}^{(1)} + (1 - \lambda) \bs{y}^{(2)} \in S\)，也即待证命题：\(\exists \varepsilon = r > 0\)，使得
+    \[
+        \Vert \bs{z} - (\bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \Vert \le \varepsilon \Rightarrow \bs{z} \in S
+    \]
+    的前件可推出后件，从而\(\bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \in \text{int}(S)\)，待证命题得证. 
+
+    （3）我们先证明一个引理：\(\bs{x} \in \overline{S}\)当且仅当存在一个点列\(\{\bs{x}^{(n)}\} \subset S\)满足\(\displaystyle \lim_{n \to \infty} \bs{x}^{(n)} = \bs{x}\). 
+    （实际上这正是聚点的另一等价定义）
+
+    先证\(\Rightarrow\). 
+    对每一个整数\(n\)，取\(\varepsilon_n = \frac 1n\)，则能得到一个开球列\(\{ B(\bs{x}, \varepsilon_n) \}\). 
+    应用选择公理，从这个开球列中依次取一个点，排成一个点列\(\{ \bs{x} ^{(n)} \}\)，则必然有
+    \[
+        \Vert \bs{x}^{(n)} - \bs{x} \Vert = \frac{1}{n} \to 0
+    \]
+
+
+    再证\(\Leftarrow\). 
+    由于\(\displaystyle \lim_{n \to \infty} \bs{x}^{(n)} = \bs{x}\)，则\(\forall \varepsilon > 0\)，都\(\exists N > 0\)，使得\(\Vert \bs{x}^{(n)} - \bs{x} \Vert < \varepsilon\)对于\(\forall n > N\)成立，从而\(\forall \varepsilon > 0\)，都一定存在一个\(n\)，使得\(\bs{x}^{(n)} \in B(\bs{x}, \varepsilon)\)并且\(\bs{x}^{(n)} \in S\)，从而\(\bs{x}^{(n)} \in B(\bs{x}, \varepsilon) \cap S\)，故\(B(\bs{x}, \varepsilon) \cap S \neq \varnothing\)，所以\(\bs{x} \in \overline{S}\). 
+    从而引理得证. 
+
+    任取\(\bs{x}, \bs{y} \in \overline{S}\)，\(\lambda \in [0, 1]\)，由引理，\(\exists \{ \bs{x}^{(n)} \}, \{ \bs{y}^{(n)} \} \subset S\)，使得\(\bs{x}^{(n)} \to \bs{x}\)，\(\bs{y}^{(n)} \to \bs{y}\). 
+    构造点列\(\{ \lambda \bs{x}^{(n)} + (1 - \lambda) \bs{y}^{(n)} \}\)，则由\(\exists \{ \bs{x}^{(n)} \}, \{ \bs{y}^{(n)} \} \subset S\)以及\(S\)是凸集，有\(\{ \lambda \bs{x}^{(n)} + (1 - \lambda) \bs{y}^{(n)} \} \in S\). 
+    由\(\bs{x}^{(n)} \to \bs{x}\)，\(\bs{y}^{(n)} \to \bs{y}\)，知\(\{ \lambda \bs{x}^{(n)} + (1 - \lambda) \bs{y}^{(n)} \} \to \lambda \bs{x} + (1 - \lambda) \bs{y}\)，所以根据引理，\(\lambda \bs{x} + (1 - \lambda) \bs{y} \in \overline{S}\). 
+    原命题得证. 
+
+        （4）我们先建立点到闭凸集的投影性质（最近点引理）：
+    设 \( C \subset \R^n \) 为非空闭凸集，\( \bs{y} \notin C \). 
+    考虑距离极小化问题 \( \min_{\bs{z} \in C} \|\bs{y} - \bs{z}\| \). 
+    任取 \( \bs{z}_0 \in C \)，记 \( R = \|\bs{y} - \bs{z}_0\| \). 闭球 \( \bar{B}(\bs{y}, R) \cap C \) 是有界闭集（紧集），由连续函数的 Weierstrass 最值定理，连续函数 \( g(\bs{z}) = \|\bs{y} - \bs{z}\| \) 在其上必能取得极小值点 \( \bs{x}^* \in C \). 
+    若另有一极小值点 \( \bs{x}' \in C \)，由平行四边形恒等式：
+    \[
+        \|\bs{x}^* - \bs{x}'\|^2 = 2\|\bs{x}^* - \bs{y}\|^2 + 2\|\bs{x}' - \bs{y}\|^2 - 4\left\| \frac{\bs{x}^* + \bs{x}'}{2} - \bs{y} \right\|^2 \le 2d^2 + 2d^2 - 4d^2 = 0
+    \]
+    故极小值点唯一. 记 \( \bs{x}^* = \text{proj}_C(\bs{y}) \). 
+    对任意 \( \bs{x} \in C \) 及 \( \lambda \in (0, 1] \)，由 \( C \) 的凸性知 \( (1 - \lambda)\bs{x}^* + \lambda \bs{x} = \bs{x}^* + \lambda(\bs{x} - \bs{x}^*) \in C \). 
+    由 \( \bs{x}^* \) 的极小性：
+    \[
+        \|\bs{y} - (\bs{x}^* + \lambda(\bs{x} - \bs{x}^*))\|^2 \ge \|\bs{y} - \bs{x}^*\|^2
+    \]
+    展开整理得：
+    \[
+        -2\lambda (\bs{y} - \bs{x}^*)^{\top}(\bs{x} - \bs{x}^*) + \lambda^2 \|\bs{x} - \bs{x}^*\|^2 \ge 0
+    \]
+    两边同除以 \( \lambda > 0 \) 并令 \( \lambda \to 0^+ \)，即得变分特征不等式：
+    \[
+        (\bs{y} - \bs{x}^*)^{\top}(\bs{x} - \bs{x}^*) \le 0, \quad \forall \bs{x} \in C
+    \]
+    现设 \( S \subset \R^n \) 为凸集，\( \bs{x}_0 \in \partial S \). 
+    因 \( \bs{x}_0 \) 为边界点，\( \bs{x}_0 \notin \text{int}(S) \). 存在点列 \( \{\bs{y}_k\} \subset \R^n \backslash \overline{S} \) 使得 \( \lim_{k \to \infty} \bs{y}_k = \bs{x}_0 \). 
+    闭包 \( \overline{S} \) 为非空闭凸集，令 \( \bs{z}_k = \text{proj}_{\overline{S}}(\bs{y}_k) \in \overline{S} \). 
+    由投影不等式，对任意 \( \bs{x} \in \overline{S} \)，恒有
+    \[
+        (\bs{y}_k - \bs{z}_k)^{\top}(\bs{x} - \bs{z}_k) \le 0
+    \]
+    注意到 \( \bs{y}_k \notin \overline{S} \)，故 \( \|\bs{y}_k - \bs{z}_k\| > 0 \). 
+    定义单位法向量序列 \( \bs{\alpha}_k = \frac{\bs{y}_k - \bs{z}_k}{\|\bs{y}_k - \bs{z}_k\|} \in S^{n-1} \)（单位球面为紧集）. 
+    由 Bolzano-Weierstrass 定理，必存在收敛子序列，不妨设 \( \lim_{k \to \infty} \bs{\alpha}_k = \bs{\alpha} \)，其中 \( \|\bs{\alpha}\| = 1 \ne 0 \). 
+    又因 \( \|\bs{y}_k - \bs{z}_k\| \le \|\bs{y}_k - \bs{x}_0\| \to 0 \)，故 \( \lim_{k \to \infty} \bs{z}_k = \bs{x}_0 \). 
+    将上式除以模长后取极限 \( k \to \infty \)，得到：
+    \[
+        \bs{\alpha}^{\top}(\bs{x} - \bs{x}_0) \le 0, \quad \forall \bs{x} \in \overline{S}
+    \]
+    即对任意 \( \bs{x} \in S \subset \overline{S} \)，恒有 \( \bs{\alpha}^{\top}\bs{x} \le \bs{\alpha}^{\top}\bs{x}_0 \). 
+    取 \( \beta = \bs{\alpha}^{\top}\bs{x}_0 \)，超平面 \( H: \bs{\alpha}^{\top}\bs{x} = \beta \) 过点 \( \bs{x}_0 \) 且满足 \( \forall \bs{x} \in S, \bs{\alpha}^{\top}\bs{x} \le \beta \)，故 \( H \) 是 \( S \) 在 \( \bs{x}_0 \) 处的支撑超平面. 
+
+    （5）设 \( S_1, S_2 \subset \R^n \) 为两个互不相交的非空凸集. 
+    定义它们的 Minkowski 差集：
+    \[
+        S_{12} = S_1 - S_2 = \{ \bs{x}^{(1)} - \bs{x}^{(2)} \mid \bs{x}^{(1)} \in S_1, \bs{x}^{(2)} \in S_2 \}
+    \]
+    由凸集的线性组合性质易知 \( S_{12} \) 亦为凸集. 
+    因 \( S_1 \cap S_2 = \varnothing \)，显然零向量 \( \bs{0} \notin S_{12} \). 
+    分为两种情形讨论：
+    若 \( \bs{0} \notin \overline{S_{12}} \)，即 \( \bs{0} \) 为闭凸集 \( \overline{S_{12}} \) 的外点. 
+    由（4）中建立的投影定理，取 \( \bs{z}^* = \text{proj}_{\overline{S_{12}}}(\bs{0}) \in \overline{S_{12}} \)，则 \( \bs{\alpha} = \bs{z}^* \ne \bs{0} \)，且对任意 \( \bs{z} \in S_{12} \)，恒有
+    \[
+        (\bs{0} - \bs{\alpha})^{\top}(\bs{z} - \bs{\alpha}) \le 0 \implies \bs{\alpha}^{\top}\bs{z} \ge \|\bs{\alpha}\|^2 > 0
+    \]
+    若 \( \bs{0} \in \partial S_{12} \)，由（4）所证的支撑超平面定理，在边界点 \( \bs{0} \) 处存在非零支撑向量 \( \bs{\alpha} \ne \bs{0} \)，使得对任意 \( \bs{z} \in S_{12} \)，恒有 \( \bs{\alpha}^{\top}\bs{z} \ge \bs{\alpha}^{\top}\bs{0} = 0 \). 
+    综上，总存在非零向量 \( \bs{\alpha} \in \R^n \backslash \{\bs{0}\} \)，使得对任意 \( \bs{x}^{(1)} \in S_1 \) 与 \( \bs{x}^{(2)} \in S_2 \)，恒有
+    \[
+        \bs{\alpha}^{\top}(\bs{x}^{(1)} - \bs{x}^{(2)}) \ge 0 \implies \bs{\alpha}^{\top}\bs{x}^{(1)} \ge \bs{\alpha}^{\top}\bs{x}^{(2)}
+    \]
+    固定 \( \bs{x}^{(1)} \in S_1 \)，上式表明集合 \( \{ \bs{\alpha}^{\top}\bs{x}^{(2)} \mid \bs{x}^{(2)} \in S_2 \} \) 有上界. 
+    取实数 \( \beta = \sup_{\bs{x}^{(2)} \in S_2} \bs{\alpha}^{\top}\bs{x}^{(2)} \)，则显然有
+    \[
+        \bs{\alpha}^{\top}\bs{x}^{(1)} \ge \beta \ge \bs{\alpha}^{\top}\bs{x}^{(2)}, \quad \forall \bs{x}^{(1)} \in S_1, \; \forall \bs{x}^{(2)} \in S_2
+    \]
+    因此超平面 \( H: \bs{\alpha}^{\top}\bs{x} = \beta \) 将 \( S_1 \) 与 \( S_2 \) 完全分离，分离超平面定理得证.  
+\end{proof}
+
+\begin{definition}{凸组合}{}
+    设\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in \R^n\). 
+    若\(\forall j \in \{ 1, 2, \cdots, m \}\)，\(\lambda_j \ge 0\)且\(\displaystyle \sum_{j=1}^m \lambda_j = 1\)，则称\(\displaystyle \sum_{j=1}^m \lambda_j \bs{x}^{(j)}\)为\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)}\)的{\bf 凸组合}. 
+\end{definition}
+
+\begin{theorem}{凸集和凸组合的关系}{}
+    \(S\)是凸集\(\Leftrightarrow S\)中任意有限点的凸组合属于\(S\). 
+\end{theorem}
+
+\begin{proof}
+    先证\(\Rightarrow\). 
+    使用数学归纳法. 
+    即证明\(S\)中任意\(m\)个点的凸组合属于\(S\). 
+    \(m = 1, 2\)时，由于\(S\)是凸集，所以显然成立. 
+    假设\(m = k\)时，结论成立，往证\(m = k + 1\)时结论也成立，即证明当\(\displaystyle \sum_{j = 1}^{k+1} \lambda_{j} = 1\)时\(\displaystyle\sum_{j=1}^{k+1} \lambda_j \bs{x}_j \in S\). 
+    由于\(m = k\)时结论成立，则有：
+    \[
+        \frac{\displaystyle\sum_{j = 1}^{k} \lambda_j \bs{x}_j}{\displaystyle\sum_{j = 1}^{k} \lambda_j} = \displaystyle\sum_{j = 1}^{k} \frac{\lambda_j}{\displaystyle\sum_{i = 1}^{k} \lambda_i} \bs{x}_j \in S
+    \]
+    从而
+    \[
+        \displaystyle\sum_{j=1}^{k+1} \lambda_j \bs{x}^{(j)}  = \displaystyle\sum_{j = 1}^{k} \lambda_j \bs{x}^{(j)} + \lambda_{k+1} \bs{x}^{(k+1)}  = \displaystyle\sum_{j = 1}^{k} \lambda_j \cdot \frac{\displaystyle\sum_{j = 1}^{k} \lambda_j \bs{x}^{(j)}}{\displaystyle\sum_{j = 1}^{k} \lambda_j} + \lambda_{k+1} \bs{x}^{(k+1)} \in S
+    \]
+    结论得证. 
+
+    再证\(\Leftarrow\). 
+    取\(m = 2\)，则若\(\lambda_1, \lambda_2 > 0\)且\(\lambda_1 + \lambda_2 = 1\)，都有\(\lambda_1 \bs{x}^{(1)} + \lambda_2 \bs{x}^{(2)} \in S\)，这正是凸集的定义，从而结论成立. 
+\end{proof}
+
+\begin{definition}{凸包}{}
+    设非空集合\(S \subseteq \R^n\)，由\(S\)中所有有限点的凸组合所构成的集合，被称为\(S\)的{\bf 凸包}，记作\(\text{cov}(S)\). 
+\end{definition}
+
+\begin{theorem}{凸集和凸包的关系}{}
+    如果\(S\)是凸集，那么\(\text{cov} (S) = S\). 
+\end{theorem}
+
+\begin{proof}
+    由定理1.8知，\(\text{cov}(S) \subseteq S\)，下证\(S \subseteq \text{cov}(S)\). 
+    一个点的凸组合就是其本身，所以只要\(\bs{x} \in S\)，那么这个点本身的凸组合\(\bs{x} \in \text{cov}(S)\)，所以\(S \subseteq \text{cov}(S)\). 
+\end{proof}
+
+\begin{definition}{多胞形}{}
+    设\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in \R^n\). 
+    由\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)}\)的所有凸组合构成的集合称为多胞形，记作\(H(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)})\). 
+\end{definition}
+
+\begin{definition}{单纯形}{}
+    设\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in \R^n\). 
+    若多胞形\(H(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)})\)满足\(\bs{x}^{(2)} - \bs{x}^{(1)}, \bs{x}^{(3)} - \bs{x}^{(1)}, \cdots, \bs{x}^{(m)} - \bs{x}^{(1)}\)线性无关，则称该多胞形是单纯形. 
+\end{definition}
+
+\subsubsection{凸锥、半正组合}
+
+\begin{definition}{锥、凸锥}{}
+    设\(S \subseteq \R^n\)，若\(\forall \bs{x} \in S\)，\(\lambda > 0\)，必有\(\lambda \bs{x} \in S\)，则称\(S\)为以\(\bs{0}\)为顶点的{\bf 锥}. 
+    若\(S\)还是凸集，则称\(S\)为{\bf 凸锥}.  
+\end{definition}
+
+规定\(\{ \bs{0} \}, \R^n\)都是凸锥. 
+锥不一定包含\(\bs{0}\). 
+
+\begin{definition}{半正组合}{}
+    设\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in \R^n\). 
+    若\(\forall j \in \{ 1, 2, \cdots, m \}\)，\(\lambda_j \ge 0\)且\(\displaystyle \sum_{j=1}^m \lambda_j > 0\)，则称\(\displaystyle \sum_{j=1}^m \lambda_j \bs{x}^{(j)}\)为\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)}\)的{\bf 半正组合}. 
+\end{definition}
+
+\begin{theorem}{凸锥和半正组合的关系}{}
+    \(S\)是凸锥\(\Leftrightarrow S\)中任意有限点的半正组合属于\(S\). 
+\end{theorem}
+
+\begin{proof}
+    先证\(\Rightarrow\). 
+    即证若\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in S\). 
+    且\(\forall j \in \{ 1, 2, \cdots, m \}\)，\(\lambda_j \ge 0\)且\(\displaystyle \sum_{j=1}^m \lambda_j > 0\)，则称\(\displaystyle \sum_{j=1}^m \lambda_j \bs{x}^{(j)} \in S\). 
+    注意到：
+    \[
+        \sum_{j=1}^m \lambda_j \bs{x}^{(j)} 
+        = \sum_{j=1}^m \lambda_j \cdot \sum_{j=1}^m \frac{\lambda_j}{\displaystyle \sum_{i=1}^m \lambda_i} \bs{x}^{(j)}
+    \]
+    其中：\(\displaystyle \sum_{j=1}^m \frac{\lambda_j}{\displaystyle \sum_{i=1}^m \lambda_i} \bs{x}^{(j)}\)正是\(\bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)}\)的凸组合，由定理1.8知，\(\displaystyle \sum_{j=1}^m \frac{\lambda_j}{\displaystyle \sum_{i=1}^m \lambda_i} \bs{x}^{(j)} \in S\). 
+    此外，由\(\displaystyle\sum_{j=1}^m \lambda_j > 0\)以及锥的定义，有
+    \[
+        \sum_{j=1}^m \lambda_j \cdot \sum_{j=1}^m \frac{\lambda_j}{\displaystyle \sum_{i=1}^m \lambda_i} \bs{x}^{(j)} \in S
+    \]
+    即原命题得证. 
+
+    再证\(\Leftarrow\). 
+    显然任意有限点的凸组合一定是其半正组合，从而由定理1.8的\(\Leftarrow\)，\(S\)是凸集. 
+    我们仿照定理1.8的证明方法，一个点\(\bs{x}\)的半正组合正是\(\lambda \bs{x}\)，\(\lambda > 0\)，而“若\(\forall \bs{x} \in S\)，\(\lambda > 0\)，则\(\lambda \bs{x} \in S\)”正是锥的定义. 
+    因此原命题得证. 
+
+\end{proof}
+
+\subsection{凸函数}
+
+在凸集 \(S\) 上，任意两点 \(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\) 连线上的凸组合点 \(\lambda \bs{x}^{(1)} + (1-\lambda)\bs{x}^{(2)}\) 仍属于 \(S\)，由此可以比较函数在该线段内点处的取值与两端点函数值的线性插值大小，从而给出多元凸函数的定义. 
+
+\subsubsection{凸函数}
+
+\begin{definition}{凸函数}{}
+    设集合\(S \subseteq \R^n\)为凸集，函数\(f: S \to R\).  
+    若\(\forall \bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\lambda \in (0,1)\)，均有
+    \[
+        f(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)})
+    \]
+    则称\(f(\bs{x})\)为凸集\(S\)上的{\bf 凸函数}. 
+
+    若进一步有上面不等式以严格不等式成立，则称\(f(\bs{x})\)为凸集\(S\)上的{\bf 严格凸函数}. 
+    当\(-f(\bs{x})\)为凸函数（严格凸函数时），则称\(f(\bs{x})\)为{\bf 凹函数}（{\bf 严格凹函数}）. 
+\end{definition}
+
+\begin{theorem}{Jensen不等式}{}
+    \(f(\bs{x})\)为凸集\(S\)上的凸函数的充要条件是\(S\)上任意有限点的凸组合的函数值不大于各点函数值的凸组合，即\(\forall \bs{x}^{(1)}, \bs{x}^{(2)}, \cdots, \bs{x}^{(m)} \in S\)，对于任意的序列\(\{ \lambda_j \}_{j=1}^m\)满足\(\forall j \in \{ 1, 2, \cdots, m \}\)，\(\lambda_j \ge 0\)且\(\displaystyle \sum_{j=1}^{m} \lambda_j = 1\)，都有
+    \[
+        f \left(\sum_{j=1}^m \lambda_j \bs{x}^{(j)} \right) \le \sum_{j=1}^m \lambda_j f(\bs{x}^{(j)})
+    \]
+\end{theorem}
+
+\begin{proof}
+    我们仿照定理1.8进行证明. 
+    先证\(\Rightarrow\). 
+    使用数学归纳法. 
+    \(m = 1\)时，待证命题显然成立. 
+    \(m = 2\)时，待证命题与凸函数定义等价，故其也成立. 
+    设\(m = k\)时，待证命题成立，往证\(m = k + 1\)时命题也成立. 
+    这里为了讨论方便，令\(\displaystyle \sum_{j = 1}^k \lambda_j = \theta\)，则
+    \begin{align*}
+        f \left( \sum_{j = 1}^{k + 1} \lambda_j \bs{x}^{(j)} \right)
+        & = f \left( \sum_{j = 1}^{k} \lambda_j \bs{x}^{(j)} + \lambda_{k+1} \bs{x}^{(k+1)} \right) \\
+        & = f \left( \theta \sum_{j=1}^k \frac{\lambda_j}{\theta} x^{(j)} + \lambda_{k+1} \bs{x}^{(k+1)} \right) \\
+        & \le \theta f \left( \frac{\lambda_j}{\theta} x^{(j)} \right) + \lambda_{k+1} f(\bs{x}^{(k+1)}) \\
+        & \le \theta \left( \sum_{j=1}^k \frac{\lambda_j}{\theta} f(\bs{x}^{(j)}) \right) + \lambda_{k+1} f(\bs{x}^{(k+1)}) \\
+        & = \sum_{j=1}^{k+1} \lambda_j f(\bs{x}^{(j)})
+    \end{align*}
+    命题得证. 
+
+    再证\(\Leftarrow\). 
+    取\(m = 2\)时即可，因为这正是凸函数的定义. 
+    命题得证. 
+\end{proof}
+
+\eg
+设\(f_1, f_2\)是凸函数，判断：
+\begin{enumerate}
+    \item 设\(\lambda_1, \lambda_2 > 0\)，\(\lambda_1 f_1 + \lambda_2 f_2\)是否为凸函数？
+    \(\lambda_1 f_1 - \lambda_2 f_2\)是否为凸函数？
+    \item \(f(\bs{x}) = \max \{ f_1(\bs{x}), f_2(\bs{x}) \}\)是否为凸函数？
+\(g(\bs{x}) = \min \{ f_1(\bs{x}), f_2(\bs{x}) \}\)是否为凸函数？
+\end{enumerate}
+
+\begin{solution}
+    （1）\(\lambda_1 f_1 + \lambda_2 f_2\)是凸函数. 
+    设\(f_1, f_2\)定义域的交集为\(S\)，则\(\forall \bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\forall \lambda > 0\)，都有
+    \begin{align*}
+        & \lambda_1 f_1 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) + \lambda_2 f_2 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) \\ 
+        \le & \lambda_1 (\lambda f_1(\bs{x}^{(1)}) + (1 - \lambda) f_1(\bs{x^{(2)}})) + \lambda_2 (\lambda f_2(\bs{x}^{(1)}) + (1 - \lambda) f_2(\bs{x^{(2)}})) \\
+        = & \lambda (\lambda_1 f_1 (\bs{x}^{(1)}) + \lambda_2 f_2 (\bs{x}^{(1)})) + (1 - \lambda) (\lambda_1 f_1 (\bs{x}^{(2)}) + \lambda_2 f_2 (\bs{x}^{(2)}))
+    \end{align*}
+
+    \(\lambda_1 f_1 - \lambda_2 f_2\)不一定是凸函数，构造反例如下：令\(\lambda_1 = 1\)，\(\lambda_2 = 2\)，\(f_1(x) = f_2(x) = x^2\)，从而\(\lambda_1 f_1(x) - \lambda_2 f_2(x) = -x^2\)在\(\R\)上是凹函数. 
+    若要构造正例，只需要调整上述反例中的\(\lambda_1, \lambda_2\)，使得\(\lambda_1 > \lambda_2\)即可. 
+
+    （2）\(f(\bs{x}) = \max \{ f_1(\bs{x}), f_2(\bs{x}) \}\)是凸函数. 
+    设\(f_1, f_2\)定义域的交集为\(S\)，则\(\forall \bs{x}^{(1)}, \bs{x}^{(2)} \in S\)，\(\forall \lambda > 0\)，都有
+    \[
+        f_1 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) \le \lambda f_1(\bs{x}^{(1)}) + (1 - \lambda) f_1(\bs{x^{(2)}}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x^{(2)}})
+    \]
+    同理，有
+    \[
+        f_2 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x^{(2)}})
+    \]
+    从而
+    \begin{align*}
+        & f (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) \\
+        = & \max \{ f_1 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}), f_2 (\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x^{(2)}}) \} \\
+        \le & \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x^{(2)}})
+    \end{align*}
+
+    \(g(\bs{x}) = \min \{ f_1(\bs{x}), f_2(\bs{x}) \}\)不一定是凸函数. 
+    考虑如下反例：
+    令\(f_1(x) = x^2\)，\(f_2(x) = (x - 1)^2\)，则\(g(0) = \min \{ 0, 1 \} = 0\)，\(g(1) = \min \{ 1, 0 \} = 0\)，\(g\left( \frac{1}{2} \right) = \min \left\{ \frac{1}{4}, \frac{1}{4}\right\} = \frac{1}{4}\)，然而：
+    \[
+        g \left(\frac{1}{2} \cdot 0 + \frac{1}{2} \cdot 1 \right) = g \left( \frac{1}{2} \right) = \frac{1}{4} > \frac{1}{2} g(0) + \frac{1}{2} g(1)
+    \]
+    因此\(g(x)\)不是凸函数. 
+\end{solution}
+
+\begin{theorem}{凸函数的性质}{}
+    设\(S \subseteq \R^n\)为非空凸集，函数\(f: S \to \R\)，则有：
+
+    \begin{indenu}
+        \item 若\(f\)是凸函数，则\(f\)在\(\text{int}(S)\)上连续；
+        \item 若\(f\)是凸函数，则其对任意方向的方向导数（若方向可行）存在；
+        \item 设\(S\)是开集，\(f\)在\(S\)上可微，则\(f\)是凸函数的充要条件是\(\forall \bs{x}^* \in S\)，都有
+        \[
+            f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f (\bs{x}^*) (\bs{x} - \bs{x}^*)
+        \]
+        \(\forall \bs{x} \in S\)都成立. 
+        进一步地，如果\(f\)是严格凸函数，则其充要条件是上述不等式的严格不等式成立；
+        \item 设\(S\)是开集，\(f\)在\(S\)上二次可微，则：
+            \begin{indromlist}
+                \item \(f\)是凸函数的充要条件是\(\forall \bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)是半正定的；
+                \item 若\(\forall \bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)是正定的，则\(f\)是严格凸函数. 
+            \end{indromlist}
+    \end{indenu}
+\end{theorem}
+
+\begin{proof}
+    （1）以下基于估计\(f(\bs{x}) - f(\bs{x}^{(0)})\)的上下界的证明来自知乎用户\href{https://www.zhihu.com/question/327605651/answer/703823730?share_code=ccLEatjpX2zZ&utm_psn=1974944484816082565}{@cvgmt}. 
+
+    我们先证明：凸函数\(f(\bs{x})\)在其定义域的内点集上处处有上界. 
+    设凸函数\(f(\bs{x})\)及其定义域为\(S\)，则\(\forall \bs{x}^{(0)} \in \text{int}(S)\)，都一定存在一个充分小的\(r>0\)，使得以\(\bs{x}^{(0)}\)为中心的正方体包含在\(\text{int}(S)\)中. 
+    由凸函数的定义
+    \[
+        f(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)})
+    \]
+    容易得到凸函数的最大值一定在线段端点上取得. 
+    反复应用上述定义，最终能够证明凸函数的最大值一定在正方形的端点处取得. 
+    \footnote{
+        这个条件还有另一种基于Minkowski-Weyl定理（见定理\ref{Minkowski-Weyl}）的证明方法. 
+        由上述定理，正方体（或任意有界凸多面体）实际上是其顶点集的凸包. 之后应用Jensen不等式进行证明即可. 
+    }
+
+    下面考虑以\(\bs{x}^{(0)}\)为圆心，\(r\)为半径的闭球\(\overline{B}(\bs{x}^{(0)}, r)\)（包含于上述正方形），则由上面的证明，知道\(f(\bs{x})\)在该闭球上一定有上界，从而一定有上确界，记作\(M_r\). 
+    我们先来估计\(f(\bs{x}) - f(\bs{x}^{(0)})\)的上界. 
+    在\(\overline{B}(\bs{x}^{(0)}, r)\)内任取一点\(\bs{x}\)，连接\(\bs{x}^{(0)}\)和\(\bs{x}\)并延长到球面上，交于一点\(\bs{y}\)，从而\(\bs{x}\)在以\(\bs{x}^{(0)}\)和\(\bs{y}\)为端点的线段上，则由凸函数的定义，有
+    \[
+        f(\bs{x}) \le \frac{\Vert \bs{x} - \bs{y} \Vert}{r} f(\bs{x}^{(0)}) + \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} f(\bs{y})
+    \]
+    其中\(\frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} + \frac{\Vert \bs{x} - \bs{y} \Vert}{r} = 1\)，从而有
+    \begin{align*}
+        f(\bs{x}) - f(\bs{x}^{(0)}) & \le - \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} f(\bs{x}^{(0)}) + \frac{\Vert \bs{x} - \bs{y} \Vert}{r} f(\bs{y}) \\
+        & = \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} (f(\bs{y}) - f(\bs{x}^{(0)})) \\
+        & \le  \Vert \bs{x} - \bs{x}^{(0)} \Vert \cdot \frac{M_r - f(\bs{x}^{(0)})}{r}
+    \end{align*}
+    接下来估计\(f(\bs{x}) - f(\bs{x}^{(0)})\)的下界. 
+    类似地，在\(\overline{B}(\bs{x}^{(0)}, r)\)内任取一点\(\bs{x}'\)，连接\(\bs{x}'\)和\(\bs{x}^{(0)}\)并延长到球面上，交于一点\(\bs{y}'\)，从而\(\bs{x^{(0)}}\)在以\(\bs{x'}\)和\(\bs{y'}\)为端点的线段上，则由凸函数的定义，有
+    \[
+        f(\bs{x}^{(0)}) \le \frac{\Vert \bs{y} - \bs{x}^{(0)} \Vert}{\Vert \bs{x} - \bs{x}^{(0)} \Vert+ r} f(\bs{x}) + \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{\Vert \bs{x} - \bs{x}^{(0)} \Vert+ r} f(\bs{y})
+    \]
+    其中\(\frac{\Vert \bs{y} - \bs{x}^{(0)} \Vert}{\Vert \bs{x} - \bs{x}^{(0)} \Vert+ r} + \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{\Vert \bs{x} - \bs{x}^{(0)} \Vert+ r} = 1\)，从而有：
+    \begin{align*}
+        f(\bs{x}) - f(\bs{x}^{(0)}) & \ge \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} f(\bs{x}^{(0)}) - \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} f(\bs{y}) \\
+        & = \frac{\Vert \bs{x} - \bs{x}^{(0)} \Vert}{r} (f(\bs{x}^{(0)}) - f(\bs{y})) \\
+        & \ge  \Vert \bs{x} - \bs{x}^{(0)} \Vert \cdot \frac{f(\bs{x}^{(0)}) - M_r}{r}
+    \end{align*}
+    综上，有
+    \[
+        | f(\bs{x}) - f(\bs{x}^{(0)}) | \le \Vert \bs{x} - \bs{x}^{(0)} \Vert \cdot \frac{|M_r - f(\bs{x}^{(0)})|}{r}
+    \]
+    将\(r\)保持为不是无穷小的固定值，从而\(\frac{|M_r - f(\bs{x}^{(0)}|}{r}\)为一有限值，并且令\(\bs{x} \to \bs{x}^{(0)}\)，从而\(\Vert \bs{x} - \bs{x}^{(0)} \Vert \to 0\)，于是由夹挤准则，\(| f(\bs{x}) - f(\bs{x}^{(0)}) | \to 0\)，于是连续性得证. 
+
+        （2）设凸函数\(f(\bs{x})\)的定义域为\(S\)，\(\forall \bs{x} \in S\)及其可行方向\(\bs{d}\)，即证明函数
+    \[
+        g(\lambda) = \frac{f(\bs{x} + \lambda \bs{d}) - f(\bs{x})}{\lambda}
+    \]
+    在\(0^+\)处有定义且极限存在. 
+    取充分小的\(\delta > 0\)，由于\(\bs{d}\)是可行方向，故其在\((0, \delta)\)上有定义. 
+    下证其在\(0^+\)处极限存在. 
+    取\(0 < \lambda_1 < \lambda_2 < \delta\)，由\(f\)的凸性，有：
+    \[
+        f(\bs{x} + \lambda_1 \bs{d}) \le \frac{\lambda_1}{\lambda_2} f(\bs{x} + \lambda_2 \bs{d}) + \left( 1 - \frac{\lambda_1}{\lambda_2} \right) f(\bs{x})
+    \]
+    整理得
+    \[
+        g(\lambda_1) = \frac{f(\bs{x} + \lambda_1 \bs{d}) - f(\bs{x})}{\lambda_1} \le \frac{f(\bs{x} + \lambda_2 \bs{d}) - f(\bs{x})}{\lambda_2} = g(\lambda_2)
+    \]
+    由\(\lambda_1, \lambda_2\)及\(\delta\)的任意性，可知\(g(\lambda)\)关于\(\lambda > 0\)单调递增. 
+    当\(\lambda \to 0^+\)时，\(g(\lambda)\)单调递减. 
+    若\(\bs{x} \in \text{int}(S)\)，存在充分小的\(\lambda_0 > 0\)使得\(\bs{x} - \lambda_0 \bs{d} \in S\). 
+    将\(\bs{x}\)表示为\(\bs{x} - \lambda_0 \bs{d}\)与\(\bs{x} + \lambda \bs{d}\)的凸组合：
+    \[
+        \bs{x} = \frac{\lambda}{\lambda + \lambda_0} (\bs{x} - \lambda_0 \bs{d}) + \frac{\lambda_0}{\lambda + \lambda_0} (\bs{x} + \lambda \bs{d})
+    \]
+    由\(f\)的凸性，有
+    \[
+        f(\bs{x}) \le \frac{\lambda}{\lambda + \lambda_0} f(\bs{x} - \lambda_0 \bs{d}) + \frac{\lambda_0}{\lambda + \lambda_0} f(\bs{x} + \lambda \bs{d})
+    \]
+    两端同乘以\(\lambda + \lambda_0\)并移项整理，可得
+    \[
+        g(\lambda) = \frac{f(\bs{x} + \lambda \bs{d}) - f(\bs{x})}{\lambda} \ge \frac{f(\bs{x}) - f(\bs{x} - \lambda_0 \bs{d})}{\lambda_0} > -\infty
+    \]
+    这说明单调递减的函数\(g(\lambda)\)有有限下界. 
+    由单调有界收敛定理，极限\(\displaystyle\lim_{\lambda \to 0^+} g(\lambda)\)必定存在且为有限实数，即方向导数\(f'(\bs{x}; \bs{d})\)存在（若\(\bs{x} \in \partial S\)，单调性亦保证广义极限存在于\([-\infty, +\infty)\)中）. 
+
+    （3）先证凸函数的充要条件：
+
+    先证必要性（\(\Rightarrow\)）：
+    设\(f\)是开凸集\(S\)上的凸函数. 
+    任取\(\bs{x}^*, \bs{x} \in S\). 
+    由\(S\)是凸集，对任意\(\lambda \in (0, 1]\)，必有\(\bs{x}^* + \lambda(\bs{x} - \bs{x}^*) \in S\). 
+    由凸函数的定义，
+    \[
+        f(\bs{x}^* + \lambda(\bs{x} - \bs{x}^*)) \le (1 - \lambda) f(\bs{x}^*) + \lambda f(\bs{x}) = f(\bs{x}^*) + \lambda [f(\bs{x}) - f(\bs{x}^*)]
+    \]
+    两边减去\(f(\bs{x}^*)\)后，同除以正数\(\lambda > 0\)：
+    \[
+        \frac{f(\bs{x}^* + \lambda(\bs{x} - \bs{x}^*)) - f(\bs{x}^*)}{\lambda} \le f(\bs{x}) - f(\bs{x}^*)
+    \]
+    由于\(f\)在\(\bs{x}^*\)处可微，令\(\lambda \to 0^+\)，由方向导数与梯度的内在联系，左端极限恰好等于沿方向\(\bs{x} - \bs{x}^*\)的方向导数：
+    \[
+        \lim_{\lambda \to 0^+} \frac{f(\bs{x}^* + \lambda(\bs{x} - \bs{x}^*)) - f(\bs{x}^*)}{\lambda} = \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    因此不等式两端取极限即得：
+    \[
+        \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*) \le f(\bs{x}) - f(\bs{x}^*)
+    \]
+    移项即得待证的一阶特征不等式：
+    \[
+        f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    必要性得证. 
+
+    再证充分性（\(\Leftarrow\)）：
+    设对任意两点均满足一阶支撑不等式，即对任意\(\bs{u}, \bs{v} \in S\)，恒有
+    \[
+        f(\bs{u}) \ge f(\bs{v}) + \nabla^{\top} f(\bs{v}) (\bs{u} - \bs{v})
+    \]
+    任取\(\bs{x}^{(1)}, \bs{x}^{(2)} \in S\)及\(\lambda \in [0, 1]\). 
+    记凸组合点\(\bs{x}_{\lambda} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}\). 
+    由\(S\)是凸集知\(\bs{x}_{\lambda} \in S\). 
+    在上述不等式中取基准点\(\bs{v} = \bs{x}_{\lambda}\)：
+    分别令\(\bs{u} = \bs{x}^{(1)}\)与\(\bs{u} = \bs{x}^{(2)}\)，可得
+    \begin{align*}
+        f(\bs{x}^{(1)}) & \ge f(\bs{x}_{\lambda}) + \nabla^{\top} f(\bs{x}_{\lambda}) (\bs{x}^{(1)} - \bs{x}_{\lambda}) \\
+        f(\bs{x}^{(2)}) & \ge f(\bs{x}_{\lambda}) + \nabla^{\top} f(\bs{x}_{\lambda}) (\bs{x}^{(2)} - \bs{x}_{\lambda})
+    \end{align*}
+    将第一个式子乘以\(\lambda \ge 0\)，第二个式子乘以\(1 - \lambda \ge 0\)，两式相加：
+    \begin{align*}
+        \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)}) 
+        & \ge \lambda f(\bs{x}_{\lambda}) + (1 - \lambda) f(\bs{x}_{\lambda}) + \nabla^{\top} f(\bs{x}_{\lambda}) \left[ \lambda (\bs{x}^{(1)} - \bs{x}_{\lambda}) + (1 - \lambda) (\bs{x}^{(2)} - \bs{x}_{\lambda}) \right] \\
+        & = f(\bs{x}_{\lambda}) + \nabla^{\top} f(\bs{x}_{\lambda}) \left[ \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} - \bs{x}_{\lambda} \right]
+    \end{align*}
+    注意到方括号中的线性组合正是
+    \[
+        \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} - \bs{x}_{\lambda} = \bs{x}_{\lambda} - \bs{x}_{\lambda} = \bs{0}
+    \]
+    因此一阶梯度项恰好完全抵消，得到：
+    \[
+        f(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)})
+    \]
+    由凸函数的定义，\(f\)必为凸函数，充分性得证. 
+
+    关于严格凸函数的充要条件：
+    若对任意\(\bs{x} \ne \bs{x}^*\)严格不等式成立，取\(\bs{x}^{(1)} \ne \bs{x}^{(2)}\)及\(\lambda \in (0, 1)\)，则必有\(\bs{x}_{\lambda} \ne \bs{x}^{(1)}\)且\(\bs{x}_{\lambda} \ne \bs{x}^{(2)}\). 
+    此时上述两不等式均为严格不等式，加权求和后严格保持，得到\(f(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) < \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)})\)，故\(f\)是严格凸函数. 
+    反之，若\(f\)是严格凸函数，已有非严格不等式成立. 
+    若存在某\(\bs{x} \ne \bs{x}^*\)使等号成立，考虑中点\(\bs{z} = \frac{1}{2}(\bs{x}^* + \bs{x}) \in S\). 
+    由严格凸性，
+    \[
+        f(\bs{z}) < \frac{1}{2} f(\bs{x}^*) + \frac{1}{2} f(\bs{x}) = f(\bs{x}^*) + \frac{1}{2} \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    但由点\(\bs{x}^*\)处的一阶性质，对点\(\bs{z}\)必有
+    \[
+        f(\bs{z}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{z} - \bs{x}^*) = f(\bs{x}^*) + \frac{1}{2} \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    两式相矛盾，故对任意\(\bs{x} \ne \bs{x}^*\)严格不等式必然成立. 
+
+    （4）关于二次可微情形的证明：
+
+    (i) 先证必要性（\(\Rightarrow\)）：
+    设\(f\)是凸函数. 
+    任取\(\bs{x} \in S\)及任意非零方向\(\bs{d} \in \R^n \backslash \{\bs{0}\}\). 
+    由于\(S\)为开集，当\(\alpha > 0\)充分小时，恒有\(\bs{x} + \alpha \bs{d} \in S\). 
+    根据（3）中已证的一阶充要条件，有
+    \[
+        f(\bs{x} + \alpha \bs{d}) \ge f(\bs{x}) + \alpha \nabla^{\top} f(\bs{x}) \bs{d}
+    \]
+    将\(f(\bs{x} + \alpha \bs{d})\)在点\(\bs{x}\)处作带Peano余项的二阶Taylor展开：
+    \[
+        f(\bs{x} + \alpha \bs{d}) = f(\bs{x}) + \alpha \nabla^{\top} f(\bs{x}) \bs{d} + \frac{1}{2} \alpha^2 \bs{d}^{\top} \nabla^2 f(\bs{x}) \bs{d} + o(\alpha^2 \Vert \bs{d} \Vert^2)
+    \]
+    代入前一不等式，两边相消后移项可得：
+    \[
+        \frac{1}{2} \alpha^2 \bs{d}^{\top} \nabla^2 f(\bs{x}) \bs{d} + o(\alpha^2 \Vert \bs{d} \Vert^2) \ge 0
+    \]
+    两边同除以\(\alpha^2 > 0\)：
+    \[
+        \frac{1}{2} \bs{d}^{\top} \nabla^2 f(\bs{x}) \bs{d} + \frac{o(\alpha^2 \Vert \bs{d} \Vert^2)}{\alpha^2} \ge 0
+    \]
+    令\(\alpha \to 0^+\)，由高阶无穷小的定义知第二项极限为0，故得到：
+    \[
+        \bs{d}^{\top} \nabla^2 f(\bs{x}) \bs{d} \ge 0
+    \]
+    由方向\(\bs{d}\)的任意性，Hesse矩阵\(\nabla^2 f(\bs{x})\)半正定. 
+    由\(\bs{x} \in S\)的任意性，必要性得证. 
+
+    再证充分性（\(\Leftarrow\)）：
+    设对任意\(\bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)均半正定. 
+    任取\(\bs{x}^*, \bs{x} \in S\). 
+    由于\(S\)是凸集，连接\(\bs{x}^*\)与\(\bs{x}\)的线段全部包含在\(S\)中. 
+    由带Lagrange余项的多元Taylor中值定理，存在线段上的某点\(\bs{\xi} = \bs{x}^* + \mu(\bs{x} - \bs{x}^*)\)（其中\(\mu \in (0, 1)\)），使得
+    \[
+        f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*) + \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{\xi}) (\bs{x} - \bs{x}^*)
+    \]
+    由于\(\bs{\xi} \in S\)，由假设\(\nabla^2 f(\bs{\xi})\)是半正定矩阵，因此二次型非负：
+    \[
+        \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{\xi}) (\bs{x} - \bs{x}^*) \ge 0
+    \]
+    代入Taylor展开式，即得：
+    \[
+        f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    由（3）的一阶充要条件，上式对任意\(\bs{x}, \bs{x}^* \in S\)成立意味着\(f\)是凸函数. 充分性得证. 
+
+    (ii) 严格凸性的充分性证明：
+    设对所有\(\bs{x} \in S\)，\(\nabla^2 f(\bs{x})\)均严格正定. 
+    任取\(\bs{x}, \bs{x}^* \in S\)且\(\bs{x} \ne \bs{x}^*\). 
+    同样由Taylor中值定理，存在线段上的点\(\bs{\xi} \in S\)，满足
+    \[
+        f(\bs{x}) = f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*) + \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{\xi}) (\bs{x} - \bs{x}^*)
+    \]
+    因\(\bs{x} - \bs{x}^* \ne \bs{0}\)，且\(\nabla^2 f(\bs{\xi})\)是对称正定矩阵，由正定二次型的定义，恒有严格不等式
+    \[
+        \frac{1}{2} (\bs{x} - \bs{x}^*)^{\top} \nabla^2 f(\bs{\xi}) (\bs{x} - \bs{x}^*) > 0
+    \]
+    因此代入中值定理即得严格一阶不等式：
+    \[
+        f(\bs{x}) > f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    根据（3）的结论，上述严格一阶不等式对一切\(\bs{x} \ne \bs{x}^*\)成立，故\(f\)必为严格凸函数. 
+    需要说明的是，此命题的逆命题并不成立：例如一元函数\(f(x) = x^4\)是严格凸函数，但在\(x = 0\)处其二阶导数\(f''(0) = 0\)，此时Hesse矩阵仅为半正定而非严格正定. 
+\end{proof}
+
+\begin{note}{凸函数的三种等价刻画}{}
+    综合定义 1.13 与定理 1.12，可以从零阶、一阶、二阶三个层面理解凸函数的几何与分析特征：
+    \begin{indenu}
+        \item \textbf{零阶定义（弦在弧上方）}：\(f(\lambda \bs{x}^{(1)} + (1-\lambda)\bs{x}^{(2)}) \le \lambda f(\bs{x}^{(1)}) + (1-\lambda)f(\bs{x}^{(2)})\)，不依赖可微性，直接要求连接函数图象上任意两点的割线位于图象上方；
+        \item \textbf{一阶条件（切超平面在图象下方）}：当 \(f\) 可微时，\(f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*)(\bs{x} - \bs{x}^*)\) 表明任意一点处的一阶线性近似都是原函数的全局下界函数. 特别地，若 \(\nabla f(\bs{x}^*) = \bs{0}\)，立即推出对一切 \(\bs{x} \in S\) 有 \(f(\bs{x}) \ge f(\bs{x}^*)\)，即驻点必为全局极小点；
+        \item \textbf{二阶条件（Hesse 阵半正定）}：当 \(f\) 二阶可微时，\(\nabla^2 f(\bs{x}) \succeq \bs{0}\) 表明函数沿任意方向的二阶方向导数 \(\bs{d}^{\top}\nabla^2 f(\bs{x})\bs{d} \ge 0\)，把凸函数的判别转化为线性代数中实对称矩阵半正定性的判别. 
+    \end{indenu}
+\end{note}
+
+\eg
+若$f(x) = 
+\begin{cases}
+    2, & x = \pm 1 ,\\
+    x^2, & -1 < x < 1
+\end{cases}$，
+容易验证\(f\)是凸函数，但是\(f\)在边界点上不连续. 
+
+\subsubsection{水平集}
+
+\begin{definition}{水平集}{}
+    设集合\(S \subseteq \R^n\)，函数\(f: S \to \R\)，\(\alpha \in \R\)，称\(S_{\alpha} = \{ \bs{x} \in S \mid f(\bs{x}) \le \alpha \}\)为\(f(\bs{x})\)在\(S\)上的\(\alpha\){\bf 水平集}. 
+\end{definition}
+
+水平集的概念相当于在地形图中，海拔高度不高于某一数值的区域. 
+
+\begin{theorem}{凸函数的水平集是凸集}{}
+    设集合\(S \subseteq \R^n\)是凸集，函数\(f: S \to \R\)是凸函数，则对\(\forall \alpha \in \R\)，\(S_{\alpha}\)是凸集. 
+\end{theorem}
+
+\begin{proof}
+    若 \( S_{\alpha} = \emptyset \) 或为单点集，按规定已是凸集. 
+    设 \( S_{\alpha} \) 中至少包含两个不同的点，任取 \( \bs{x}^{(1)}, \bs{x}^{(2)} \in S_{\alpha} \)，由水平集的定义，有
+    \[
+        \bs{x}^{(1)}, \bs{x}^{(2)} \in S \quad \text{且} \quad f(\bs{x}^{(1)}) \le \alpha, \quad f(\bs{x}^{(2)}) \le \alpha
+    \]
+    任取 \( \lambda \in [0, 1] \)，记 \( \bs{x}_{\lambda} = \lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)} \). 
+    因 \( S \) 是凸集，故 \( \bs{x}_{\lambda} \in S \). 
+    又因为 \( f \) 是定义在 \( S \) 上的凸函数，由凸函数的定义，有
+    \[
+        f(\bs{x}_{\lambda}) = f(\lambda \bs{x}^{(1)} + (1 - \lambda) \bs{x}^{(2)}) \le \lambda f(\bs{x}^{(1)}) + (1 - \lambda) f(\bs{x}^{(2)})
+    \]
+    将 \( f(\bs{x}^{(1)}) \le \alpha \) 和 \( f(\bs{x}^{(2)}) \le \alpha \) 代入上式，得
+    \[
+        f(\bs{x}_{\lambda}) \le \lambda \alpha + (1 - \lambda) \alpha = \alpha
+    \]
+    因此 \( \bs{x}_{\lambda} \in S_{\alpha} \)，根据凸集的定义，\( S_{\alpha} \) 是凸集. 
+\end{proof}
+
+上述定理的逆不真. 
+
+\eg
+考虑分段函数
+$f(x) = 
+\begin{cases}
+    1, &x \ge 0, \\
+    0, &x < 0
+\end{cases}
+$
+，函数非凸，但其任意水平集是凸集. 
+
+\subsection{凸规划}
+
+结合凸集与凸函数的概念，可以定义凸规划. 需要注意的是，在用不等式约束 \(g_i(\bs{x}) \le 0\) 和等式约束 \(h_j(\bs{x}) = 0\) 具体刻画可行域 \(S\) 时，若 \(g_i\) 为凸函数，则每个不等式定义了 \(g_i\) 的 \(0\)-水平集，由定理 1.13 知其为凸集；而对于等式约束 \(h_j(\bs{x}) = 0\)，可将其看作 \(h_j(\bs{x}) \le 0\) 与 \(-h_j(\bs{x}) \le 0\) 的交集，为保证可行域对线段凸组合封闭，\(h_j\) 与 \(-h_j\) 需同时为凸函数，因此等式约束函数 \(h_j(\bs{x})\) 必须为仿射线性函数（超平面）. 
+
+\begin{definition}{凸规划}{}
+    \begin{indenu}
+        \item 若\((f\ S)\)中的\(S\)为凸集，\(f\)是\(S\)上的凸函数，优化目标为\(\min\)时，则称\((f\ S)\)为凸规划；
+        \item 若\((fgh)\)中的\(f, g_i\)为凸函数，\(h_j\)为线性函数，则称\((fgh)\)为凸规划. 
+    \end{indenu}
+\end{definition}
+
+\begin{theorem}{凸优化的最优解}{}
+    设\((f\ S)\)为凸优化. 
+    若\(\bs{x}^*\)为问题\((f\ S)\)的l.opt.，则\(\bs{x}^*\)为g.opt. 
+    进一步地，若\(f\)是严格凸函数，则\(\bs{x}^*\)是\((f\ S)\)的唯一g.opt. 
+\end{theorem}
+
+\begin{proof}
+    先证第一部分：反证法. 
+    设 \( \bs{x}^* \) 是 \( (f\ S) \) 的局部最优解（l.opt.），则存在某邻域 \( U(\bs{x}^*, \delta) \)，使得对任意 \( \bs{x} \in S \cap U(\bs{x}^*, \delta) \)，均有 \( f(\bs{x}^*) \le f(\bs{x}) \). 
+    假设 \( \bs{x}^* \) 不是全局最优解（g.opt.），则必存在某点 \( \bs{y} \in S \)，使得 \( f(\bs{y}) < f(\bs{x}^*) \). 
+    由于 \( S \) 为凸集，故对任意 \( \lambda \in (0, 1) \)，凸组合点
+    \[
+        \bs{x}_{\lambda} = (1 - \lambda) \bs{x}^* + \lambda \bs{y} \in S
+    \]
+    由于 \( \|\bs{x}_{\lambda} - \bs{x}^*\| = \lambda \|\bs{y} - \bs{x}^*\| \)，只需取充分小的正数 \( \lambda \in \left( 0, \min\left\{ 1, \frac{\delta}{\|\bs{y} - \bs{x}^*\|} \right\} \right) \)，即可使得 \( \bs{x}_{\lambda} \in S \cap U(\bs{x}^*, \delta) \). 
+    又因 \( f \) 是 \( S \) 上的凸函数，故
+    \[
+        f(\bs{x}_{\lambda}) \le (1 - \lambda) f(\bs{x}^*) + \lambda f(\bs{y}) < (1 - \lambda) f(\bs{x}^*) + \lambda f(\bs{x}^*) = f(\bs{x}^*)
+    \]
+    这与 \( \bs{x}^* \) 是局部最优解（\( f(\bs{x}^*) \le f(\bs{x}_{\lambda}) \)）矛盾.
+    因此假设不成立，\( \bs{x}^* \) 必为 \( (f\ S) \) 的全局最优解. 
+
+    再证第二部分（唯一性）：反证法. 
+    若 \( f \) 是严格凸函数，假设存在另一个全局最优解 \( \bs{x}' \in S \) 且 \( \bs{x}' \neq \bs{x}^* \)，则必有 \( f(\bs{x}') = f(\bs{x}^*) \). 
+    考虑中点 \( \bar{\bs{x}} = \frac{1}{2} \bs{x}^* + \frac{1}{2} \bs{x}' \). 
+    由 \( S \) 的凸性知 \( \bar{\bs{x}} \in S \). 
+    由 \( f \) 的严格凸性知：
+    \[
+        f(\bar{\bs{x}}) < \frac{1}{2} f(\bs{x}^*) + \frac{1}{2} f(\bs{x}') = \frac{1}{2} f(\bs{x}^*) + \frac{1}{2} f(\bs{x}^*) = f(\bs{x}^*)
+    \]
+    这与 \( \bs{x}^* \) 是全局最优解（全局最小值）矛盾.
+    因此，严格凸规划的全局最优解必是唯一的. 
 \end{proof}

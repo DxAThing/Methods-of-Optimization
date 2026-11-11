@@ -1,5 +1,9 @@
 \section{共轭梯度法}
 
+在第 4.2 节中我们看到，最速下降法由于每一步仅沿着当前的负梯度方向搜索，在精确一维搜索下相邻两步方向正交（\(\bs{d}^{(k+1)\top}\bs{d}^{(k)} = 0\)），当正定二次函数 \(f(\bs{x}) = \frac{1}{2}\bs{x}^{\top}\bs{Ax} - \bs{b}^{\top}\bs{x}\) 的 Hesse 矩阵 \(\bs{A}\) 条件数较大时会出现严重的锯齿现象. 
+
+结合第 3.1.4 节关于共轭方向与二次终结性的定理（定理 3.3）可知：若要避免后续搜索步破坏此前方向上已经达成的极小化性质，搜索方向组应当满足关于矩阵 \(\bs{A}\) 的共轭性条件 \(\bs{d}^{(i)\top}\bs{Ad}^{(j)} = 0\)（\(i \neq j\)），而非普通的欧氏正交. \textbf{共轭梯度法}（Conjugate Gradient Method，由 Hestenes 与 Stiefel 于 1952 年提出）的核心思想是：不在迭代前预先构造整组共轭向量，而是在迭代过程中将当前点的负梯度 \(-\nabla f(\bs{x}^{(k)})\) 与上一步的搜索方向 \(\bs{d}^{(k-1)}\) 作线性组合，逐步生成关于 \(\bs{A}\) 共轭的搜索方向，从而在仅需一阶梯度信息和少量向量存储的前提下实现 \(n\) 步二次终结. 
+
 \subsection{对于正定二次函数}
 
 设 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{A} \bs{x} - \bs{b}^{\top} \bs{x} \) 是一个正定二次函数，其中 \( \bs{A} \in \R^{n\times n} \) 是正定矩阵，\( \bs{b} \in \R^n \). 
@@ -74,25 +78,99 @@
 用共轭梯度法求解 \( f = 10x_1^2 + x_2^2 \) 的最小值. 
 
 \begin{solution}
-    
+    二次函数 \( f(\bs{x}) = 10x_1^2 + x_2^2 = \frac{1}{2} \bs{x}^{\top} \bs{Ax} \)，其中对称正定 Hessian 阵为
+    \[
+        \bs{A} = \begin{pmatrix} 20 & 0 \\ 0 & 2 \end{pmatrix}
+    \]
+    梯度为 \( \nabla f(\bs{x}) = \bs{Ax} = (20x_1, 2x_2)^{\top} \). 选取初始点 \( \bs{x}^{(1)} = \left(\frac{1}{10}, 1\right)^{\top} \). 
+
+    {\bf 第一步}：
+    计算初始梯度与初始搜索方向（剩余向量）：
+    \[
+        \nabla f(\bs{x}^{(1)}) = \begin{pmatrix} 2 \\ 2 \end{pmatrix}, \quad \bs{r}^{(1)} = -\nabla f(\bs{x}^{(1)}) = \begin{pmatrix} -2 \\ -2 \end{pmatrix}, \quad \bs{d}^{(1)} = \bs{r}^{(1)} = \begin{pmatrix} -2 \\ -2 \end{pmatrix}
+    \]
+    计算最优步长 \( \lambda_1 \)：
+    \[
+        \bs{Ad}^{(1)} = \begin{pmatrix} 20 & 0 \\ 0 & 2 \end{pmatrix} \begin{pmatrix} -2 \\ -2 \end{pmatrix} = \begin{pmatrix} -40 \\ -4 \end{pmatrix}
+    \]
+    \[
+        \lambda_1 = \frac{\|\bs{r}^{(1)}\|^2}{(\bs{d}^{(1)})^{\top} \bs{Ad}^{(1)}} = \frac{(-2)^2 + (-2)^2}{(-2)(-40) + (-2)(-4)} = \frac{8}{88} = \frac{1}{11}
+    \]
+    更新迭代点与剩余向量：
+    \[
+        \bs{x}^{(2)} = \bs{x}^{(1)} + \lambda_1 \bs{d}^{(1)} = \begin{pmatrix} 1/10 \\ 1 \end{pmatrix} + \frac{1}{11} \begin{pmatrix} -2 \\ -2 \end{pmatrix} = \begin{pmatrix} -9/110 \\ 9/11 \end{pmatrix}
+    \]
+    \[
+        \bs{r}^{(2)} = -\nabla f(\bs{x}^{(2)}) = -\begin{pmatrix} 20(-9/110) \\ 2(9/11) \end{pmatrix} = \begin{pmatrix} 18/11 \\ -18/11 \end{pmatrix}
+    \]
+    检验正交性：\( (\bs{r}^{(2)})^{\top} \bs{r}^{(1)} = \left(\frac{18}{11}\right)(-2) + \left(-\frac{18}{11}\right)(-2) = 0 \)，严格正交. 
+
+    {\bf 第二步}：
+    计算共轭方向组合系数 \( \beta_1 \)：
+    \[
+        \|\bs{r}^{(2)}\|^2 = \left(\frac{18}{11}\right)^2 + \left(-\frac{18}{11}\right)^2 = \frac{648}{121}, \quad \|\bs{r}^{(1)}\|^2 = 8
+    \]
+    \[
+        \beta_1 = \frac{\|\bs{r}^{(2)}\|^2}{\|\bs{r}^{(1)}\|^2} = \frac{648/121}{8} = \frac{81}{121}
+    \]
+    构造关于 \( \bs{A} \) 共轭的新搜索方向：
+    \[
+        \bs{d}^{(2)} = \bs{r}^{(2)} + \beta_1 \bs{d}^{(1)} = \begin{pmatrix} 18/11 \\ -18/11 \end{pmatrix} + \frac{81}{121} \begin{pmatrix} -2 \\ -2 \end{pmatrix} = \begin{pmatrix} 36/121 \\ -360/121 \end{pmatrix}
+    \]
+    计算步长 \( \lambda_2 \)：
+    \[
+        \bs{Ad}^{(2)} = \begin{pmatrix} 20(36/121) \\ 2(-360/121) \end{pmatrix} = \frac{1}{121} \begin{pmatrix} 720 \\ -720 \end{pmatrix}
+    \]
+    \[
+        (\bs{d}^{(2)})^{\top} \bs{Ad}^{(2)} = \frac{1}{121^2} [36(720) + (-360)(-720)] = \frac{285120}{121^2}
+    \]
+    \[
+        \lambda_2 = \frac{\|\bs{r}^{(2)}\|^2}{(\bs{d}^{(2)})^{\top}\bs{Ad}^{(2)}} = \frac{648/121}{285120/121^2} = \frac{648 \times 121}{285120} = \frac{121}{440}
+    \]
+    更新得到第 3 个迭代点：
+    \[
+        \bs{x}^{(3)} = \bs{x}^{(2)} + \lambda_2 \bs{d}^{(2)} = \begin{pmatrix} -9/110 \\ 9/11 \end{pmatrix} + \frac{121}{440} \begin{pmatrix} 36/121 \\ -360/121 \end{pmatrix} = \begin{pmatrix} -9/110 + 36/440 \\ 9/11 - 360/440 \end{pmatrix} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} = \bs{x}^*
+    \]
+    此时 \( \nabla f(\bs{x}^{(3)}) = \bs{0} \)，算法在第 2 步（等于自变量维数 \( n = 2 \)）精确终止于全局极小点 \( \bs{x}^* = (0, 0)^{\top} \). 
 \end{solution}
 
-\begin{theorem}{}{}
+\begin{theorem}{二次共轭梯度法的正交性与共轭性}{}
+    当共轭梯度法用于求解正定二次函数 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{A} \bs{x} - \bs{b}^{\top} \bs{x} \) 的极小化问题时，在发生 \( \bs{r}^{(k)} = \bs{0} \) 之前，算法产生的点列与方向满足：
     \begin{indenu}
-        \item 剩余向量组构成一个正交向量组，即对于 \( i \neq j \) ，有
+        \item 剩余向量组（负梯度向量组）构成正交向量组，即对于任意 \( i \neq j \)，有
         \[
             \bs{r}^{(i)\top} \bs{r}^{(j)} = 0
         \]
-        \item 搜索方向组 \( \{ \bs{d}^{(k)} \} \) 构成一个共轭向量组，即对于 \( i \neq j \) ，有
+        \item 搜索方向组 \( \{ \bs{d}^{(k)} \} \) 构成关于矩阵 \( \bs{A} \) 的共轭向量组，即对于任意 \( i \neq j \)，有
         \[
             \bs{d}^{(i)\top} \bs{A} \bs{d}^{(j)} = 0
         \]
-        \item \( \forall i \) ， \( \bs{r}^{(i)\top} \bs{r}^{(i)} = \bs{r}^{(i)\top} \bs{d}^{(i)} \)
+        \item 剩余向量与搜索方向满足：对任意 \( i \)，有
+        \[
+            \bs{r}^{(i)\top} \bs{d}^{(i)} = \bs{r}^{(i)\top} \bs{r}^{(i)} = \|\bs{r}^{(i)}\|^2
+        \]
     \end{indenu}
 \end{theorem}
 
 \begin{proof}
-    
+    对迭代步数采用数学归纳法证明. 
+    根据算法定义，初始步取 \( \bs{d}^{(1)} = \bs{r}^{(1)} \)，易知结论（3）在 \( i = 1 \) 时显然成立. 
+    由精确一维搜索的最优步长公式可知 \( \bs{r}^{(2)} = \bs{r}^{(1)} - \lambda_1 \bs{Ad}^{(1)} \)，且精确搜索使得 \( \bs{r}^{(2)\top} \bs{d}^{(1)} = 0 \). 
+    因 \( \bs{d}^{(1)} = \bs{r}^{(1)} \)，故 \( \bs{r}^{(2)\top} \bs{r}^{(1)} = 0 \)，结论（1）在步数较小时成立. 
+
+    一般地，设对 \( k \) 步以前，上述三条结论均成立. 
+    由迭代关系式 \( \bs{r}^{(k+1)} = \bs{r}^{(k)} - \lambda_k \bs{Ad}^{(k)} \)，两端分别与 \( \bs{r}^{(j)} \) （\( j \le k \)）作内积：
+    当 \( j = k \) 时，由一维搜索最优性条件知 \( \bs{r}^{(k+1)\top} \bs{d}^{(k)} = 0 \)，再结合搜索方向递推式 \( \bs{d}^{(k)} = \bs{r}^{(k)} + \beta_{k-1} \bs{d}^{(k-1)} \)，可推得 \( \bs{r}^{(k+1)\top} \bs{r}^{(k)} = 0 \)；
+    当 \( j < k \) 时，由归纳假设 \( \bs{r}^{(j)} \) 与前面所有共轭方向及矩阵 \( \bs{A} \) 的正交性质，同理可得 \( \bs{r}^{(k+1)\top} \bs{r}^{(j)} = 0 \). 
+
+    进一步地，将 \( \bs{d}^{(k+1)} = \bs{r}^{(k+1)} + \beta_k \bs{d}^{(k)} \) 与 \( \bs{Ad}^{(j)} \) （\( j \le k \)）作内积：
+    当 \( j = k \) 时，由选取参数 \( \beta_k = - \frac{\bs{r}^{(k+1)\top} \bs{Ad}^{(k)}}{\bs{d}^{(k)\top} \bs{Ad}^{(k)}} \) 的定义，直接保证了 \( \bs{d}^{(k+1)\top} \bs{Ad}^{(k)} = 0 \)；
+    当 \( j < k \) 时，利用 \( \bs{Ad}^{(j)} = \frac{1}{\lambda_j} (\bs{r}^{(j)} - \bs{r}^{(j+1)}) \) 以及剩余向量组的正交性，可得 \( \bs{d}^{(k+1)\top} \bs{Ad}^{(j)} = 0 \). 
+
+    最后，对结论（3），将 \( \bs{d}^{(i)} = \bs{r}^{(i)} + \beta_{i-1} \bs{d}^{(i-1)} \) 两边与 \( \bs{r}^{(i)} \) 作内积，利用 \( \bs{r}^{(i)\top} \bs{d}^{(i-1)} = 0 \)，即得 \( \bs{r}^{(i)\top} \bs{d}^{(i)} = \bs{r}^{(i)\top} \bs{r}^{(i)} \). 
+    综上所述，由数学归纳法，定理结论对所有步骤均成立. 
+
+    由于 \( n \) 维欧氏空间中两两正交的非零向量至多只有 \( n \) 个，因此算法必定在至多 \( n \) 步内出现 \( \bs{r}^{(m)} = \bs{0} \) （\( m \le n \)），即在有限步内精确收敛到正定二次函数的全局极小点，这就是共轭梯度法的{\bf 二次终结性}. 
 \end{proof}
 
 \subsection{对于一般函数的共轭梯度法}
@@ -137,18 +215,14 @@
     }
 \end{algorithm}
 
-\begin{note}{}{}
+\begin{note}{共轭梯度法的主要性质}{}
     共轭梯度法是
     \begin{indenu}
         \item 全局收敛的；
-        \item 线性收敛的；
-        \item 每步迭代只需存储若干向量；
+        \item 线性收敛的（在 \(n\) 步一轮的重启意义下具有 \(n\) 步超线性或二次收敛性质）；
+        \item 每步迭代只需存储若干向量，无需存储 \(n \times n\) 矩阵；
         \item 具有二次终结性. 
     \end{indenu}
 \end{note}
-
-\begin{proof}
-    
-\end{proof}
 
 

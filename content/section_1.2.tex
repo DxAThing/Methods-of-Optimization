@@ -1,85 +1,59 @@
-\section{基本概念和符号}
+\section{数学规划}
 
-接下来将约定一些术语的符号表示：
+规划论又称\textbf{数学规划}（Mathematical Programming），是运筹学的重要分支，主要研究在给定约束条件下如何寻求目标函数极值的数学理论与计算方法，广泛应用于经济管理、工程设计和过程控制等领域. 
+
+数学规划的核心是建立约束条件与目标函数的数学模型，其一般形式可表述为：
+\begin{align*}
+    \text{Opt.} \quad & f(x_i, y_j, \xi_k) \\
+    \text{s.t.} \quad & g_h(x_i, y_j, \xi_k) \le (=, \ge) 0, \quad h = 1, 2, \cdots, m
+\end{align*}
+其中，\(x_i\) 是决策变量（控制变量），\(y_j\) 是已知参数，\(\xi_k\) 是随机因素，\(f\) 是目标函数，\(g_h\) 是约束函数（\(\text{s.t.}\) 为受约束于 subject to 的缩写）. 
+
+按照目标函数、约束函数以及决策变量取值范围的不同，数学规划可分为以下几类：
 \begin{itemize}
-    \item \(\R^n\)——\(n\)维欧式空间；
-    \item \(\bs{x} = (x_1, x_2, \cdots, x_n)^{\top} \in \R^n\)——表示\(\R^n\)中的一个点或一个向量，其中分量\(x_i\in\R\)；
-    \item \(\bs{d} = (d_1, d_2, \cdots, d_n)^{\top} \in \R^n\)，其中\(\bs{d} \neq \bs{0}\)——表示从\(\bs{0}\)指向\(\bs{d}\)的方向. 
-    此外，设\(\bs{d}^{(1)}, \bs{d}^{(2)} \in \R^n\)，若\(\exists \lambda > 0\)，使得\(\bs{d}^{(1)} = \lambda \bs{d}^{(2)}\)，则称\(\bs{d}^{(1)}, \bs{d}^{(2)}\)是{\bf 同方向}的. 
-    \item \(\bs{x}+\lambda \bs{d}\)——表示从\(\bs{x}\)点出发，沿\(d\)方向移动\(\lambda \bs{d}\)长度得到的点.
+    \item \textbf{线性规划}：目标函数 \(f\) 与约束函数 \(g_h\) 均为线性函数；
+    \item \textbf{非线性规划}：目标函数 \(f\) 或约束函数 \(g_h\) 中含有非线性函数；
+    \item \textbf{多目标规划}：目标函数 \(f\) 为向量值函数，需同时权衡多个优化指标；
+    \item \textbf{整数规划}：决策变量 \(x_i\) 被限制取整数值；
+    \item \textbf{动态规划}：优化问题包含多阶段决策过程；
+    \item \textbf{随机规划}：模型中含有随机变量 \(\xi_k\). 
 \end{itemize}
 
-下面是对欧式空间中向量的运算的定义. 
+在确定性连续优化问题中，通常将 \(n\) 个决策变量记为列向量 \(\bs{x} = (x_1, x_2, \cdots, x_n)^{\top} \in \R^n\)，并将满足所有约束条件的点集记为\textbf{可行域}（或约束集合）：
+\[
+    S = \{ \bs{x} \in \R^n \mid g_h(\bs{x}) \le (=, \ge) 0, \; h = 1, 2, \cdots, m \} \subseteq \R^n
+\]
+由于极大化问题 \(\max f(\bs{x})\) 总可以通过取相反数等价转化为极小化问题 \(\min -f(\bs{x})\)，本讲义在讨论一般理论时默认以极小化为标准形式，将数学规划模型简记为 \((f\ S)\)：
+\[
+    (f\ S) \quad
+    \begin{cases}
+        \min \quad & f(\bs{x}) \\
+        \text{s.t.} \quad & \bs{x} \in S
+    \end{cases}
+\]
+其中，任何满足约束的点 \(\bs{x} \in S\) 称为模型 \((f\ S)\) 的\textbf{可行解}. 
 
-\begin{definition}{向量的运算}{}
-    设\(\bs{x} = (x_1, x_2, \cdots, x_n)^{\top} \in \R^n\)，\(\bs{y} = (y_1, y_2, \cdots, y_n)^{\top} \in \R^n\)，则
+与一元微积分区分函数的“极小值”（局部概念）与“最小值”（全局概念）类似，多元数学规划严格区分局部最优解与全局最优解. 
 
-    \begin{indenu}
-        \item {\bf 向量的内积运算}：\(\bs{x}^{\top} \bs{y} = \bs{y}^{\top} \bs{x} = \displaystyle \sum_{i=1}^n x_iy_i\)；
-        \item {\bf 向量长度}：\(\| \bs{x} \| = \sqrt{\bs{x}^{\top} \bs{x}} = \sqrt{\displaystyle \sum_{i=1}^n x_i^2}\)；
-        \item {\bf 两点间距离}：\(\| \bs{x} - \bs{y} \|\). 
-    \end{indenu}
+\begin{definition}{全局最优解、最优值}{}
+    若对于 \(\bs{x}^* \in S\)，满足
+    \[
+        f(\bs{x}^*) \le f(\bs{x}), \quad \forall \bs{x} \in S
+    \]
+    则称 \(\bs{x}^*\) 为 \((f\ S)\) 的\textbf{全局最优解}（简称最优解），记作 g.opt.（简记为 opt.）. 
+    称此时的函数值 \(f(\bs{x}^*)\) 为 \((f\ S)\) 的\textbf{最优值}（最优目标函数值）. 
 \end{definition}
 
-\begin{theorem}{三角不等式}{}
-    \(\forall \bs{x}, \bs{y} \in \R^n\)，有
-    \begin{equation}
-        \| \bs{x}+\bs{y} \| \le \| \bs{x} \| + \| \bs{y} \|
-    \end{equation}
-\end{theorem}
-
-\begin{proof}
-    对左式和右式分别平方后相减，有
-    \begin{align*}
-        \text{左式}^2 - \text{右式}^2 
-        & = (\bs{x}+\bs{y})^{\top}(\bs{x}+\bs{y}) - (\bs{x}^{\top}\bs{x} + \bs{y}^{\top}\bs{y} + 2 \| \bs{x} \| \| \bs{y} \|) \\
-        & = (\bs{x}^{\top}\bs{x} + \bs{y}^{\top}\bs{y} + 2\bs{x}^{\top}\bs{y}) - (\bs{x}^{\top}\bs{x} + \bs{y}^{\top}\bs{y} + 2 \| \bs{x} \| \| \bs{y} \|) \\
-        &= 2(\bs{x}^{\top}\bs{y} - \| \bs{x} \| \| \bs{y} \|)
-    \end{align*}
-    也即只需证明柯西不等式
-    \begin{equation*}
-        \bs{x}^{\top}\bs{y} \le \| \bs{x} \| \| \bs{y} \|
-    \end{equation*}
-    成立即可. 
-    于是我们构造关于\(t\)的方程
-    \begin{equation*}
-        \| \bs{x} +t\bs{y} \|^2 = \bs{y}^{\top}\bs{y}t^2 + 2 \bs{x}^{\top}\bs{y}t + \bs{x}^{\top}\bs{x} = 0
-    \end{equation*}
-    显然由于向量的模长一定非负，故该方程至多有一个解，也即该二次方程的判别式
-    \begin{equation*}
-        \Delta =  4 (\bs{x}^{\top}\bs{y})^2 - 4 (\bs{x}^{\top}\bs{x})(\bs{y}^{\top}\bs{y}) \le 0
-    \end{equation*}
-    从而柯西不等式得证，从而原不等式得证. 
-\end{proof}
-
-\begin{definition}{点列的收敛}{}
-    设\(\{\bs{x}^{(n)}\}\)是定义在\(\R^n\)上的点列，若\(\exists \bs{x} \in\R^n\)，使得\(\displaystyle\lim_{n\to\infty}\| \bs{x}^{(n)} - \bs{x} \| = 0\)，则称点列\(\{\bs{x}^{(n)}\}\)收敛到\(\bs{x}\)，记作
-    \begin{equation*}
-        \lim_{n\to\infty} \bs{x}^{(n)} = \bs{x}
-    \end{equation*}
+\begin{definition}{局部最优解}{}
+    若对于 \(\bs{x}^* \in S\)，存在 \(\bs{x}^*\) 的某个邻域 \(U(\bs{x}^*)\)，使得
+    \[
+        f(\bs{x}^*) \le f(\bs{x}), \quad \forall \bs{x} \in S \cap U(\bs{x}^*)
+    \]
+    则称 \(\bs{x}^*\) 为 \((f\ S)\) 的\textbf{局部最优解}，记作 l.opt.. 
 \end{definition}
 
-\begin{definition}{向量的大小关系}{}
-    设\(\bs{x}, \bs{y} \in \R^n\)，若\(\forall i \in \{ 1, 2, \cdots ,n \}\)，都有\(x_i \le y_i\)，则称\(\bs{x} \le \bs{y}\). 
-    类似可规定\(\bs{x} \ge \bs{y}\)，\(\bs{x} < \bs{y}\)，\(\bs{x} > \bs{y}\). 
-\end{definition}
+在上述两个定义中，若当 \(\bs{x} \neq \bs{x}^*\) 时不等式严格成立（即 \(f(\bs{x}^*) < f(\bs{x})\)），则分别称 \(\bs{x}^*\) 为 \((f\ S)\) 的\textbf{严格全局最优解}和\textbf{严格局部最优解}. 
 
-显然，在如上定义中，\((\R^n, \le)\)并不是全序集（证明略）. 
-特别地，\(\bs{x} \le \bs{0} \Leftrightarrow \forall i \in \{ 1, 2, \cdots ,n \}, x_i \le 0\). 
-
-\begin{theorem}{}{}
-    设\(\bs{x}, \bs{y} \in \R^n\)，若\(\forall \bs{y} \ge \bs{0}\)，都有\(\bs{x}^{\top}\bs{y} \le \alpha\)，则有\(\bs{x} \le \bs{0}\)且\(\alpha \ge 0\). 
-\end{theorem}
-
-\begin{proof}
-    取\(\bs{y} = \bs{0}\)，则\(\bs{x}^{\top}\bs{y} = 0\)，从而\(\bs{x}^{\top}\bs{y}\)的上界\(\alpha \ge 0\). 
-    假设\(\bs{x} \le 0\)不成立，则\(\exists i \in \{1, 2, \cdots, n\}\)，使得\(x_i > 0\). 
-    令\(y_i \to +\infty\)，则有\(\bs{x}^{\top}\bs{y} \to +\infty\)，从而与\(\bs{x}^{\top}\bs{y}\)有上界\(\alpha\)矛盾，故必有\(\bs{x} \le \bs{0}\). 
-\end{proof}
-
-该命题还有以下等价表述：
-\begin{itemize}
-    \item 若\(\forall \bs{y} \le \bs{0}\)，都有\(\bs{x}^{\top}\bs{y} \le \alpha\)，则有\(\bs{x} \ge \bs{0}\)且\(\alpha \ge 0\)；
-    \item 若\(\forall \bs{y} \ge \bs{0}\)，都有\(\bs{x}^{\top}\bs{y} \ge \alpha\)，则有\(\bs{x} \ge \bs{0}\)且\(\alpha \le 0\)；
-    \item 若\(\forall \bs{y} \le \bs{0}\)，都有\(\bs{x}^{\top}\bs{y} \ge \alpha\)，则有\(\bs{x} \le \bs{0}\)且\(\alpha \le 0\). 
-\end{itemize}
+\begin{note}{局部最优解与全局最优解的关系}{}
+    由定义可知，全局最优解一定是局部最优解，但局部最优解未必是全局最优解. 在后续章节中，基于微积分导数（梯度与 Hesse 矩阵）构造的数值迭代算法，在每一步仅能获取当前迭代点邻域内的局部信息，因而一般只能保证收敛到局部最优解（或驻点）. 只有当问题具有特定的全局结构——例如第 1.6 节将讨论的\textbf{凸规划}（包括第 2 章的线性规划）——局部最优解才必然成为全局最优解. 
+\end{note}

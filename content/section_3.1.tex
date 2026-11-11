@@ -1,30 +1,30 @@
 \section{常用的搜索算法结构}
 
+求解非线性最优化问题的迭代算法通常从初始点 \(\bs{x}^{(1)}\) 出发，逐步生成点列 \(\{\bs{x}^{(k)}\}\). 在具体构造各类算法之前，需要明确衡量算法性能的两个基本问题：第一，点列 \(\{\bs{x}^{(k)}\}\) 在什么条件下收敛到最优解或候选解集（收敛性）；第二，当点列收敛时，误差 \(\|\bs{x}^{(k)} - \bs{x}^*\|\) 随迭代步数 \(k\) 衰减的快慢程度如何（收敛速度）. 
+
 \subsection{算法的收敛性}
 
-在非线性规划问题中，为了研究算法的有效性，在此引入迭代算法的收敛性定义：
 \begin{definition}{理想收敛性}{}
-    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)， \( \bs{x}^* \in S \) 是g.opt.，则当下列情况之一成立时，称\textbf{算法收敛}到最优解 \( \bs{x}^* \)：
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)， \( \bs{x}^* \in S \) 是 g.opt.，则当下列情况之一成立时，称\textbf{算法收敛}到最优解 \( \bs{x}^* \)：
     \begin{romlist}
         \item \( \bs{x}^* \in \{ \bs{x}^{(k)} \} \) ；
         \item \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，但是 \( \displaystyle\lim_{k\to\infty} \bs{x}^{(k)} = \bs{x}^* \). 
     \end{romlist}
 \end{definition}
 
-但是由于非线性规划问题的复杂性，算法通常难以达到理想收敛性，实用中建立下列收敛性概念：
+由于一般非凸规划问题可能存在多个局部极值点或驻点，仅凭局部导数信息的算法通常难以保证直接收敛到唯一的全局最优解 \(\bs{x}^*\). 因此在实际分析中，常将具有特定最优性特征的点集记为解集 \(S^*\)，引入如下实用收敛性概念：
 
 \begin{definition}{实用收敛性}{}
-    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)，解集 \( S^* \neq \varnothing \) ，则下列情况之一成立时，称\textbf{算法收敛}到最优解 \( \bs{x}^* \)：
+    设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \)，解集 \( S^* \neq \varnothing \) ，则当下列情况之一成立时，称\textbf{算法收敛}到解集 \( S^* \)：
     \begin{romlist}
         \item \( \exists k \in \N^* \) 使得 \( \bs{x}^{(k)} \in S^* \) ；
         \item \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \not\in S^* \) ，但是 \( \displaystyle\lim_{k\to\infty} \bs{x}^{(k)} \in S^* \). 
     \end{romlist}
 \end{definition}
 
-需要说明的是，解集就是具有某种性质的点的集合，例如可以令 \( S^* = \{ \bs{x} \mid \bs{x} \text{ 是g.opt.}  \} \) ，\( S^* = \{ \bs{x} \mid \bs{x} \text{ 是l.opt.}  \} \) ， \( S^* = \{ \bs{x} \mid \nabla f(\bs{x}) = \bs{0} \) ， \( S^* = \{ \bs{x} \mid f(\bs{x}) \le \beta \} \) （这里 \( \beta \) 是某种阈值）. 
+这里的解集 \(S^*\) 可以根据问题性质选取，例如 \( S^* = \{ \bs{x} \in S \mid \bs{x} \text{ 是 g.opt.} \} \)、\( S^* = \{ \bs{x} \in S \mid \bs{x} \text{ 是 l.opt.} \} \)、无约束问题中的驻点集 \( S^* = \{ \bs{x} \in \R^n \mid \nabla f(\bs{x}) = \bs{0} \} \)，或满足给定目标阈值的水平集 \( S^* = \{ \bs{x} \in S \mid f(\bs{x}) \le \beta \} \). 
 
-由于算法性能的不同，导致随着初始点的选取的不同，算法的收敛性也有差异. 
-由此引入算法的收敛性如下：
+根据算法收敛性对初始点 \(\bs{x}^{(1)}\) 选取位置的依赖程度，可进一步区分全局收敛与局部收敛：
 
 \begin{definition}{全局收敛、局部收敛}{}
     设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \) ，
@@ -34,32 +34,49 @@
     \end{indenu}
 \end{definition}
 
+\begin{note}{“全局收敛”与“收敛到全局最优解”的区别}{}
+    在最优化术语中，“全局收敛”（Global Convergence）是指\textbf{初始点 \(\bs{x}^{(1)}\) 可以任意选取}而算法均能收敛到解集 \(S^*\)（例如收敛到某个驻点或局部极小点），并不意味着极限点一定是全局最优解（Global Optimum）. 
+\end{note}
+
 \subsection{收敛速度}
 
-同样由于算法性能的不同，导致不同的算法即使可能都收敛至解 \( \bs{x}^* \) ，要达到相同精度，它们的迭代步数也不相同. 
-由此引入算法的收敛速度如下：
+不同算法即便都能收敛到解 \(\bs{x}^*\)，达到相同精度所需的迭代步数也可能相差悬殊. 为了定量比较算法在渐近阶段的效率，通过考察相邻两步误差范数 \(\|\bs{x}^{(k+1)} - \bs{x}^*\|\) 与 \(\|\bs{x}^{(k)} - \bs{x}^*\|\) 的比值极限定义收敛速度：
 
 \begin{definition}{收敛速度}{}
     设迭代算法产生点列 \( \{ \bs{x}^{(k)} \} \subseteq S \) ，收敛到解 \( \bs{x}^* \) ，且 \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，则：
     \begin{indenu}
-        \item \textbf{线性收敛}：当 \( k \) 充分大时，有 \( \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} < 1 \) ；
+        \item \textbf{线性收敛}：存在常数 \(0 < c < 1\)，使得当 \( k \) 充分大时，有 \( \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} \le c < 1 \) ；
         \item \textbf{超线性收敛}： \( \displaystyle \lim_{k\to\infty} \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} = 0 \) ；
         \item \textbf{二阶收敛}： \( \exists \alpha > 0 \) ，使得当 \( k \) 充分大时，有 \( \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert^2} < \alpha \) .
     \end{indenu}
 \end{definition}
 
-\textbf{注解}：这里的线性、超线性怎么理解呢？
-我们只需要把这里的条件换一个等价写法，也就是说：
-\textbf{线性收敛}等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = O(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert) \) ，大致成一个线性关系；
-\textbf{超线性收敛}等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = o(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert) \) ，这个差值比线性要小，所以说叫超线性；
-\textbf{二阶收敛}同理，其等价于 \( \Vert \bs{x}^{(k+1)} - \bs{x}^* \Vert = O(\Vert \bs{x}^{(k)} - \bs{x}^* \Vert^2) \) ，大致成一个二阶关系. 
+\begin{note}{收敛阶数的渐近含义}{}
+    用微积分中的渐近记号表示，\textbf{线性收敛}意味着单步误差按固定比例缩减，即 \(\|\bs{x}^{(k+1)} - \bs{x}^*\| = O(\|\bs{x}^{(k)} - \bs{x}^*\|)\)（系数小于 \(1\)）；\textbf{超线性收敛}等价于 \(\|\bs{x}^{(k+1)} - \bs{x}^*\| = o(\|\bs{x}^{(k)} - \bs{x}^*\|)\)，即收敛比趋于 \(0\)；\textbf{二阶收敛}等价于 \(\|\bs{x}^{(k+1)} - \bs{x}^*\| = O(\|\bs{x}^{(k)} - \bs{x}^*\|^2)\)，在接近 \(\bs{x}^*\) 时每迭代一步，近似解的有效数字位数大约翻倍. 
+\end{note}
 
-\begin{theorem}{}{}
-    设算法点列 \( \{ \bs{x}^{(k)} \} \) 超线性收敛于 \( \bs{x}^* \) ，且 \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，则 \( \displaystyle \lim_{k\to\infty} \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^{(k)} \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} = 1 \)
+\begin{theorem}{超线性收敛的渐近性质}{}
+    设算法点列 \( \{ \bs{x}^{(k)} \} \) 超线性收敛于 \( \bs{x}^* \) ，且 \( \forall k \in \N^*\) 都有 \( \bs{x}^{(k)} \neq \bs{x}^* \) ，则 \( \displaystyle \lim_{k\to\infty} \frac{\Vert \bs{x}^{(k+1)} - \bs{x}^{(k)} \Vert}{\Vert \bs{x}^{(k)} - \bs{x}^* \Vert} = 1 \). 
 \end{theorem}
 
 \begin{proof}
-    
+    由三角不等式，对任意点列有
+    \[
+        \|\bs{x}^{(k)} - \bs{x}^*\| - \|\bs{x}^{(k+1)} - \bs{x}^*\| \le \|\bs{x}^{(k+1)} - \bs{x}^{(k)}\| \le \|\bs{x}^{(k)} - \bs{x}^*\| + \|\bs{x}^{(k+1)} - \bs{x}^*\|
+    \]
+    由于 \( \bs{x}^{(k)} \neq \bs{x}^* \)，两端同除以 \( \|\bs{x}^{(k)} - \bs{x}^*\| > 0 \)，得
+    \[
+        1 - \frac{\|\bs{x}^{(k+1)} - \bs{x}^*\|}{\|\bs{x}^{(k)} - \bs{x}^*\|} \le \frac{\|\bs{x}^{(k+1)} - \bs{x}^{(k)}\|}{\|\bs{x}^{(k)} - \bs{x}^*\|} \le 1 + \frac{\|\bs{x}^{(k+1)} - \bs{x}^*\|}{\|\bs{x}^{(k)} - \bs{x}^*\|}
+    \]
+    由超线性收敛的定义，收敛比满足
+    \[
+        \lim_{k \to \infty} \frac{\|\bs{x}^{(k+1)} - \bs{x}^*\|}{\|\bs{x}^{(k)} - \bs{x}^*\|} = 0
+    \]
+    根据极限的夹挤准则，两端极限均为 1，从而
+    \[
+        \lim_{k\to\infty} \frac{\|\bs{x}^{(k+1)} - \bs{x}^{(k)}\|}{\|\bs{x}^{(k)} - \bs{x}^*\|} = 1
+    \]
+    命题得证. 
 \end{proof}
 
 \subsection{线性搜索算法}
@@ -97,6 +114,8 @@
 
 \subsection{二次终结性}
 
+由多元函数的二阶 Taylor 展开式可知，任何二阶连续可微的目标函数在严格局部极小点邻域内，都可以用一个对称正定二次函数精确逼近. 因此，一个优化算法能否在有限步内求出正定二次函数的极小值点，是衡量该算法在极小点附近收敛性能的重要标准. 
+
 \begin{definition}{二次终结性}{}
     若一个算法用于解正定二次函数（即 \( f(\bs{x}) = \frac{1}{2} \bs{x}^{\top} \bs{Ax} - \bs{c}^{\top} \bs{x} \) ，其中 \( \bs{A} \) 为对称正定阵）的无约束极小时，\textbf{有限步迭代}可达最优解，则称该算法具有\textbf{二次终结性}. 
 \end{definition}
@@ -113,12 +132,28 @@
 
 特别地，当 \( \bs{A} = \bs{I} \) 时， \( \bs{d}^{(1)\top}\bs{Ad}^{(2)} = \bs{d}^{(1)\top}\bs{d}^{(2)} = 0 \) ，即 \( \bs{d}^{(1)}, \bs{d}^{(2)}\) 正交. 
 
-\begin{theorem}{}{}
+\begin{theorem}{共轭向量组的线性无关性}{}
     设 \( \bs{A}_{n \times n} \) 是对称正定的， \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \in \R^n \) 且均非零，若 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 是关于矩阵 \( \bs{A} \) 的共轭向量组，则 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 线性无关. 
 \end{theorem}
 
 \begin{proof}
-    
+    设存在实常数 \( \alpha_1, \alpha_2, \cdots, \alpha_m \in \R \)，使得
+    \[
+        \sum_{i=1}^m \alpha_i \bs{d}^{(i)} = \bs{0}
+    \]
+    任取指标 \( j \in \{1, 2, \dots, m\} \)，在等式两端左乘向量 \( (\bs{d}^{(j)})^{\top} \bs{A} \)，由内积分配律，有
+    \[
+        (\bs{d}^{(j)})^{\top} \bs{A} \left( \sum_{i=1}^m \alpha_i \bs{d}^{(i)} \right) = \sum_{i=1}^m \alpha_i (\bs{d}^{(j)})^{\top} \bs{A} \bs{d}^{(i)} = 0
+    \]
+    因为向量组关于 \( \bs{A} \) 两两共轭，故当 \( i \neq j \) 时，有 \( (\bs{d}^{(j)})^{\top} \bs{A} \bs{d}^{(i)} = 0 \). 
+    于是上述求和中仅保留 \( i = j \) 的一项，即
+    \[
+        \alpha_j (\bs{d}^{(j)})^{\top} \bs{A} \bs{d}^{(j)} = 0
+    \]
+    由于矩阵 \( \bs{A} \) 对称正定，且 \( \bs{d}^{(j)} \neq \bs{0} \)，必有二次型 \( (\bs{d}^{(j)})^{\top} \bs{A} \bs{d}^{(j)} > 0 \). 
+    因此必有 \( \alpha_j = 0 \). 
+    由 \( j \) 的任意性，可知 \( \alpha_1 = \alpha_2 = \cdots = \alpha_m = 0 \). 
+    根据线性无关的定义，向量组 \( \bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)} \) 线性无关. 
 \end{proof}
 
 \begin{theorem}{}{}
@@ -132,7 +167,36 @@
 \end{theorem}
 
 \begin{proof}
-    
+    对任意 \( \bs{x} \in V \)，存在 \( \bs{\mu} = (\mu_1, \dots, \mu_m)^{\top} \) 使得 \( \bs{x} = \bs{x}^{(1)} + \sum_{i=1}^m \mu_i \bs{d}^{(i)} \). 
+    由于 \( \bs{x}^{(m+1)} = \bs{x}^{(1)} + \sum_{i=1}^m \lambda_i \bs{d}^{(i)} \)，故 \( \bs{x} - \bs{x}^{(m+1)} \in \text{span}\{\bs{d}^{(1)}, \dots, \bs{d}^{(m)}\} \). 
+    正定二次函数 \( f(\bs{x}) = \frac{1}{2}\bs{x}^{\top}\bs{Ax} - \bs{b}^{\top}\bs{x} \) 的梯度为 \( \nabla f(\bs{x}) = \bs{Ax} - \bs{b} \). 
+    由一维精确搜索，在每一步迭代点处，梯度与当步搜索方向正交：
+    \[
+        \nabla f(\bs{x}^{(k+1)})^{\top} \bs{d}^{(k)} = 0, \quad k = 1, 2, \dots, m
+    \]
+    对于最终点 \( \bs{x}^{(m+1)} \)，任取 \( k \in \{1, \dots, m\} \)，注意到
+    \[
+        \bs{x}^{(m+1)} = \bs{x}^{(k+1)} + \sum_{j=k+1}^m \lambda_j \bs{d}^{(j)}
+    \]
+    两端乘以 \( \bs{A} \) 得到梯度关系：
+    \[
+        \nabla f(\bs{x}^{(m+1)}) = \nabla f(\bs{x}^{(k+1)}) + \sum_{j=k+1}^m \lambda_j \bs{Ad}^{(j)}
+    \]
+    将上式与 \( \bs{d}^{(k)} \) 作内积：
+    \[
+        \nabla f(\bs{x}^{(m+1)})^{\top} \bs{d}^{(k)} = \nabla f(\bs{x}^{(k+1)})^{\top} \bs{d}^{(k)} + \sum_{j=k+1}^m \lambda_j (\bs{d}^{(j)})^{\top}\bs{A}\bs{d}^{(k)}
+    \]
+    由于第一项为 0，且当 \( j > k \) 时由共轭性知 \( (\bs{d}^{(j)})^{\top}\bs{A}\bs{d}^{(k)} = 0 \)，故
+    \[
+        \nabla f(\bs{x}^{(m+1)})^{\top} \bs{d}^{(k)} = 0, \quad \forall k = 1, 2, \dots, m
+    \]
+    这表明点 \( \bs{x}^{(m+1)} \) 处的梯度垂直于流形 \( V \) 的整个平行子空间. 
+    由多元函数 Taylor 展开，对任意 \( \bs{x} \in V \) 且 \( \bs{x} \neq \bs{x}^{(m+1)} \)，有
+    \[
+        f(\bs{x}) = f(\bs{x}^{(m+1)}) + \nabla f(\bs{x}^{(m+1)})^{\top} (\bs{x} - \bs{x}^{(m+1)}) + \frac{1}{2}(\bs{x} - \bs{x}^{(m+1)})^{\top} \bs{A} (\bs{x} - \bs{x}^{(m+1)})
+    \]
+    其中第一阶导数内积项为 0，而由于 \( \bs{A} \) 正定，第三项二次型严格大于 0. 
+    因此 \( f(\bs{x}) > f(\bs{x}^{(m+1)}) \)，说明 \( \bs{x}^{(m+1)} \) 是目标函数在 \( V \) 上的唯一极小值解. 
 \end{proof}
 
 由此可以看出，二次终结性实际上等价于\textbf{共轭向量+精确线性搜索}. 

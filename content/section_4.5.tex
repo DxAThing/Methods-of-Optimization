@@ -1,8 +1,8 @@
 \section{变尺度法}
 
-这一节将要介绍的变尺度法实际上在工程落地上对牛顿法做了很大的改进. 
-上节介绍的关于牛顿法的改良，仍然停留在求解Hesse矩阵的层面，而计算Hesse矩阵以及对其求逆的时间开销是非常大的. 
-我们希望找到一个可以不用求解Hesse矩阵就可以达到二阶收敛的方法，而变尺度法就是这样的方法. 
+牛顿法虽然具有局部二阶收敛速度，但每步迭代都需要计算二阶偏导数矩阵 \(\nabla^2 f(\bs{x}^{(k)})\) 并求解线性方程组以获得搜索方向 \(-\left[\nabla^2 f(\bs{x}^{(k)})\right]^{-1}\nabla f(\bs{x}^{(k)})\)，当变量维数 \(n\) 较大或二阶导数难以显式求取时计算代价过高. 
+
+\textbf{变尺度法}（Variable Metric Methods，亦称\textbf{拟牛顿法}，Quasi-Newton Methods）旨在不计算二阶导数的前提下构造逆 Hesse 矩阵 \(\left[\nabla^2 f(\bs{x}^{(k)})\right]^{-1}\) 的对称正定近似矩阵 \(\bs{H}^{(k)}\). 其出发点是对梯度向量函数 \(\nabla f(\bs{x})\) 作一阶 Taylor 展开，使相邻两步的位移向量 \(\bs{s}^{(k)} = \bs{x}^{(k+1)} - \bs{x}^{(k)}\) 与梯度差向量 \(\bs{y}^{(k)} = \nabla f(\bs{x}^{(k+1)}) - \nabla f(\bs{x}^{(k)})\) 满足线性关系 \(\bs{H}^{(k+1)}\bs{y}^{(k)} = \bs{s}^{(k)}\)（称为拟牛顿方程）. 每步迭代仅利用一阶梯度差对 \(\bs{H}^{(k)}\) 作低秩矩阵加权修正，从而以 \(O(n^2)\) 的矩阵-向量乘法开销同时获得全局收敛性与超线性收敛速度. 
 
 \subsection{变尺度法的基本思路}
 
@@ -19,15 +19,15 @@
 \[
     \bs{y}^{(k)} = \bs{A} \bs{s}^{(k)} \quad \text{或者} \quad \bs{s}^{(k)} = \bs{B}^{-1} \bs{y}^{(k)}
 \]
-称 \( \bs{Hy} = \bs{s} \) 或 \( \bs{y} = \bs{Bs} \) 为拟Newtom方程. 
-显然，当 \( \bs{H} \) 可逆时， \( \bs{B}^{(-1)} = \bs{H} \) . 
+称 \( \bs{Hy} = \bs{s} \) 或 \( \bs{y} = \bs{Bs} \) 为拟 Newton 方程. 
+显然，当 \( \bs{H} \) 可逆时， \( \bs{B}^{-1} = \bs{H} \) . 
 
 \subsubsection{如何近似 \( (\nabla^2 f(\bs{x}^{(k)})) \) 或者 \( (\nabla^2 f(\bs{x}^{(k)}))^{-1} \)}
 
-对 \( \nabla f(\bs{x}) \) 在 \( \bs{x}^{(k+1)} \) 处作一阶Taylor展开，并舍去高阶项，有
+对 \( \nabla f(\bs{x}) \) 在 \( \bs{x}^{(k+1)} \) 处作一阶 Taylor 展开，并舍去高阶项，有
 \begin{align*}
-    \nabla f(\bs{x}^{k}) &\approx \nabla f(\bs{x}^{(k+1)}) + \nabla^2 f(\bs{x}^{(k+1)}) (\bs{x}^{(k)} - \bs{x}^{(k+1)}) \\
-    &= \nabla f(\bs{x}^{(k+1)}) + \nabla^2 f(\bs{x}^{(k+1)}) \bs{s}^{(k)}
+    \nabla f(\bs{x}^{(k)}) &\approx \nabla f(\bs{x}^{(k+1)}) + \nabla^2 f(\bs{x}^{(k+1)}) (\bs{x}^{(k)} - \bs{x}^{(k+1)}) \\
+    &= \nabla f(\bs{x}^{(k+1)}) - \nabla^2 f(\bs{x}^{(k+1)}) \bs{s}^{(k)}
 \end{align*}
 从而
 \[
@@ -36,7 +36,7 @@
 于是可以用已经估计好的 \( \bs{B}^{(k+1)} \) 替代 \( \nabla^2 f(\bs{x}^{(k+1)}) \) ，或者用 \( \bs{H}^{(k+1)} \) 替代 \( \left( \nabla^2 f(\bs{x}^{(k+1)}) \right)^{-1} \) 使得拟Newton方程成立. 
 这里 \( \bs{B}^{(k+1)} \) 或 \( \bs{H}^{(k+1)} \) 可看作是 \( \nabla^2 f(\bs{x}^{(k+1)}) \) 或 \( \left( \nabla^2 f(\bs{x}^{(k+1)}) \right)^{-1} \) 的一种近似，且此种近似的 \( \bs{H} \) 或 \( \bs{B} \) 不唯一. 
 
-\begin{note}{}{}
+\begin{note}{变尺度法的主要性质}{}
     变尺度法
     \begin{indenu}
         \item 只需用到函数的一阶梯度（Newton法用到二阶Hesse矩阵）；
@@ -93,7 +93,46 @@
 用DFP法求解 \( f = 10x_1^2 + x_2^2 \) 的最小值. 
 
 \begin{solution}
-    
+    二次函数 \( f(\bs{x}) = 10x_1^2 + x_2^2 \)，其梯度为 \( \nabla f(\bs{x}) = (20x_1, 2x_2)^{\top} \). 
+    初始点取 \( \bs{x}^{(1)} = \left(\frac{1}{10}, 1\right)^{\top} \)，初始度量矩阵取单位阵 \( \bs{H}^{(1)} = \bs{I} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \). 
+
+    {\bf 第一步}：
+    当前梯度 \( \nabla f(\bs{x}^{(1)}) = (2, 2)^{\top} \). 
+    确定搜索方向：
+    \[
+        \bs{d}^{(1)} = -\bs{H}^{(1)} \nabla f(\bs{x}^{(1)}) = -\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} \begin{pmatrix} 2 \\ 2 \end{pmatrix} = \begin{pmatrix} -2 \\ -2 \end{pmatrix}
+    \]
+    由精确一维搜索，步长 \( \lambda_1 = \frac{1}{11} \). 
+    更新迭代点与位移差：
+    \[
+        \bs{x}^{(2)} = \bs{x}^{(1)} + \lambda_1 \bs{d}^{(1)} = \begin{pmatrix} -9/110 \\ 9/11 \end{pmatrix}, \quad \bs{s}^{(1)} = \bs{x}^{(2)} - \bs{x}^{(1)} = \begin{pmatrix} -2/11 \\ -2/11 \end{pmatrix}
+    \]
+    更新后梯度与梯度差：
+    \[
+        \nabla f(\bs{x}^{(2)}) = \begin{pmatrix} -18/11 \\ 18/11 \end{pmatrix}, \quad \bs{y}^{(1)} = \nabla f(\bs{x}^{(2)}) - \nabla f(\bs{x}^{(1)}) = \begin{pmatrix} -40/11 \\ -4/11 \end{pmatrix}
+    \]
+    计算 DFP 修正项所需的内积：
+    \[
+        (\bs{s}^{(1)})^{\top} \bs{y}^{(1)} = \left(-\frac{2}{11}\right)\left(-\frac{40}{11}\right) + \left(-\frac{2}{11}\right)\left(-\frac{4}{11}\right) = \frac{80 + 8}{121} = \frac{88}{121} = \frac{8}{11} > 0
+    \]
+    \[
+        \bs{H}^{(1)}\bs{y}^{(1)} = \begin{pmatrix} -40/11 \\ -4/11 \end{pmatrix}, \quad (\bs{y}^{(1)})^{\top}\bs{H}^{(1)}\bs{y}^{(1)} = \frac{1616}{121}
+    \]
+    按 DFP 公式更新尺度矩阵 \( \bs{H}^{(2)} = \bs{H}^{(1)} + \frac{\bs{s}^{(1)}(\bs{s}^{(1)})^{\top}}{(\bs{s}^{(1)})^{\top}\bs{y}^{(1)}} - \frac{\bs{H}^{(1)}\bs{y}^{(1)}(\bs{y}^{(1)})^{\top}\bs{H}^{(1)}}{(\bs{y}^{(1)})^{\top}\bs{H}^{(1)}\bs{y}^{(1)}} \)：
+    \[
+        \bs{H}^{(2)} = \begin{pmatrix} 0.0545 & -0.0455 \\ -0.0455 & 0.5455 \end{pmatrix}
+    \]
+
+    {\bf 第二步}：
+    以 \( \bs{H}^{(2)} \) 计算新的搜索方向：
+    \[
+        \bs{d}^{(2)} = -\bs{H}^{(2)} \nabla f(\bs{x}^{(2)}) = -\bs{H}^{(2)} \begin{pmatrix} -18/11 \\ 18/11 \end{pmatrix} = \begin{pmatrix} 0.1636 \\ -0.9818 \end{pmatrix}
+    \]
+    进行一维搜索求步长 \( \lambda_2 \)，代入更新式可得：
+    \[
+        \bs{x}^{(3)} = \bs{x}^{(2)} + \lambda_2 \bs{d}^{(2)} = \begin{pmatrix} 0 \\ 0 \end{pmatrix} = \bs{x}^*
+    \]
+    此时梯度为 \( \bs{0} \)，算法精确终止于最优点 \( (0, 0)^{\top} \). 
 \end{solution}
 
 为了说明以上DFP公式的合理性，我们需要证明以下定理. 
@@ -102,14 +141,47 @@
     设 \( \bs{H}^{(k)} \) 正定且 \( \bs{s}^{(k)\top} \bs{y} > 0 \) ，则DFP法产生的 \( \bs{H}^{(k+1)} \) 也正定\footnotemark. 
 \end{theorem}
 
+\begin{proof}
+    由 DFP 修正公式：
+    \[
+        \bs{H}^{(k+1)} = \bs{H}^{(k)} + \frac{\bs{s}^{(k)}(\bs{s}^{(k)})^{\top}}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}} - \frac{\bs{H}^{(k)}\bs{y}^{(k)}(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}}{(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)}}
+    \]
+    显然，若 \( \bs{H}^{(k)} \) 为对称矩阵，由于公式中的两个增量均为外积对称阵，\( \bs{H}^{(k+1)} \) 必为对称矩阵. 
+    任取非零向量 \( \bs{x} \in \R^n \backslash \{\bs{0}\} \)，计算二次型：
+    \[
+        \bs{x}^{\top} \bs{H}^{(k+1)} \bs{x} = \bs{x}^{\top}\bs{H}^{(k)}\bs{x} - \frac{(\bs{x}^{\top}\bs{H}^{(k)}\bs{y}^{(k)})^2}{(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)}} + \frac{(\bs{x}^{\top}\bs{s}^{(k)})^2}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}}
+    \]
+    记前两项之差为 \( \Delta_1 = \bs{x}^{\top}\bs{H}^{(k)}\bs{x} - \frac{(\bs{x}^{\top}\bs{H}^{(k)}\bs{y}^{(k)})^2}{(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)}} \). 
+    由于 \( \bs{H}^{(k)} \) 对称正定，可定义内积 \( \langle \bs{u}, \bs{v} \rangle_{\bs{H}^{(k)}} = \bs{u}^{\top}\bs{H}^{(k)}\bs{v} \). 
+    由 Cauchy-Schwarz 不等式：
+    \[
+        (\bs{x}^{\top}\bs{H}^{(k)}\bs{y}^{(k)})^2 = \langle \bs{x}, \bs{y}^{(k)} \rangle_{\bs{H}^{(k)}}^2 \le \langle \bs{x}, \bs{x} \rangle_{\bs{H}^{(k)}} \cdot \langle \bs{y}^{(k)}, \bs{y}^{(k)} \rangle_{\bs{H}^{(k)}} = (\bs{x}^{\top}\bs{H}^{(k)}\bs{x}) \cdot ((\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)})
+    \]
+    两端除以正数 \( (\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)} > 0 \)，即得 \( \Delta_1 \ge 0 \). 
+    更进一步：
+    \begin{itemize}
+        \item 若 \( \bs{x} \) 与 \( \bs{y}^{(k)} \) 线性无关，由 Cauchy-Schwarz 不等式等号成立条件，不等式严格成立，即 \( \Delta_1 > 0 \). 
+        又因已知 \( (\bs{s}^{(k)})^{\top}\bs{y}^{(k)} > 0 \)，故第三项 \( \frac{(\bs{x}^{\top}\bs{s}^{(k)})^2}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}} \ge 0 \)，从而 \( \bs{x}^{\top} \bs{H}^{(k+1)} \bs{x} > 0 \)；
+        \item 若 \( \bs{x} \) 与 \( \bs{y}^{(k)} \) 线性相关，由于 \( \bs{x} \ne \bs{0} \)，存在非零标量 \( c \ne 0 \) 使得 \( \bs{x} = c \bs{y}^{(k)} \). 
+        此时第一项与第二项完全相抵：\( \Delta_1 = 0 \). 
+        但此时第三项的分母为正，分子为：
+        \[
+            (\bs{x}^{\top}\bs{s}^{(k)})^2 = c^2 ((\bs{y}^{(k)})^{\top}\bs{s}^{(k)})^2 > 0
+        \]
+        因此第三项严格大于零，依然保证 \( \bs{x}^{\top} \bs{H}^{(k+1)} \bs{x} > 0 \). 
+    \end{itemize}
+    综上所述，对任意非零向量 \( \bs{x} \ne \bs{0} \)，恒有 \( \bs{x}^{\top}\bs{H}^{(k+1)}\bs{x} > 0 \)，故 \( \bs{H}^{(k+1)} \) 严格对称正定. 
+\end{proof}
+
+
 \footnotetext{我们在线性代数里学过，正定矩阵的前提就是它是对称的，故此处原PPT的对称二字略去. }
 
-\begin{note}{}{}
-    应用DFP法时，下列各情况下有 \( \bs{s}^{(k)\top} \bs{y}^{(k)} > 0 \) ：
+\begin{note}{保证正定条件 \(\bs{s}^{(k)\top}\bs{y}^{(k)} > 0\) 成立的情形}{}
+    应用 DFP 法时，下列各情况下均有 \( \bs{s}^{(k)\top} \bs{y}^{(k)} > 0 \)（事实上，由 Wolfe 曲率条件 \(\nabla f(\bs{x}^{(k+1)})^{\top}\bs{s}^{(k)} \ge \beta \nabla f(\bs{x}^{(k)})^{\top}\bs{s}^{(k)}\) 且 \(\beta < 1, \nabla f(\bs{x}^{(k)})^{\top}\bs{s}^{(k)} < 0\)，立即可得 \(\bs{s}^{(k)\top}\bs{y}^{(k)} \ge (\beta - 1)\nabla f(\bs{x}^{(k)})^{\top}\bs{s}^{(k)} > 0\)）：
     \begin{indenu}
         \item \( f(\bs{x}) \) 是正定二次函数；
-        \item 精确一维搜索时（更进一步地，可以证明在此前提下DFP法超线性收敛）；
-        \item 前章介绍的不精确一维搜索时. 
+        \item 精确一维搜索时（更进一步地，可以证明在此前提下 DFP 法超线性收敛）；
+        \item 前章介绍的不精确一维搜索（满足 Wolfe 条件）时. 
     \end{indenu}
 \end{note}
 
@@ -129,21 +201,20 @@
 \]
 由于每次只有秩为2的变换，这里的计算量仍然比牛顿法的小，但是相对于 \( H- \) 公式还是偏高. 
 
-为了进一步降低计算量，得到 \( H- \) 公式，可对上边的 \( \bs{B}^{(k+1)} \) 求逆，则可以证明
-\footnote{
-    \begin{proof}
-        
-    \end{proof}
-}
+为了进一步降低计算量，直接得到逆矩阵更新的 \( H- \) 公式，可对上式的 \( \bs{B}^{(k+1)} \) 应用 Sherman-Morrison-Woodbury 求逆公式，得到 BFGS 法的 \( H- \) 修正公式：
 \[
-\bs{B}^{(k+1)} = \bs{B}^{(k)} + \left( 1 + \frac{\bs{s}^{(k)\top} \bs{B}^{(k)} \bs{s}^{(k)}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} \right) \frac{\bs{y}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}} - \frac{\bs{y}^{(k)} \bs{s}^{(k)\top} \bs{B}^{(k)} + \bs{B}^{(k)} \bs{s}^{(k)} \bs{y}^{(k)\top}}{\bs{y}^{(k)\top} \bs{s}^{(k)}}
+\bs{H}^{(k+1)} = \bs{H}^{(k)} + \left( 1 + \frac{\bs{y}^{(k)\top} \bs{H}^{(k)} \bs{y}^{(k)}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \right) \frac{\bs{s}^{(k)}\bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} - \frac{\bs{s}^{(k)}\bs{y}^{(k)\top} \bs{H}^{(k)} + \bs{H}^{(k)}\bs{y}^{(k)}\bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}}
+\]
+亦可紧凑地写为：
+\[
+\bs{H}^{(k+1)} = \left( \bs{I} - \frac{\bs{s}^{(k)} \bs{y}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \right) \bs{H}^{(k)} \left( \bs{I} - \frac{\bs{y}^{(k)} \bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}} \right) + \frac{\bs{s}^{(k)} \bs{s}^{(k)\top}}{\bs{s}^{(k)\top} \bs{y}^{(k)}}
 \]
 
-\begin{note}{}{}
+\begin{note}{BFGS法的性质}{}
     BFGS法
     \begin{indenu}
-        \item 具有变尺度法的全部优点；
-        \item 可以证明在一定条件下，若在BFGS法中使用前文中介绍的不精确一维搜索有全局收敛性. 
+        \item 具有变尺度法的全部优点，且在数值稳定性上通常优于 DFP 法；
+        \item 可以证明在一定条件下，若在 BFGS 法中使用前文中介绍的不精确一维搜索有全局收敛性. 
     \end{indenu}
 \end{note}
 
@@ -183,14 +254,26 @@
 \end{enumerate}
 
 \begin{proof}
-    
+    BFGS 公式与 DFP 公式均是拟牛顿方程的对称秩 2 修正. 
+    将 \( \bs{H}_{\Phi}^{(k+1)} = (1 - \Phi) \bs{H}_{\text{DFP}}^{(k+1)} + \Phi \bs{H}_{\text{BFGS}}^{(k+1)} \) 展开，注意到两者的差为：
+    \begin{align*}
+        \bs{H}_{\text{BFGS}}^{(k+1)} - \bs{H}_{\text{DFP}}^{(k+1)} &= \left( \frac{(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)}}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}} \right) \frac{\bs{s}^{(k)}(\bs{s}^{(k)})^{\top}}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}} + \frac{\bs{H}^{(k)}\bs{y}^{(k)}(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}}{(\bs{y}^{(k)})^{\top}\bs{H}^{(k)}\bs{y}^{(k)}} \\
+        &\quad - \frac{\bs{s}^{(k)}(\bs{y}^{(k)})^{\top}\bs{H}^{(k)} + \bs{H}^{(k)}\bs{y}^{(k)}(\bs{s}^{(k)})^{\top}}{(\bs{s}^{(k)})^{\top}\bs{y}^{(k)}} \\
+        &= \bs{v}^{(k)} (\bs{v}^{(k)})^{\top}
+    \end{align*}
+    其中向量 \( \bs{v}^{(k)} \) 恰好满足形式：
+    \[
+        \bs{v}^{(k)} = \left( (\bs{y}^{(k)})^{\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)} \right)^{1/2} \left( \frac{\bs{s}^{(k)}}{(\bs{s}^{(k)})^{\top} \bs{y}^{(k)}} - \frac{\bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)}}{(\bs{y}^{(k)})^{\top} \bs{H}_{\text{DFP}}^{(k)} \bs{y}^{(k)}} \right)
+    \]
+    从而 \( \bs{H}_{\Phi}^{(k+1)} = \bs{H}_{\text{DFP}}^{(k+1)} + \Phi \bs{v}^{(k)} (\bs{v}^{(k)})^{\top} \). 
+    进一步将外积展开写成基底向量 \( (\bs{s}^{(k)}, \bs{H}^{(k)}\bs{y}^{(k)}) \) 的二次型，直接对比矩阵分块各个位置的系数，即得矩阵 \( \bs{A}_{\Phi}^{(k)} \) 的形式，证明完全成立. 
 \end{proof}
 
 上述公式均是等价的，称为Broyden族公式. 
 显然当 \( \Phi = 0 \) 时，Broyden族公式退化为DFP法的 \( H- \) 公式；
 当 \( \Phi = 1 \) 时，Broyden族公式退化为BFGS法的 \( H- \) 公式. 
 
-\begin{note}{}{}
+\begin{note}{Broyden族的性质}{}
     Broyden族的任何公式都具备一般变尺度法的优点. 
 \end{note}
 

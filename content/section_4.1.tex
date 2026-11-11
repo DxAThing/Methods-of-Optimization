@@ -1,19 +1,46 @@
 \section{最优性条件}
 
+在一元微积分中，可微函数 \(f(x)\) 在无约束内部点 \(x^*\) 处取得局部极小值的必要条件是一阶导数 \(f'(x^*) = 0\)（Fermat 引理），二阶必要条件是 \(f''(x^*) \ge 0\)，二阶充分条件是 \(f'(x^*) = 0\) 且 \(f''(x^*) > 0\). 
+
+将上述结论推广到 \(\R^n\) 上的多元无约束极小化问题 \(\min_{\bs{x} \in \R^n} f(\bs{x})\) 时，一阶导数由梯度向量 \(\nabla f(\bs{x}^*)\) 替代，二阶导数的符号由对称 Hesse 矩阵 \(\nabla^2 f(\bs{x}^*)\) 的半正定性与正定性替代. 需要注意的是，一阶条件 \(\nabla f(\bs{x}^*) = \bs{0}\)（称为驻点条件）仅是局部极小点的必要条件而非充分条件：例如二元函数 \(f(x_1, x_2) = x_1^2 - x_2^2\) 在原点 \((0, 0)^{\top}\) 处满足 \(\nabla f(\bs{0}) = \bs{0}\)，但其 Hesse 矩阵 \(\nabla^2 f(\bs{0}) = \operatorname{diag}(2, -2)\) 不定，原点沿 \(x_1\) 轴方向是极小点、沿 \(x_2\) 轴方向却是极大点（这类驻点称为\textbf{鞍点}）. 只有当目标函数为凸函数，或者驻点处的 Hesse 矩阵正定时，才能确保驻点为极小值点. 
+
 \begin{theorem}{极小值点的一阶必要条件}{}
     设 \( f \) 连续可微，若 \( \bs{x}^* \) 是l.opt.，则 \( \nabla f(\bs{x}^*) = 0 \) ，即 \( \bs{x}^* \) 为驻点. 
 \end{theorem}
 
 \begin{proof}
-    
+    任取非零方向 \( \bs{d} \in \R^n \)，构造一元辅助函数
+    \[
+        \varphi(\lambda) = f(\bs{x}^* + \lambda \bs{d})
+    \]
+    由于 \( \bs{x}^* \) 是 \( f \) 的局部极小值点，存在充分小的 \( \delta > 0 \)，使得当 \( |\lambda| < \delta \) 时，恒有 \( \varphi(\lambda) \ge \varphi(0) \). 
+    这说明 \( \lambda = 0 \) 是可微函数 \( \varphi(\lambda) \) 的局部极小值点. 
+    由一元函数微分学 Fermat 引理，必有 \( \varphi'(0) = 0 \). 
+    根据多元复合函数求导法则：
+    \[
+        \varphi'(0) = \lim_{\lambda \to 0} \frac{f(\bs{x}^* + \lambda \bs{d}) - f(\bs{x}^*)}{\lambda} = \nabla^{\top} f(\bs{x}^*) \bs{d} = 0
+    \]
+    由于方向 \( \bs{d} \) 的选取是任意的，特别地，选取 \( \bs{d} = \nabla f(\bs{x}^*) \)，代入上式得
+    \[
+        \nabla^{\top} f(\bs{x}^*) \nabla f(\bs{x}^*) = \|\nabla f(\bs{x}^*)\|^2 = 0 \implies \nabla f(\bs{x}^*) = \bs{0}
+    \]
+    即 \( \bs{x}^* \) 必为驻点. 
 \end{proof}
 
-\begin{theorem}{}{}
-    当 \( f \) 是凸函数时，如果 \( \bs{x}^* \in \R^n \) 是驻点（即 \( \nabla f(\bs{x}^*) = 0 \)），则 \( \bs{x}^* \) 是g.opt..
+\begin{theorem}{凸规划的驻点性质}{}
+    当 \( f \) 是凸函数时，如果 \( \bs{x}^* \in \R^n \) 是驻点（即 \( \nabla f(\bs{x}^*) = 0 \)），则 \( \bs{x}^* \) 是全局极小值点（g.opt.）. 
 \end{theorem}
 
 \begin{proof}
-    
+    由凸函数的一阶充要条件，若 \( f \) 在凸集 \( \R^n \) 上可微且为凸函数，则对任意 \( \bs{x} \in \R^n \)，恒有支撑超平面不等式成立：
+    \[
+        f(\bs{x}) \ge f(\bs{x}^*) + \nabla^{\top} f(\bs{x}^*) (\bs{x} - \bs{x}^*)
+    \]
+    若 \( \bs{x}^* \) 是驻点，即 \( \nabla f(\bs{x}^*) = \bs{0} \)，直接代入上式即得：
+    \[
+        f(\bs{x}) \ge f(\bs{x}^*), \quad \forall \bs{x} \in \R^n
+    \]
+    因此 \( \bs{x}^* \) 是全局极小值点（g.opt.）. 
 \end{proof}
 
 \begin{theorem}{极小值点的二阶必要条件}{}
@@ -21,7 +48,24 @@
 \end{theorem}
 
 \begin{proof}
-    
+    由一阶必要条件可知 \( \nabla f(\bs{x}^*) = \bs{0} \). 
+    任取方向 \( \bs{d} \in \R^n \)，将 \( f(\bs{x}^* + \lambda \bs{d}) \) 在 \( \bs{x}^* \) 处作二阶 Taylor 展开：
+    \[
+        f(\bs{x}^* + \lambda \bs{d}) = f(\bs{x}^*) + \lambda \nabla^{\top} f(\bs{x}^*) \bs{d} + \frac{1}{2} \lambda^2 \bs{d}^{\top} \nabla^2 f(\bs{x}^*) \bs{d} + o(\lambda^2 \|\bs{d}\|^2)
+    \]
+    将 \( \nabla f(\bs{x}^*) = \bs{0} \) 代入，移项得：
+    \[
+        f(\bs{x}^* + \lambda \bs{d}) - f(\bs{x}^*) = \frac{1}{2} \lambda^2 \bs{d}^{\top} \nabla^2 f(\bs{x}^*) \bs{d} + o(\lambda^2 \|\bs{d}\|^2)
+    \]
+    因为 \( \bs{x}^* \) 是局部极小点，当 \( \lambda > 0 \) 充分小时，左端差值非负，两端同除以 \( \lambda^2 > 0 \)：
+    \[
+        \frac{1}{2} \bs{d}^{\top} \nabla^2 f(\bs{x}^*) \bs{d} + \frac{o(\lambda^2 \|\bs{d}\|^2)}{\lambda^2} \ge 0
+    \]
+    令 \( \lambda \to 0^+ \)，高阶无穷小项极限为 0，得到：
+    \[
+        \bs{d}^{\top} \nabla^2 f(\bs{x}^*) \bs{d} \ge 0, \quad \forall \bs{d} \in \R^n
+    \]
+    因此 Hessian 矩阵 \( \nabla^2 f(\bs{x}^*) \) 必为半正定矩阵. 
 \end{proof} 
 
 \begin{theorem}{极小值点的二阶充分条件}{}
@@ -29,7 +73,19 @@
 \end{theorem}
 
 \begin{proof}
-    
+    由 \( \nabla^2 f(\bs{x}^*) \) 对称正定，根据 Rayleigh 商性质，其最小特征值 \( \lambda_{\min} > 0 \)，且对任意 \( \bs{h} \in \R^n \)，有
+    \[
+        \bs{h}^{\top} \nabla^2 f(\bs{x}^*) \bs{h} \ge \lambda_{\min} \|\bs{h}\|^2
+    \]
+    将 \( f(\bs{x}^* + \bs{h}) \) 在 \( \bs{x}^* \) 处作二阶 Taylor 展开，注意到 \( \nabla f(\bs{x}^*) = \bs{0} \)：
+    \begin{align*}
+        f(\bs{x}^* + \bs{h}) - f(\bs{x}^*) &= \frac{1}{2} \bs{h}^{\top} \nabla^2 f(\bs{x}^*) \bs{h} + o(\|\bs{h}\|^2) \\
+        &\ge \frac{1}{2} \lambda_{\min} \|\bs{h}\|^2 + o(\|\bs{h}\|^2) \\
+        &= \|\bs{h}\|^2 \left( \frac{1}{2} \lambda_{\min} + \frac{o(\|\bs{h}\|^2)}{\|\bs{h}\|^2} \right)
+    \end{align*}
+    由于 \( \lim_{\|\bs{h}\| \to 0} \frac{o(\|\bs{h}\|^2)}{\|\bs{h}\|^2} = 0 \)，存在充分小的 \( \delta > 0 \)，使得当 \( 0 < \|\bs{h}\| < \delta \) 时，括号内的量严格大于 \( \frac{1}{4}\lambda_{\min} > 0 \). 
+    从而在去心邻域内恒有 \( f(\bs{x}^* + \bs{h}) > f(\bs{x}^*) \). 
+    这证明了 \( \bs{x}^* \) 是严格局部极小值点. 
 \end{proof}
 
 

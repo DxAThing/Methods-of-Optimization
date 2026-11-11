@@ -1,14 +1,21 @@
 \section{罚函数法}
 
+求解有约束最优化问题的一类基本途径是将其转化为一列无约束最优化子问题，从而直接调用第四章成熟的梯度类或牛顿类算法求解. 根据构造辅助目标函数方式的不同，这类转化方法主要分为三类：
+\begin{itemize}
+    \item \textbf{外点罚函数法}：对违反约束的点赋予正的惩罚项 \(\mu \alpha(\bs{x})\)，当罚参数 \(\mu \to +\infty\) 时，无约束子问题的极小点列通常从可行域外部逐步逼近原问题的最优解；
+    \item \textbf{闸函数法（内点罚函数法）}：针对不等式约束问题，在可行域内部定义趋近边界时发散至 \(+\infty\) 的障碍项 \(\mu B(\bs{x})\)，当参数 \(\mu \to 0^+\) 时，极小点列始终保持在可行域内部并从内侧逼近最优解；
+    \item \textbf{乘子法（增广 Lagrange 乘子法）}：在 Lagrange 函数的基础上加入二次罚项，通过迭代更新 Lagrange 乘子，无需令罚参数 \(\mu \to +\infty\) 即可收敛到原问题的最优解，从而克服单纯增大罚参数引起的 Hesse 矩阵病态问题. 
+\end{itemize}
+
 \subsection{罚函数法的基本思想}
 
-考虑以下有约束最优化问题 \( (f, \bs{g}, \bs{h}) \) 
+考虑标准的非线性有约束最优化问题 \( (f, \bs{g}, \bs{h}) \)：
 \begin{align*}
     \min &\quad f(\bs{x}) \\
-    \text{s.t.} &\quad \bs{g} (\bs{x}) \leq \bs{0} \\
+    \text{s.t.} &\quad \bs{g} (\bs{x}) \le \bs{0} \\
     &\quad \bs{h} (\bs{x}) = \bs{0}
 \end{align*}
-其中 \( f: \R^n \to \R \)， \( \bs{g}: \R^n \to \R^m \) 和 \( \bs{h}: \R^n \to \R^p \) 均为可微函数.
+其中 \( f: \R^n \to \R \)， \( \bs{g}: \R^n \to \R^m \) 和 \( \bs{h}: \R^n \to \R^p \) 均为连续可微函数. 
 
 罚函数法的原理是，将违背约束作为对求最小值的一种惩罚，将约束并入目标函数，从而得到一个辅助的无约束最优化问题. 
 我们构造罚函数
@@ -52,7 +59,30 @@
 \end{align*}
 
 \begin{solution}
-    
+    约束条件写为 \( g(x) = 2 - x \le 0 \)，可行域为 \( S = \{ x \in \R \mid x \ge 2 \} \). 
+    采用二次罚函数，构造外点罚函数辅助无约束极小化问题：
+    \[
+        \min_{x \in \R} P(x, \mu) = x + \mu (\max\{0, 2 - x\})^2
+    \]
+    分段讨论：
+    \begin{itemize}
+        \item 当 \( x \ge 2 \)（可行域内）时，违背量为 0，\( P(x, \mu) = x \)，在 \( x = 2 \) 处取得极小值 2；
+        \item 当 \( x < 2 \)（可行域外）时，违背量为 \( 2 - x > 0 \)，\( P(x, \mu) = x + \mu (2 - x)^2 \). 
+    \end{itemize}
+    对不可行区间的二次函数求一阶驻点：
+    \[
+        \frac{\d P}{\d x} = 1 - 2\mu(2 - x) = 0 \implies 2 - x = \frac{1}{2\mu} \implies x_{\mu} = 2 - \frac{1}{2\mu}
+    \]
+    代入计算此时的辅助函数值：
+    \[
+        P(x_{\mu}, \mu) = 2 - \frac{1}{2\mu} + \mu \left( \frac{1}{2\mu} \right)^2 = 2 - \frac{1}{4\mu} < 2
+    \]
+    因此全局极小点必在不可行域的驻点处取得，即 \( x_{\mu} = 2 - \frac{1}{2\mu} \). 
+    令罚因子 \( \mu \to +\infty \)：
+    \[
+        \lim_{\mu \to +\infty} x_{\mu} = \lim_{\mu \to +\infty} \left( 2 - \frac{1}{2\mu} \right) = 2 = x^*
+    \]
+    极小值序列从可行域外部逐步逼近边界，最终收敛于原问题的最优解 \( x^* = 2 \)，且最优值 \( \lim_{\mu \to \infty} P(x_\mu, \mu) = 2 = f(x^*) \). 
 \end{solution}
 
 \begin{lemma*}{}{}
@@ -66,7 +96,40 @@
 \end{lemma*}
 
 \begin{proof}
+    （1）对任意可行点 \( \bs{x} \in S \)，根据罚函数的性质有 \( \alpha(\bs{x}) = 0 \). 
+    因此对任意 \( \mu \ge 0 \)，恒有
+    \[
+        \theta(\mu) = \inf_{\bs{y} \in \R^n} \{ f(\bs{y}) + \mu \alpha(\bs{y}) \} \le f(\bs{x}) + \mu \alpha(\bs{x}) = f(\bs{x})
+    \]
+    由于上式对一切 \( \bs{x} \in S \) 均成立，两边分别取下确界与上确界，即得：
+    \[
+        \sup_{\mu \ge 0} \theta(\mu) \le \inf_{\bs{x} \in S} f(\bs{x})
+    \]
+
+    （2）设 \( 0 \le \mu_1 < \mu_2 \). 
+    由 \( \bs{x}_{\mu_1}, \bs{x}_{\mu_2} \) 的极小性定义，分别有：
+    \[
+        f(\bs{x}_{\mu_1}) + \mu_1 \alpha(\bs{x}_{\mu_1}) \le f(\bs{x}_{\mu_2}) + \mu_1 \alpha(\bs{x}_{\mu_2})
+    \]
+    \[
+        f(\bs{x}_{\mu_2}) + \mu_2 \alpha(\bs{x}_{\mu_2}) \le f(\bs{x}_{\mu_1}) + \mu_2 \alpha(\bs{x}_{\mu_1})
+    \]
+    将上面两式相加并移项整理，得到
+    \[
+        (\mu_2 - \mu_1) [\alpha(\bs{x}_{\mu_2}) - \alpha(\bs{x}_{\mu_1})] \le 0
+    \]
+    由于 \( \mu_2 - \mu_1 > 0 \)，必有 \( \alpha(\bs{x}_{\mu_2}) \le \alpha(\bs{x}_{\mu_1}) \)，即结论（3）得证（\( \alpha(\bs{x}_\mu) \) 关于 \( \mu \) 单调非增）. 
     
+    再将 \( \alpha(\bs{x}_{\mu_2}) \le \alpha(\bs{x}_{\mu_1}) \) 代入第一个不等式中：
+    \[
+        f(\bs{x}_{\mu_2}) - f(\bs{x}_{\mu_1}) \ge \mu_1 [\alpha(\bs{x}_{\mu_1}) - \alpha(\bs{x}_{\mu_2})] \ge 0 \implies f(\bs{x}_{\mu_2}) \ge f(\bs{x}_{\mu_1})
+    \]
+    故 \( f(\bs{x}_\mu) \) 是单调非减函数. 
+    最后，由于 \( \theta(\mu) = f(\bs{x}_\mu) + \mu \alpha(\bs{x}_\mu) \)，对 \( \mu_2 > \mu_1 \)：
+    \[
+        \theta(\mu_2) \ge f(\bs{x}_{\mu_2}) + \mu_1 \alpha(\bs{x}_{\mu_2}) \ge f(\bs{x}_{\mu_1}) + \mu_1 \alpha(\bs{x}_{\mu_1}) = \theta(\mu_1)
+    \]
+    故 \( \theta(\mu) \) 亦为单调非减函数，全部结论得证. 
 \end{proof}
 
 \begin{theorem}{}{}
@@ -78,9 +141,50 @@
     \end{indenu}
 \end{theorem}
 
+\begin{proof}
+    设原问题存在最优解 \( \bar{\bs{x}} \in S \)，则 \( f(\bar{\bs{x}}) = \inf_{\bs{x} \in S} f(\bs{x}) \)，且按罚函数定义有 \( \alpha(\bar{\bs{x}}) = 0 \). 
+    由引理可知，对任意 \( k \ge 1 \)，恒有
+    \[
+        f(\bs{x}_{\mu_k}) \le \theta(\mu_k) = f(\bs{x}_{\mu_k}) + \mu_k \alpha(\bs{x}_{\mu_k}) \le f(\bar{\bs{x}}) + \mu_k \alpha(\bar{\bs{x}}) = f(\bar{\bs{x}})
+    \]
+    由此不等式链可知：
+    \[
+        0 \le \mu_k \alpha(\bs{x}_{\mu_k}) \le f(\bar{\bs{x}}) - f(\bs{x}_{\mu_k})
+    \]
+    由于 \( \bs{x}_{\mu_k} \to \bs{x}^* \)，且 \( f \) 连续，右侧差值趋于有限极限 \( f(\bar{\bs{x}}) - f(\bs{x}^*) < +\infty \). 
+    由于 \( \mu_k \to +\infty \)，两端除以 \( \mu_k \) 即得：
+    \[
+        0 \le \lim_{k \to \infty} \alpha(\bs{x}_{\mu_k}) \le \lim_{k \to \infty} \frac{f(\bar{\bs{x}}) - f(\bs{x}_{\mu_k})}{\mu_k} = 0 \implies \alpha(\bs{x}^*) = \lim_{k \to \infty} \alpha(\bs{x}_{\mu_k}) = 0
+    \]
+    由罚函数的定义，\( \alpha(\bs{x}) = 0 \) 当且仅当 \( \bs{x} \in S \)，故极限点必为可行点：\( \bs{x}^* \in S \). 
+
+    进而，既然 \( \bs{x}^* \in S \)，必然有 \( f(\bs{x}^*) \ge \inf_{\bs{x} \in S} f(\bs{x}) = f(\bar{\bs{x}}) \). 
+    另一方面，在不等式 \( f(\bs{x}_{\mu_k}) \le f(\bar{\bs{x}}) \) 两端取极限 \( k \to \infty \)，得 \( f(\bs{x}^*) \le f(\bar{\bs{x}}) \). 
+    因此必有 \( f(\bs{x}^*) = f(\bar{\bs{x}}) \)，证明了 \( \bs{x}^* \) 是原问题的最优解. 
+
+    再由夹逼准则，在 \( f(\bs{x}_{\mu_k}) \le \theta(\mu_k) \le f(\bar{\bs{x}}) \) 中令 \( k \to \infty \)，由 \( f(\bs{x}_{\mu_k}) \to f(\bs{x}^*) = f(\bar{\bs{x}}) \)，可得
+    \[
+        \lim_{k \to \infty} \theta(\mu_k) = f(\bar{\bs{x}}) = \inf_{\bs{x} \in S} f(\bs{x})
+    \]
+    结合引理中 \( \theta(\mu) \) 的单调非减性，即得 \( \sup_{\mu \ge 0} \theta(\mu) = \lim_{\mu \to \infty} \theta(\mu) = \inf_{\bs{x} \in S} f(\bs{x}) \). 
+    最后，由 \( \mu_k \alpha(\bs{x}_{\mu_k}) = \theta(\mu_k) - f(\bs{x}_{\mu_k}) \to f(\bar{\bs{x}}) - f(\bs{x}^*) = 0 \)，全部结论得证. 
+\end{proof}
+
+
 \begin{corollary*}{}{}
     在定理条件下，若 \( \exists \mu > 0 \) 使得 \( \alpha(\bs{x}_\mu) = 0 \) ，则 \( \bs{x}_\mu \) 为 opt.
 \end{corollary*}
+
+\begin{proof}
+    若存在某个 \( \mu > 0 \) 使得 \( \alpha(\bs{x}_\mu) = 0 \)，由罚函数的性质，\( \bs{x}_\mu \in S \) 已经严格可行. 
+    代入引理（1）的不等式：
+    \[
+        f(\bs{x}_\mu) = f(\bs{x}_\mu) + \mu \alpha(\bs{x}_\mu) = \theta(\mu) \le \sup_{\mu' \ge 0} \theta(\mu') \le \inf_{\bs{x} \in S} f(\bs{x}) \le f(\bs{x}_\mu)
+    \]
+    上述不等式链两端相等，从而中间各项全取等号，即有 \( f(\bs{x}_\mu) = \inf_{\bs{x} \in S} f(\bs{x}) \). 
+    这表明无需继续增大罚因子 \( \mu \)，当前点 \( \bs{x}_\mu \) 就已经是原问题的精确全局最优解. 
+\end{proof}
+
 
 算法\ref{alg:penalty_function_method} 给出了罚函数法的基本步骤.
 
@@ -148,7 +252,25 @@
 \end{align*}
 
 \begin{solution}
-    
+    约束条件为 \( g(x) = 2 - x \le 0 \)，可行域为 \( S = \{ x \in \R \mid x \ge 2 \} \)，其内点集为 \( S_0 = \{ x \in \R \mid x > 2 \} \). 
+    在 \( S_0 \) 上取倒数闸函数 \( B(x) = -\frac{1}{g(x)} = \frac{1}{x - 2} \)，对障碍参数 \( \mu > 0 \)，构造内点辅助极小化问题：
+    \[
+        \min_{x > 2} \quad F(x, \mu) = x + \frac{\mu}{x - 2}
+    \]
+    在 \( x > 2 \) 上对 \( x \) 求导并令导数为 0：
+    \[
+        \frac{\d F}{\d x} = 1 - \frac{\mu}{(x - 2)^2} = 0 \implies (x - 2)^2 = \mu
+    \]
+    因 \( x \in S_0 \) 要求 \( x > 2 \)，解得唯一内点极小值点为
+    \[
+        x_{\mu} = 2 + \sqrt{\mu} > 2
+    \]
+    此时辅助函数极小值为 \( \theta(\mu) = F(x_{\mu}, \mu) = 2 + 2\sqrt{\mu} \)，障碍惩罚项为 \( \mu B(x_{\mu}) = \sqrt{\mu} \). 
+    令障碍参数 \( \mu \to 0^+ \)，有
+    \[
+        \lim_{\mu \to 0^+} x_{\mu} = \lim_{\mu \to 0^+} (2 + \sqrt{\mu}) = 2 = x^*, \quad \lim_{\mu \to 0^+} \mu B(x_{\mu}) = 0
+    \]
+    可以看到，极小点列 \( x_{\mu} \) 始终保持在可行域内部 \( (2, +\infty) \) 中，随着 \( \mu \to 0^+ \) 从可行域内部单调递减逼近边界最优解 \( x^* = 2 \). 
 \end{solution}
 
 \begin{lemma*}{}{}
@@ -163,11 +285,24 @@
 \end{lemma*}
 
 \begin{proof}
-    
+    设 \( 0 < \mu_1 < \mu_2 \). 
+    由内点子问题最优解的极小性，对任意可行内点 \( \bs{x} \in S_0 \)，有
+    \[
+        f(\bs{x}_{\mu_1}) + \mu_1 B(\bs{x}_{\mu_1}) \le f(\bs{x}_{\mu_2}) + \mu_1 B(\bs{x}_{\mu_2})
+    \]
+    \[
+        f(\bs{x}_{\mu_2}) + \mu_2 B(\bs{x}_{\mu_2}) \le f(\bs{x}_{\mu_1}) + \mu_2 B(\bs{x}_{\mu_1})
+    \]
+    两式相加得：
+    \[
+        (\mu_2 - \mu_1) [B(\bs{x}_{\mu_2}) - B(\bs{x}_{\mu_1})] \le 0
+    \]
+    因 \( \mu_2 > \mu_1 \)，即推得 \( B(\bs{x}_{\mu_2}) \le B(\bs{x}_{\mu_1}) \)，结论（3）得证. 
+    进而仿照罚函数引理的推导，容易验证 \( f(\bs{x}_\mu) \) 与 \( \theta(\mu) \) 均在 \( \mu > 0 \) 上单调非减. 
 \end{proof}
 
 \begin{theorem}{}{}
-    设有约束最优化问题 \( (f, \bs{g}) \) ，条件同引理。
+    设有约束最优化问题 \( (f, \bs{g}) \) ，条件同引理. 
     在引理假设下，设存在单调递减趋于 0 的正数列 \( \{ \mu_k \} \) （即 \( \mu_k \to 0^+ \) ），且点列 \( \{ \bs{x}_{\mu_k} \} \) 收敛于 \( \bs{x}^* \) ，则有：
     \begin{indenu}
         \item \( \displaystyle \min_{\bs{x} \in S} f(\bs{x}) = \lim_{\mu \to 0^+} \theta(\mu) = f(\bs{x}^*) \) ；
@@ -177,14 +312,41 @@
 \end{theorem}
 
 \begin{proof}
-    
+    由点列收敛性 \( \bs{x}_{\mu_k} \to \bs{x}^* \)，且点列严格包含在闭可行域内，故极限点必然可行 \( \bs{x}^* \in S \). 
+    对任意固定的可行内点 \( \bs{y} \in S_0 \)，有
+    \[
+        f(\bs{x}_{\mu_k}) \le f(\bs{x}_{\mu_k}) + \mu_k B(\bs{x}_{\mu_k}) \le f(\bs{y}) + \mu_k B(\bs{y})
+    \]
+    令 \( k \to \infty \)（即 \( \mu_k \to 0^+ \)），由函数的连续性：
+    \[
+        f(\bs{x}^*) \le f(\bs{y})
+    \]
+    由于可行域 \( S \) 是其内点集 \( S_0 \) 的闭包（假设条件），对任意边界点取内点逼近极限，上述不等式对所有 \( \bs{y} \in S \) 均成立. 
+    故 \( \bs{x}^* \) 是原问题的全局最优解，且 \( \lim_{k\to\infty} \mu_k B(\bs{x}_{\mu_k}) = 0 \). 
 \end{proof}
 
-\begin{note}{}{}
-    与罚函数法不同，内点法通常不存在有限终止性质。
-    对于约束有效的边界最优解，必然有 \( B(\bs{x}^*) \to +\infty \) ，因此必须令 \( \mu \to 0^+ \) 才能使得罚项 \( \mu B(\bs{x}) \) 消失。
-    仅仅当最优解位于可行域内部（即无约束极小点）时，才可能在 \( \mu \) 充分小时近似忽略障碍项。
+\begin{note}{内点法的渐近收敛特征}{}
+    与外点罚函数法不同，内点法通常不存在有限终止性质. 
+    对于位于可行域边界上的最优解 \(\bs{x}^* \in \partial S\)，必然有 \( B(\bs{x}) \to +\infty \)（\(\bs{x} \to \bs{x}^*\)），因此必须令障碍参数 \( \mu \to 0^+ \) 才能使得障碍项 \( \mu B(\bs{x}_{\mu}) \) 趋于 \(0\). 
+    仅当原问题的最优解严格位于可行域内部（此时约束不起作用，等价于无约束极小点）时，才可能在 \( \mu \) 充分小时直接逼近该内点最优解. 
 \end{note}
+
+\subsubsection{求初始内点的方法}
+
+闸函数法要求每一次迭代都严格在可行域内部 \( S_0 = \{ \bs{x} \mid g_i(\bs{x}) < 0, i = 1, \dots, m \} \) 中进行，因此寻找一个初始内点 \( \bs{x}^{(1)} \in S_0 \) 是算法启动的关键前提. 
+当初始内点不易直接观察获得时，可按如下步骤求解：
+\begin{indenu}
+    \item 任取初始点 \( \bs{x}^{(1)} \in \R^n \)，置迭代计数器 \( k = 1 \) ；
+    \item 检查当前点处的违背约束指标集 \( I = \{ i \mid g_i(\bs{x}^{(k)}) \ge 0 \} \) ：
+    \begin{indromlist}
+        \item 若 \( I = \emptyset \)，则说明当前点满足全部严格不等式，即 \( \bs{x}^{(k)} \in S_0 \)，已成功找到初始内点，停止计算；
+        \item 若 \( I \neq \emptyset \)，则构造辅助极小化子问题：
+        \[
+            \min_{\bs{x}} \sum_{i \in I} g_i(\bs{x}) \quad \text{s.t.} \quad g_j(\bs{x}) \le 0 \quad (j \notin I)
+        \]
+        求解此辅助问题得到新迭代点 \( \bs{x}^{(k+1)} \)，置 \( k = k + 1 \)，返回步骤（2）继续检验. 若极小化后指标集中约束仍无法严格小于 0，则说明原问题的内点集为空集（\( S_0 = \emptyset \)）. 
+    \end{indromlist}
+\end{indenu}
 
 算法\ref{alg:barrier_function_method} 给出了闸函数法的基本步骤.
 
@@ -207,11 +369,11 @@
     }
 \end{algorithm}
 
-\begin{note}{}{}
-    罚函数法和闸函数法的缺点：
+\begin{note}{罚函数法与闸函数法的数值病态问题}{}
+    外点罚函数法和内点闸函数法存在以下两方面局限：
     \begin{indenu}
-        \item 当罚函数法（闸函数法）的 \( \mu \to \infty \) （\( \mu \to 0^+ \)）时，惩罚项趋于 \( +\infty \cdot 0 \)（\( 0 \cdot +\infty \)）形式，导致计算困难；
-        \item 计算一系列无约束问题，故计算量大。
+        \item \textbf{Hesse 矩阵病态（Ill-conditioning）}：当外点罚函数法的 \( \mu \to +\infty \)（或内点闸函数法的 \( \mu \to 0^+ \)）时，惩罚项 \( \mu \alpha(\bs{x}_{\mu}) \)（或 \( \mu B(\bs{x}_{\mu}) \)）呈 \( +\infty \cdot 0 \)（或 \( 0 \cdot (+\infty) \)）的不定型，子问题目标函数的 Hesse 矩阵在违背约束的法向与切向上的特征值之比（条件数）趋于无穷大，导致无约束子问题在数值上极难精确求解；
+        \item \textbf{计算开销较大}：需要针对一列参数 \(\{\mu_k\}\) 反复求解多个非线性无约束极小化子问题. 
     \end{indenu}
 \end{note}
 
@@ -232,12 +394,20 @@
 其中 \( \bs{\lambda} \in \R^m \) 为 Lagrange 乘子， \( \bs{\mu} \in \R^m \) 为罚因子，这样，不需要令 \( {\mu}_j \to \infty \) ，只要 \( {\mu}_j \) 足够大，就可以通过求 \( L \) 的极小就能得到opt.. 
 下面的定理表明了这一点. 
 
-\begin{theorem}{}{}
-    存在 \( \bs{\mu}' \in \R^m \) ，当 \( \bs{\mu} > \bs{\mu}' \) 时，存在 \( \lambda* \in \R^m \) ，使得原问题 \( (f, \bs{h}, D) \) 的最优解 \( \bs{x}^* \) 也是增广问题 \( (L, D) \) 的严格局部极小值点. 
+\begin{theorem}{乘子法的局部极小值等价性}{}
+    存在阈值 \( \bs{\mu}' > \bs{0} \)，当罚因子满足 \( \bs{\mu} > \bs{\mu}' \) 时，在对偶最优乘子 \( \bs{\lambda}^* \) 下，原约束问题 \( (f, \bs{h}, D) \) 的最优解 \( \bs{x}^* \) 也是增广 Lagrange 问题在 \( D \) 上的严格局部极小值点. 
 \end{theorem}
 
 \begin{proof}
-    
+    设 \( \bs{x}^* \) 为原问题的严格局部极小点，满足约束 \( \bs{h}(\bs{x}^*) = \bs{0} \) 及二阶充分条件：Lagrange 函数 Hessian 阵在切空间 \( S_h = \{ \bs{d} \mid \nabla \bs{h}(\bs{x}^*)^{\top}\bs{d} = \bs{0} \} \) 上严格正定. 
+    考察增广 Lagrange 函数的 Hessian 矩阵：
+    \[
+        \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{\lambda}^*; \mu) = \nabla_{\bs{x}}^2 L_0(\bs{x}^*, \bs{\lambda}^*) + 2\mu \sum_{j=1}^m \nabla h_j(\bs{x}^*) \nabla h_j(\bs{x}^*)^{\top} = \nabla^2 f(\bs{x}^*) + \nabla_{\bs{x}}^2 \bs{h} \bs{\lambda}^* + 2\mu \nabla \bs{h} \nabla \bs{h}^{\top}
+    \]
+    根据线性代数 Finsler 定理（正定性延拓定理）：
+    若对称矩阵在某个子空间上严格正定，则加上足够大正系数的该子空间法向量投影外积项后，必在全空间 \( \R^n \) 上严格正定. 
+    因此，必存在一个有限的阈值 \( \mu' > 0 \)，使得当 \( \mu > \mu' \) 时，增广矩阵 \( \nabla_{\bs{x}}^2 L(\bs{x}^*, \bs{\lambda}^*; \mu) \) 在全空间 \( \R^n \) 上对称正定. 
+    由于 \( \nabla_{\bs{x}} L(\bs{x}^*, \bs{\lambda}^*; \mu) = \bs{0} \)，由无约束极值的二阶充分条件，\( \bs{x}^* \) 必为增广极小化问题的严格局部极小值点. 
 \end{proof}
 
 当求解优化问题 \( (L, D) \) 
@@ -245,8 +415,43 @@
     \min &\quad L(\bs{x}, \bs{\lambda}; \bs{\mu}) \\
     \text{s.t.} &\quad \bs{x} \in D
 \end{align*}
-时，若得到某一步迭代解 \( \bs{x}^{(k+1)} \) ，则当 \( \bs{h}(\bs{x}) = \bs{0} \) 时，就得到该问题的解为 \( \bs{x}^{(k+1)} \) 以及乘子 \( \bs{\lambda}^{(k)} \) ；
-否则，则调整 \( \bs{\lambda}^{(k)} \) 以及 \( \bs{\mu}^{(k)} \) . 
+时，若得到某一步无约束迭代解 \( \bs{x}^{(k+1)} \)，由一阶最优性驻点条件可知：
+\[
+    \nabla_{\bs{x}} L(\bs{x}^{(k+1)}, \bs{\lambda}^{(k)}; \mu_k) = \nabla f(\bs{x}^{(k+1)}) + \sum_{j=1}^m \left( \lambda_j^{(k)} + 2\mu_k h_j(\bs{x}^{(k+1)}) \right) \nabla h_j(\bs{x}^{(k+1)}) = \bs{0}
+\]
+对比等式约束原问题的 K-T 条件式 \( \nabla f(\bs{x}^*) + \sum_{j=1}^m \lambda_j^* \nabla h_j(\bs{x}^*) = \bs{0} \)，可知各项系数自然给出了对对偶乘子的有效逼近. 由此得到 Lagrange 乘子的逐次更新公式：
+\[
+    \lambda_j^{(k+1)} = \lambda_j^{(k)} + 2\mu_k h_j(\bs{x}^{(k+1)}), \quad j = 1, 2, \dots, m
+\]
+算法\ref{alg:augmented_lagrangian_method} 给出了乘子法（增广 Lagrange 乘子法）求解等式约束问题的完整步骤.
+
+\begin{algorithm}
+    \caption{乘子法（Augmented Lagrangian Method / PHR 算法）}
+    \label{alg:augmented_lagrangian_method}
+    \DontPrintSemicolon
+    \SetKwInOut{Input}{输入}
+    \SetKwInOut{Output}{输出}
+    \Input{初始点 \( \bs{x}^{(1)} \)；初始乘子 \( \bs{\lambda}^{(1)} \)；初始罚因子 \( \mu_1 > 0 \)；放大常数 \( \beta > 1 \)；收缩阈值 \( \gamma \in (0, 1) \)；容差 \( \varepsilon > 0 \)；置 \( k = 1 \) ；}
+    \Output{最优解 \( \bs{x}^* \)，乘子 \( \bs{\lambda}^* \) ；}
+    \While{True}{
+        以 \( \bs{x}^{(k)} \) 为初始点，求解无约束极小化子问题：\;
+        \( \bs{x}^{(k+1)} = \arg\min_{\bs{x}} \left\{ f(\bs{x}) + \sum_{j=1}^m \lambda_j^{(k)} h_j(\bs{x}) + \mu_k \sum_{j=1}^m h_j(\bs{x})^2 \right\} \) ； \;
+        
+        \If{\( \| \bs{h}(\bs{x}^{(k+1)}) \| < \varepsilon \)}{
+            \Return \( \bs{x}^{(k+1)} \) 为最优解，\( \bs{\lambda}^{(k)} \) 为对应乘子 ； \tcp*[r]{约束违反度满足精度}
+        }
+        
+        \tcp*[l]{检验约束违反度的改善程度并更新参数}
+        \uIf{\( k == 1 \) \text{或} \( \| \bs{h}(\bs{x}^{(k+1)}) \|_{\infty} \le \gamma \| \bs{h}(\bs{x}^{(k)}) \|_{\infty} \)}{
+            保持罚因子：\( \mu_{k+1} = \mu_k \) ； \tcp*[r]{约束改善良好，不增大罚因子}
+        }\Else{
+            放大罚因子：\( \mu_{k+1} = \beta \mu_k \) ； \tcp*[r]{约束改善缓慢，加大惩罚}
+        }
+        
+        更新乘子：\( \lambda_j^{(k+1)} = \lambda_j^{(k)} + 2\mu_k h_j(\bs{x}^{(k+1)}) , \quad j = 1, 2, \dots, m \) ； \;
+        更新计数器：\( k = k + 1 \) ； \;
+    }
+\end{algorithm} 
 
 对于一般问题 \( (f, \bs{g}, \bs{h}, D) \) 
 \begin{align*}

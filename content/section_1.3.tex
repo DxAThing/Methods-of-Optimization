@@ -1,106 +1,110 @@
-\section{子空间、正交子空间}
+\section{基本概念和符号}
 
-\begin{definition}{子空间}{}
+多元最优化问题以 \(n\) 维实欧氏空间 \(\R^n\) 为基本背景空间. 为了便于后续章节表述多元函数性质与迭代算法，本节首先约定向量、方向、内积、范数及向量偏序的标准记号. 
 
-    设\(\bs{d}^{(i)}\in\R^n,i=1,2,\cdots,m\)是线性无关的向量组，称集合\(\{ \bs{x} \mid \bs{x} = \displaystyle \sum_{j=1}^m \alpha_j \bs{d}^{(j)}, \alpha_J \in \R \}\)是由向量\(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)}\)生成的{\bf 子空间}，记作
-    \(L(\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)})\)
-    ，简记作\(L\). 
-\end{definition}
+\begin{itemize}
+    \item \(\R^n\)——\(n\) 维欧氏空间；
+    \item \(\bs{x} = (x_1, x_2, \cdots, x_n)^{\top} \in \R^n\)——表示 \(\R^n\) 中的一个点或列向量，其中第 \(i\) 个分量 \(x_i \in \R\)；
+    \item \(\bs{d} = (d_1, d_2, \cdots, d_n)^{\top} \in \R^n\)（\(\bs{d} \neq \bs{0}\)）——表示从原点 \(\bs{0}\) 指向 \(\bs{d}\) 的\textbf{方向向量}. 
+    设 \(\bs{d}^{(1)}, \bs{d}^{(2)} \in \R^n\)，若存在正数 \(\lambda > 0\) 使得 \(\bs{d}^{(1)} = \lambda \bs{d}^{(2)}\)，则称 \(\bs{d}^{(1)}\) 与 \(\bs{d}^{(2)}\) 是\textbf{同方向}的；
+    \item \(\bs{x} + \lambda \bs{d}\)（\(\lambda > 0\)）——表示从点 \(\bs{x}\) 出发，沿方向 \(\bs{d}\) 移动距离 \(\lambda \|\bs{d}\|\) 后到达的新点；当 \(\lambda\) 取遍 \([0, +\infty)\)（或 \((0, +\infty)\)）时，集合 \(\{\bs{x} + \lambda \bs{d} \mid \lambda \ge 0\}\) 构成以 \(\bs{x}\) 为端点的闭半射线（或开半射线）. 
+\end{itemize}
 
-可以看到，\(\forall L \subseteq \R^n\)，都有\(\bs{0} \in L\). 
-若令\(\bs{A} = (\bs{d}^{(1)}, \bs{d}^{(2)}, \cdots, \bs{d}^{(m)}) \in \R^{n \times m}\)，\(\bs{\alpha} = (\alpha_1, \alpha_2, \cdots, \alpha_m)^{\top} \in \R^m\)，则
-\begin{equation*}
-    \bs{x} \in L \Leftrightarrow \exists \bs{\alpha} \in \R^m, \bs{x} = \bs{A}\bs{\alpha}
-\end{equation*}
-并且\(\text{Rank}(\bs{A})=m\)，也就是说\(\bs{A}\)是{\bf 列满秩}的. 
-我们将会在接下来的证明中用到这个性质. 
+\begin{note}{射线表达式与迭代搜索格式}{}
+    在连续优化算法中，点的移动通常写成 \(\bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}\)（\(\lambda_k > 0\)）. 其中向量 \(\bs{d}^{(k)}\) 决定搜索方向，标量 \(\lambda_k\) 决定沿该方向移动的步长因子. 理解“点加方向乘步长”这一射线几何表示，是掌握后续章节各类搜索算法的基础. 
+\end{note}
 
-\begin{definition}{正交子空间}{}
+下面复习欧氏空间 \(\R^n\) 中向量的内积、长度与距离：
 
-    称集合\(\{ \bs{x}\in\R^n \mid \bs{x}^{\top}\bs{y}=0, \forall \bs{y}\in L \}\)为子空间\(L\)的{\bf 正交子空间}，记作\(L^{\bot}\). 
-\end{definition}
-
-不难看出\(\forall L \subseteq \R^n\)，都有\(\bs{0} \in L^{\top}\). 且有
-\begin{align*}
-    \bs{x} \in L^{\bot}
-    & \Leftrightarrow \forall \bs{y}\in L, \bs{x}^{\top}\bs{y} = 0 \\
-    & \Leftrightarrow \forall \bs{\alpha} \in \R^m, \bs{x}^{\top}\bs{A}\bs{\alpha} = 0
-\end{align*}
-
-\begin{theorem}{子空间投影定理}{}
-
-    设\(L\)为\(\R^n\)的子空间，则\(\forall \bs{z} \in \R^n\)，则必有以下两个命题成立：
-
+\begin{definition}{向量的运算}{}
+    设 \(\bs{x} = (x_1, x_2, \cdots, x_n)^{\top} \in \R^n\)，\(\bs{y} = (y_1, y_2, \cdots, y_n)^{\top} \in \R^n\)，定义：
     \begin{indenu}
-        \item \(\exists! \bs{x}\in L, \bs{y} \in L^{\bot}\)，使得\(\bs{z} = \bs{x}+\bs{y}\)；
-        \item 在（1）中的\(\bs{x}\)为问题
+        \item {\bf 向量的内积运算}：\(\bs{x}^{\top} \bs{y} = \bs{y}^{\top} \bs{x} = \displaystyle \sum_{i=1}^n x_i y_i\)；
+        \item {\bf 向量长度（欧氏范数）}：\(\| \bs{x} \| = \sqrt{\bs{x}^{\top} \bs{x}} = \sqrt{\displaystyle \sum_{i=1}^n x_i^2}\)；
+        \item {\bf 两点间距离}：\(\| \bs{x} - \bs{y} \| = \sqrt{\displaystyle \sum_{i=1}^n (x_i - y_i)^2}\). 
+    \end{indenu}
+\end{definition}
+
+当 \(\bs{x}, \bs{y} \neq \bs{0}\) 时，两向量的夹角 \(\theta \in [0, \pi]\) 由 \(\cos\theta = \frac{\bs{x}^{\top}\bs{y}}{\|\bs{x}\|\|\bs{y}\|}\) 确定. 因此，\(\bs{x}^{\top}\bs{y} > 0\) 表示两向量夹角为锐角，\(\bs{x}^{\top}\bs{y} = 0\) 表示两向量正交（垂直），\(\bs{x}^{\top}\bs{y} < 0\) 表示两向量夹角为钝角. 
+
+\begin{theorem}{三角不等式与柯西--施瓦茨不等式}{}
+    对任意 \(\bs{x}, \bs{y} \in \R^n\)，必有柯西--施瓦茨（Cauchy-Schwarz）不等式成立：
+    \begin{equation}
+        |\bs{x}^{\top} \bs{y}| \le \| \bs{x} \| \| \bs{y} \|
+    \end{equation}
+    进而在距离意义下必有三角不等式成立：
+    \begin{equation}
+        \| \bs{x} + \bs{y} \| \le \| \bs{x} \| + \| \bs{y} \|
+    \end{equation}
+\end{theorem}
+
+\begin{proof}
+    先证柯西--施瓦茨不等式. 构造关于实变量 \( t \) 的一元实二次多项式：
+    \[
+        \phi(t) = \| \bs{x} + t\bs{y} \|^2 = (\bs{x} + t\bs{y})^{\top} (\bs{x} + t\bs{y}) = (\bs{y}^{\top}\bs{y}) t^2 + 2 (\bs{x}^{\top}\bs{y}) t + (\bs{x}^{\top}\bs{x})
+    \]
+    因范数恒非负，对任意实数 \( t \in \R \) 均有 \( \phi(t) \ge 0 \). 
+    若 \( \bs{y} = \bs{0} \)，不等式显然取等号成立. 
+    若 \( \bs{y} \ne \bs{0} \)，则该二次多项式图象恒在横轴上方（至多有一个实根），其一元二次方程判别式必定非正：
+    \[
+        \Delta = [2 (\bs{x}^{\top}\bs{y})]^2 - 4 (\bs{y}^{\top}\bs{y}) (\bs{x}^{\top}\bs{x}) \le 0 \implies (\bs{x}^{\top}\bs{y})^2 \le \|\bs{x}\|^2 \|\bs{y}\|^2
+    \]
+    两端开平方即得 \( |\bs{x}^{\top}\bs{y}| \le \|\bs{x}\| \|\bs{y}\| \)，柯西--施瓦茨不等式得证. 
+
+    接下来证明三角不等式. 对不等式两端分别平方后展开作差：
     \begin{align*}
-        \min_{\bs{u}} \quad & \Vert \bs{z} - \bs{u} \Vert \\
-        \text{s.t.} \quad & \bs{u} \in L
+        (\| \bs{x} \| + \| \bs{y} \|)^2 - \| \bs{x} + \bs{y} \|^2 
+        &= (\|\bs{x}\|^2 + 2 \|\bs{x}\| \|\bs{y}\| + \|\bs{y}\|^2) - (\bs{x}^{\top}\bs{x} + 2\bs{x}^{\top}\bs{y} + \bs{y}^{\top}\bs{y}) \\
+        &= 2 \left( \| \bs{x} \| \| \bs{y} \| - \bs{x}^{\top}\bs{y} \right)
     \end{align*}
-    的唯一解，且该问题的最优值为（1）中的\(\Vert \bs{y} \Vert\).
+    由柯西不等式可知 \( \bs{x}^{\top}\bs{y} \le |\bs{x}^{\top}\bs{y}| \le \|\bs{x}\| \|\bs{y}\| \)，故差值非负，原三角不等式两端均为非负数，开方即得结论. 
+\end{proof}
+
+\begin{definition}{点列的收敛}{}
+    设 \(\{\bs{x}^{(k)}\}\) 是定义在 \(\R^n\) 上的点列，若存在 \(\bs{x}^* \in \R^n\)，使得
+    \[
+        \lim_{k \to \infty} \| \bs{x}^{(k)} - \bs{x}^* \| = 0
+    \]
+    则称点列 \(\{\bs{x}^{(k)}\}\) \textbf{收敛}到 \(\bs{x}^*\)，记作 \( \lim_{k\to\infty} \bs{x}^{(k)} = \bs{x}^* \). 
+\end{definition}
+
+由于 \(\max_{1 \le i \le n} |x_i^{(k)} - x_i^*| \le \|\bs{x}^{(k)} - \bs{x}^*\| \le \sqrt{n} \max_{1 \le i \le n} |x_i^{(k)} - x_i^*|\)，\(\R^n\) 中点列 \(\{\bs{x}^{(k)}\}\) 按欧氏距离收敛于 \(\bs{x}^*\)，当且仅当其每一个坐标分量序列 \(\{x_i^{(k)}\}\) 均收敛于对应分量 \(x_i^*\). 
+
+\begin{definition}{向量的大小关系}{}
+    设 \(\bs{x}, \bs{y} \in \R^n\)，若对所有分量 \( i \in \{ 1, 2, \dots, n \} \) 均有 \( x_i \le y_i \)，则称 \(\bs{x} \le \bs{y}\). 
+    类似可规定 \(\bs{x} \ge \bs{y}\)，\(\bs{x} < \bs{y}\)（各分量严格小于）与 \(\bs{x} > \bs{y}\). 
+\end{definition}
+
+\begin{note}{向量的偏序性质}{}
+    当 \(n \ge 2\) 时，按分量定义的 \((\R^n, \le)\) 是\textbf{偏序集}而非全序集，即存在既不满足 \(\bs{x} \le \bs{y}\) 也不满足 \(\bs{x} \ge \bs{y}\) 的两个向量（例如 \(\R^2\) 中的 \((1, 2)^{\top}\) 与 \((2, 1)^{\top}\)）. 此外，\(\bs{x} \ge \bs{0}\) 的否定是“存在某个分量 \(x_i < 0\)”，而非 \(\bs{x} < \bs{0}\). 集合 \(\R^n_+ = \{\bs{x} \in \R^n \mid \bs{x} \ge \bs{0}\}\) 称为 \(\R^n\) 的非负象限（或非负卦限）. 
+\end{note}
+
+在最优性条件与对偶理论的推导中，常需由线性函数 \(\bs{x}^{\top}\bs{y}\) 在非负象限或线性子空间上的有界性，反推出系数向量 \(\bs{x}\) 的符号或正交性质：
+
+\begin{theorem}{}{}
+    设 \( \bs{x} \in \R^n \)，\( \alpha \in \R \)，则有：
+    \begin{indenu}
+        \item 若对所有 \( \bs{y} \ge \bs{0} \)，均有 \( \bs{x}^{\top}\bs{y} \le \alpha \)，则必有 \( \bs{x} \le \bs{0} \) 且 \( \alpha \ge 0 \)；
+        \item 设 \( L \) 为 \( \R^n \) 的线性子空间，若对所有 \( \bs{y} \in L \)，均有 \( \bs{x}^{\top}\bs{y} \le \alpha \)，则必有 \( \bs{x} \in L^{\perp} \)（即 \( \forall \bs{y} \in L, \bs{x}^{\top}\bs{y} = 0 \)）且 \( \alpha \ge 0 \). 特别地，当 \( L = \R^n \) 时，必有 \( \bs{x} = \bs{0} \). 
     \end{indenu}
 \end{theorem}
 
 \begin{proof}
-    （1）先证明存在性. 
-    我们从线性方程近似解的求法得到灵感. 
-    （2）中问题的目标实质上是求线性方程\(\bs{A\alpha} = \bs{z}\)在\(\R^m\)中的近似解，为此我们将左右两边左乘\(\bs{A}^{\top}\)，于是得到正规方程
-    \begin{equation*}
-        \bs{A}^{\top}\bs{A\alpha}=\bs{A}^{\top}\bs{z}
-    \end{equation*}
-    由于\(\bs{A}\)是列满秩的，所以\(\bs{A}^{\top}\bs{A}\)是可逆的，所以\(\bs{\alpha} = (\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z}\)，所以取
-    \begin{equation*}
-        \bs{x} = \bs{A\alpha} = \bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z}
-    \end{equation*}
-    接下来只需证\(\bs{z} - \bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z} \in L^{\bot}\). 
-    由于
-    \begin{align*}
-        &(\bs{z} - \bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z})^{\top}\bs{A}\bs{\beta}\\ 
-        = & \bs{z}^{\top}\bs{A}\bs{\beta} - \bs{z}^{\top}\bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{A}\bs{\beta} \\
-        = & \bs{z}^{\top}\bs{A}\bs{\beta} - \bs{z}^{\top}\bs{A}\bs{E}\bs{\beta} \\
-        = & \bs{0}
-    \end{align*}
-    \(\forall \bs{\beta}\in\R^m\)都成立，所以\(\bs{z} - \bs{A}(\bs{A}^{\bot}\bs{A})^{-1}\bs{A}^{\top}\bs{z} \in L^{\top}\)，也即取\(y = \bs{z} - \bs{A}(\bs{A}^{\top}\bs{A})^{-1}\bs{A}^{\top}\bs{z} \in L^{bot}\)即可. 
-    存在性证毕. 
+    （1）取 \( \bs{y} = \bs{0} \ge \bs{0} \)，代入 \( \bs{x}^{\top}\bs{y} \le \alpha \) 得 \( 0 \le \alpha \). 
+    假设 \( \bs{x} \le \bs{0} \) 不成立，则存在某个下标 \( i \in \{1, 2, \dots, n\} \) 使得 \( x_i > 0 \). 
+    取 \( \bs{y} = y_i \bs{e}_i \)（即第 \( i \) 个分量为 \( y_i > 0 \)，其余分量为 0），则 \( \bs{y} \ge \bs{0} \)，且 \( \bs{x}^{\top}\bs{y} = x_i y_i \). 
+    令 \( y_i \to +\infty \)，则 \( \bs{x}^{\top}\bs{y} = x_i y_i \to +\infty \)，与 \( \bs{x}^{\top}\bs{y} \le \alpha \) 矛盾. 故必有 \( \bs{x} \le \bs{0} \). 
 
-    接下来证明唯一性. 
-    假设在子空间\(L\)中，\(\exists \bs{p} \neq \bs{x}\)，使得\(\exists \bs{q} \in L^{\bot}\)，\(\bs{z} = \bs{p}+\bs{q}\)，则有\(\bs{q} = \bs{x}+\bs{y}-\bs{p}\)，但是
-    \begin{align*}
-        \bs{x}^{\top}\bs{q}
-        & = \bs{x}^{\top}(\bs{x}+\bs{y}-\bs{p}) \\
-        & = \bs{x}^{\top}\bs{x} - \bs{x}^{\top}\bs{q} \\
-        & \neq 0
-    \end{align*}
-    与\(\exists \bs{q} \in L^{\bot}\)矛盾，所以假设不成立，唯一性得证. 
-
-    （2）考查函数\(f(t) = \Vert \bs{z} - \bs{x} - t\bs{v} \Vert^2\)，\(\forall \bs{v} \in L\)且\(\bs{v}\neq\bs{0}\)，则要证明目标问题的唯一解是\(\bs{x}\)，即证明\(f(t)\)取最小值当且仅当\(t=0\)，也即证明\(\forall v \in L\)，\(f'(0)=0\)，且\(\forall t \neq 0\)，\(f'(t) \neq 0\)，而
-    \begin{align*}
-        f'(t)
-        &= -2 \bs{y}^{\top} \bs{v} + 2t \bs{v}^{\top} \bs{v} \\
-        &= 2t \bs{v}^{\top} \bs{v}
-    \end{align*}
-    所以上述命题成立，从而目标问题的唯一解就是（1）中的\(\bs{x}\)，代入\(\bs{u} = \bs{x}\)即得到目标问题最优值为\(\Vert \bs{y} \Vert\). 
+    （2）因 \( \bs{0} \in L \)，取 \( \bs{y} = \bs{0} \) 得 \( \alpha \ge 0 \). 
+    任取 \( \bs{y} \in L \). 若 \( \bs{x}^{\top}\bs{y} \neq 0 \)，由线性子空间对数乘的封闭性，对任意标量 \( \lambda \in \R \) 均有 \( \lambda \bs{y} \in L \)，故 \( \lambda (\bs{x}^{\top}\bs{y}) \le \alpha \). 
+    取 \( \lambda = k (\bs{x}^{\top}\bs{y}) \)，令 \( k \to +\infty \)，则 \( \lambda (\bs{x}^{\top}\bs{y}) = k (\bs{x}^{\top}\bs{y})^2 \to +\infty \)，与上界 \( \alpha \) 矛盾. 
+    因此对任意 \( \bs{y} \in L \) 必有 \( \bs{x}^{\top}\bs{y} = 0 \)，即 \( \bs{x} \in L^{\perp} \). 当 \( L = \R^n \) 时，与全空间正交的向量仅有零向量，故 \( \bs{x} = \bs{0} \). 
 \end{proof}
 
-\begin{theorem}{}{}
-    设\(\bs{x}, \bs{y} \in \R^n\)，若\(\forall \bs{y} \in L\)，都有\(\bs{x}^{\top}\bs{y} \le \alpha\)，则有\(\bs{x} \in L^{\bot}\)且\(\alpha \ge 0\). 
-\end{theorem}
-
-\begin{proof}
-    取\(\bs{y} = \bs{0}\)，则\(\bs{x}^{\top}\bs{y} = 0\)，从而\(\bs{x}^{\top}\bs{y}\)的上界\(\alpha \ge 0\). 
-    假设\(\bs{x} \not\in L^{\bot}\)，则由子空间投影定理的（1），\(\exists \bs{x}^{(1)} \in L\)，\(\bs{x}^{(2)} \in L^{\bot}\)，使得\(\bs{x} = \bs{x}^{(1)} + \bs{x}^{(2)}\)，那么
-    \begin{align*}
-        \bs{x}^{\top}\bs{y} &= (\bs{x}^{(1)} + \bs{x}^{(2)})^{\top}\bs{y} \\
-        &= \bs{x}^{(1)\top}\bs{y} + \bs{x}^{(2)\top}\bs{y} \\
-        &= \bs{x}^{(1)\top}\bs{y}
-    \end{align*}
-    令\(\bs{y} = \lambda \bs{x}^{(1)}\)且\(\lambda \to +\infty\)，则\(\bs{x}^{(1)\top}\bs{y} \to +\infty\)，与\(\bs{x}^{\top}\bs{y}\)有上界\(\alpha\)矛盾，故必有\(\bs{x} \in L^{\bot}\). 
-
-\end{proof}
-
-该命题还有以下等价表述：
+由对称性（将 \(\bs{y}\) 替换为 \(-\bs{y}\) 或将不等号反向），上述定理还有以下等价形式：
 \begin{itemize}
-    \item 若\(\forall \bs{y} \in L\)，都有\(\bs{x}^{\top}\bs{y} \ge \alpha\)，则有\(\bs{x} \in L^{\bot}\)且\(\alpha \le 0\). 
+    \item 若 \( \forall \bs{y} \le \bs{0} \)，都有 \( \bs{x}^{\top}\bs{y} \le \alpha \)，则有 \( \bs{x} \ge \bs{0} \) 且 \( \alpha \ge 0 \)；
+    \item 若 \( \forall \bs{y} \ge \bs{0} \)，都有 \( \bs{x}^{\top}\bs{y} \ge \alpha \)，则有 \( \bs{x} \ge \bs{0} \) 且 \( \alpha \le 0 \)；
+    \item 若 \( \forall \bs{y} \le \bs{0} \)，都有 \( \bs{x}^{\top}\bs{y} \ge \alpha \)，则有 \( \bs{x} \le \bs{0} \) 且 \( \alpha \le 0 \)；
+    \item 若 \( \forall \bs{y} \in L \subseteq \R^n \)，都有 \( \bs{x}^{\top}\bs{y} \ge \alpha \)，则有 \( \bs{x} \in L^{\perp} \) 且 \( \alpha \le 0 \)（当 \( L = \R^n \) 时，\( \bs{x} = \bs{0} \)）. 
 \end{itemize}
-

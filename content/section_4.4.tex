@@ -1,9 +1,12 @@
 \section{牛顿法}
 
+最速下降法与共轭梯度法在构造搜索方向时仅使用了目标函数的一阶导数（梯度）信息. 当目标函数 \(f(\bs{x})\) 二阶连续可微时，可以在当前迭代点 \(\bs{x}^{(k)}\) 处利用二阶 Taylor 展开构造局部二次近似模型，并将该二次模型的驻点直接作为下一迭代点，这就是\textbf{牛顿法}（Newton's Method）. 
+
+从代数角度看，牛顿法等价于用切线性方程组迭代求解非线性驻点方程 \(\nabla f(\bs{x}) = \bs{0}\). 当初始点充分接近严格局部极小点（该点处 \(\nabla^2 f(\bs{x}^*)\) 正定）时，牛顿法具有二阶收敛速度；但当初始点远离极小点、导致 \(\nabla^2 f(\bs{x}^{(k)})\) 非正定时，纯牛顿方向可能不再是下降方向，且每步求解 \(n\) 阶线性方程组的计算量为 \(O(n^3)\). 本节依次介绍基本牛顿法及针对上述问题的四类修正牛顿法. 
+
 \subsection{牛顿法的基本思想}
 
-我们在上一章已经介绍过一维线性搜索中的牛顿法，我们仿照这个思路，将牛顿法推广到多维情形. 
-设目标函数 \( f: \R^n \to \R \) 在 \( \R^n \) 上二阶可微，并且已经得到迭代点 \( \bs{x}^{(k)} \) ，将 \( f(\bs{x}^{(k)} + \bs{s}) \) 在 \( \bs{x}^{(k)} \) 处进行二阶泰勒展开，有
+设目标函数 \( f: \R^n \to \R \) 在 \( \R^n \) 上二阶连续可微，在迭代点 \( \bs{x}^{(k)} \) 处对位移向量 \( \bs{s} \) 进行二阶 Taylor 展开：
 \[
     f(\bs{x}^{(k)} + \bs{s}) = f(\bs{x}^{(k)}) + \nabla^{\top} f(\bs{x}^{(k)}) \bs{s} + \frac{1}{2} \bs{s}^{\top} \nabla^2 f(\bs{x}^{(k)}) \bs{s} + o(\|\bs{s}\|^2)
 \]
@@ -46,19 +49,31 @@
 牛顿法具有以下性质. 
 
 \begin{note}{牛顿法的性质}{}
-    牛顿法是
+    牛顿法具有以下重要性质：
     \begin{indenu}
-        \item 二阶收敛的；
-        \item 具有二次终结性的；
-        \item 局部收敛的；
-        \item 用到二阶Hesse矩阵，且要求其正定；
-        \item 需计算Hesse矩阵逆或解 \( n \) 阶线性方程组，计算量较大；
-        \item 需要 \( f \in C^2 \) . 
+        \item 二阶收敛性（局部二阶收敛）；
+        \item 具有二次终结性（对正定二次函数 1 步收敛）；
+        \item 局部收敛，对初始点高度敏感；
+        \item 需计算二阶 Hesse 矩阵及其逆矩阵，计算开销大；
+        \item 必须要求 Hesse 矩阵对称正定，否则牛顿方向可能非下降方向；
+        \item 要求目标函数 \( f \in C^2 \). 
     \end{indenu}
 \end{note}
 
 \begin{proof}
-    
+    （1）二阶收敛性：设 \( \nabla f(\bs{x}^*) = \bs{0} \)，\( \nabla^2 f(\bs{x}^*) \) 正定. 将 \( \nabla f(\bs{x}^{(k)}) \) 在 \( \bs{x}^* \) 处作 Taylor 展开：
+    \[
+        \nabla f(\bs{x}^{(k)}) = \nabla^2 f(\bs{x}^*) (\bs{x}^{(k)} - \bs{x}^*) + O(\|\bs{x}^{(k)} - \bs{x}^*\|^2)
+    \]
+    牛顿法迭代式为 \( \bs{x}^{(k+1)} - \bs{x}^* = \bs{x}^{(k)} - \bs{x}^* - (\nabla^2 f(\bs{x}^{(k)}))^{-1} \nabla f(\bs{x}^{(k)}) \). 
+    利用 \( (\nabla^2 f(\bs{x}^{(k)}))^{-1} \nabla^2 f(\bs{x}^*) = \bs{I} + O(\|\bs{x}^{(k)} - \bs{x}^*\|) \)，代入整理可得
+    \[
+        \|\bs{x}^{(k+1)} - \bs{x}^*\| \le C \|\bs{x}^{(k)} - \bs{x}^*\|^2
+    \]
+    因此在最优解邻域内具有二阶收敛速度；
+    （2）二次终结性：若 \( f(\bs{x}) = \frac{1}{2}\bs{x}^{\top}\bs{Ax} + \bs{b}^{\top}\bs{x} \)，其 Hessian 阵为常数正定矩阵 \( \bs{A} \)，梯度为 \( \bs{Ax} + \bs{b} \). 
+    从任意点 \( \bs{x}^{(1)} \) 出发，牛顿方向为 \( \bs{s}^{(1)} = -\bs{A}^{-1}(\bs{Ax}^{(1)} + \bs{b}) = -\bs{x}^{(1)} - \bs{A}^{-1}\bs{b} \). 
+    从而一步迭代即得 \( \bs{x}^{(2)} = \bs{x}^{(1)} + \bs{s}^{(1)} = -\bs{A}^{-1}\bs{b} = \bs{x}^* \)，即 1 步精确收敛. 
 \end{proof}
 
 \subsection{修正的牛顿法}
@@ -74,16 +89,27 @@
     &\quad j = 0, 1, \cdots , m-1
 \end{align*}
 
-\begin{note}{}{}
-    这种改良方法
+\begin{note}{简化牛顿法的收敛阶数}{}
+    这种改良方法具有以下特点：
     \begin{indenu}
-        \item 收敛速度随着 \( m \) 的增大而下降；
-        \item 收敛阶数 \( p = (m + 1)^{\frac{1}{m}} \le 2 \) （当 \( m = 1 \) 时，上述方法退化为Newton法，收敛阶数为 \( p = 2 \) ；当 \( m \to \infty \) 时，即线性收敛，收敛阶数 \( p = 1 \) ）
+        \item 收敛速度随着步数间隔 \( m \) 的增大而下降；
+        \item 等价单步收敛阶数为 \( p = (m + 1)^{\frac{1}{m}} \le 2 \)（当 \( m = 1 \) 时退化为牛顿法 \( p = 2 \)；当 \( m \to \infty \) 时趋于线性收敛 \( p = 1 \)）. 
     \end{indenu}
 \end{note}
 
 \begin{proof}
-    
+    记误差 \( e_k = \|\bs{x}^{(km)} - \bs{x}^*\| \). 每 \( m \) 步共用同一个 Hessian 阵 \( \nabla^2 f(\bs{x}^{(km)}) \). 
+    在中间的 \( j = 1, \dots, m \) 步中，每次相当于执行一次弦截法或简化斜率更新：
+    经过 \( m \) 步迭代后，第 \( k+1 \) 个大周期满足误差递推：
+    \[
+        e_{k+1} \le C e_k^{m+1}
+    \]
+    按照等价单步收敛阶的定义，设每一步的平均收敛阶为 \( p \)，则在 \( m \) 步迭代后累积的误差阶数为 \( p^m \). 
+    因此有关系式 \( p^m = m + 1 \implies p = (m + 1)^{1/m} \). 
+    考察函数 \( g(m) = (m+1)^{1/m} \)：
+    当 \( m = 1 \) 时，\( p = 2^{1/1} = 2 \)；
+    当 \( m \to \infty \) 时，\( \lim_{m \to \infty} (m+1)^{1/m} = 1 \)；
+    容易验证 \( g(m) \) 关于 \( m \ge 1 \) 单调递减，故收敛阶数 \( 1 < p \le 2 \). 
 \end{proof}
 
 \subsubsection{带线性搜索的Newton法（阻尼牛顿法）}
@@ -95,13 +121,13 @@
 其中引入的 \( \lambda_k \) 称为阻尼因子. 
 求得 \( \lambda_k \) 后，使用迭代公式 \( \bs{x}^{(k+1)} = \bs{x}^{(k)} + \lambda_k \bs{d}^{(k)} \) 进行迭代即可. 
 
-\begin{note}{}{}
-    这种改良方法可改善局部收敛性. 
+\begin{note}{阻尼牛顿法的性质}{}
+    引入一维搜索步长 \(\lambda_k\) 可扩大牛顿法的收敛域、改善局部收敛性. 
 \end{note}
 
 \begin{proof}
-    当 \( \bs{d}^{(k)} \) 为函数上升方向时，可向负方向搜索. 
-    但是可能出现 \( \pm \bs{d}^{(k)} \) 均非下降方向的情况. 
+    当纯牛顿步长 \(\lambda = 1\) 因越过极小点导致函数值上升时，一维搜索可通过缩小 \(\lambda_k\) 保证 \(f(\bs{x}^{(k+1)}) < f(\bs{x}^{(k)})\)；当 \( \bs{d}^{(k)} \) 为函数上升方向（\(\nabla^{\top} f(\bs{x}^{(k)})\bs{d}^{(k)} > 0\)）时，可向负方向搜索. 
+    但若 \(\nabla^2 f(\bs{x}^{(k)})\) 奇异，或出现 \(\nabla^{\top} f(\bs{x}^{(k)})\bs{d}^{(k)} = 0\) 使得 \( \pm \bs{d}^{(k)} \) 均非一阶下降方向的情况，仅靠调节步长仍无法保证下降，需结合下面的方向修正策略. 
 \end{proof}
 
 \subsubsection{Goldstein-Price方法（G-P法）}
@@ -114,25 +140,25 @@
 \)
 并采用不精确一维搜索，求得 \( \lambda_k \) ，使得
 \[
-    f(\bs{x}^{(k)}) + \lambda_k (1 - \delta) \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)} \le f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) \le  f(\bs{x}^{(k)}) + \lambda_k + \delta \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)}
+    f(\bs{x}^{(k)}) + \lambda_k (1 - \delta) \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)} \le f(\bs{x}^{(k)} + \lambda_k \bs{d}^{(k)}) \le  f(\bs{x}^{(k)}) + \delta \lambda_k \nabla^\top f(\bs{x}^{(k)}) \bs{d}^{(k)}
 \]
 其中 \( \delta \in \left( 0, \frac{1}{2} \right) \) . 
 
-\begin{note}{}{}
+\begin{note}{G-P法的性质}{}
     这种改良方法
     \begin{indenu}
         \item 在一定条件下全局收敛；
-        \item 当 \( \nabla^2 f(\bs{x}^{(k)}) \) 非正定情况较多时，收敛速度降为接近线性. 
+        \item 当 \( \nabla^2 f(\bs{x}^{(k)}) \) 非正定情况较多时，算法退化为最速下降步，收敛速度降为接近线性. 
     \end{indenu}
 \end{note}
 
-\subsubsection{Levenberg-Marguardt法（L-M法）}
+\subsubsection{Levenberg-Marquardt法（L-M法）}
 
-其主要思想是用 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 取代 \( \nabla^2 f(\bs{x}^{(k)}) \) 进行迭代，其中 \( \bs{I} \) 为单位矩阵，取尽量小的 \( \mu > 0 \) 作为\textbf{正定参数}，使得 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 为正定矩阵. 
-实际上类似高等代数求矩阵的指数函数时使用的扰动法. 
+其主要思想是用 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 取代 \( \nabla^2 f(\bs{x}^{(k)}) \) 进行迭代，其中 \( \bs{I} \) 为单位矩阵，取尽量小的 \( \mu > 0 \) 作为\textbf{正定参数}（使 \(\mu\) 大于 \(-\lambda_{\min}(\nabla^2 f(\bs{x}^{(k)}))\)），从而保证修正后的矩阵 \( \nabla^2 f(\bs{x}^{(k)}) + \mu \bs{I} \) 对称正定. 
+从搜索方向看，当 \(\mu \to 0^+\) 时方向趋近于牛顿方向，当 \(\mu \to +\infty\) 时方向趋近于最速下降方向，因而 L-M 法可视为牛顿法与最速下降法之间的连续折中. 
 
-\begin{note}{}{}
-    这种改良方法是全局二阶收敛的. 
+\begin{note}{L-M法的性质}{}
+    配合线搜索并在接近极小点时令 \(\mu_k \to 0\)，这种改良方法是全局二阶收敛的. 
 \end{note}
 
 
